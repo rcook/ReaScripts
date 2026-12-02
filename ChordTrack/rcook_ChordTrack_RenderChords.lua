@@ -25,9 +25,23 @@ local log = Util.log
 local getTrackByName = ReaperUtil.getTrackByName
 local split = Util.split
 
+local PROMPT = true
+local DEBUG = false
 local TITLE = "Render Chords to MIDI Track"
 
+local function debugLog(s)
+  if DEBUG then
+    log(s)
+  end
+end
+
 local function getOptions()
+  debugLog("getOptions")
+
+  if not PROMPT then
+    return Constants.DEFAULT_CHORD_TRACK_NAME, Constants.DEFAULT_MIDI_TRACK_NAME
+  end
+
   local is_ok, s = reaper.GetUserInputs(
     TITLE,
     2,
@@ -44,6 +58,8 @@ local function getOptions()
 end
 
 local function getTrackExtent(track)
+  debugLog("getTrackExtent")
+
   local n = reaper.CountTrackMediaItems(track)
   local all_start_pos = nil
   local all_end_pos = nil
@@ -63,9 +79,11 @@ local function getTrackExtent(track)
 end
 
 local function insertNote(take, start_pos, end_pos, midi_note)
+  debugLog("insertNote")
+
   local start_ppq = reaper.MIDI_GetPPQPosFromProjTime(take, start_pos)
   local end_ppq = reaper.MIDI_GetPPQPosFromProjTime(take, end_pos)
-  reaper.MIDI_InsertNote(
+  if not reaper.MIDI_InsertNote(
     take,             -- take
     false,            -- selected
     false,            -- muted
@@ -75,9 +93,14 @@ local function insertNote(take, start_pos, end_pos, midi_note)
     midi_note,        -- pitch
     100,              -- vel
     true)             -- noSortInOptional
+  then
+    debugLog("MIDI_InsertNote failed")
+  end
 end
 
 local function doRenderChords(track)
+  debugLog("doRenderChords")
+
   local chord_track_name, midi_track_name = getOptions()
   if not chord_track_name then
     return
@@ -112,7 +135,7 @@ local function doRenderChords(track)
   local midi_len = midi_end_pos - midi_start_pos
 
   local midi_item_count = reaper.CountTrackMediaItems(midi_track)
-  if midi_item_count > 0 then
+  if PROMPT and midi_item_count > 0 then
     if reaper.ShowMessageBox(
         string.format("Replace existing %d item(s) on track \"%s\"?", midi_item_count, midi_track_name),
         TITLE,
@@ -124,24 +147,29 @@ local function doRenderChords(track)
   reaper.Undo_BeginBlock()
 
   ReaperUtil.clearTrackItems(midi_track)
-  local item = assert(reaper.CreateNewMIDIItemInProj(midi_track, midi_start_pos, midi_len, false))
+  local item = assert(reaper.CreateNewMIDIItemInProj(midi_track, midi_start_pos, midi_end_pos, false))
+
   local take = assert(reaper.GetActiveTake(item))
   assert(reaper.TakeIsMIDI(take))
+
+  if not reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", "ChordTrack Take", true) then
+    debugLog("GetSetMediaItemTakeInfo_String failed")
+  end
 
   local chord_item_count = reaper.CountTrackMediaItems(chord_track)
   for i = 0, chord_item_count - 1 do
     local item = assert(reaper.GetTrackMediaItem(chord_track, i))
     local start_pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION")
-    local len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
+    local item_len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
     local is_ok, notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
     assert(is_ok and notes)
     local midi_notes = Music.parseChord(notes)
     if midi_notes then
       for _, midi_note in ipairs(midi_notes) do
-        insertNote(take, start_pos, start_pos + len, midi_note)
+        insertNote(take, start_pos, start_pos + item_len, midi_note)
       end
     else
-      log(string.format("Invalid chord name %s", notes))
+      debugLog(string.format("invalid chord name %s", notes))
     end
   end
 

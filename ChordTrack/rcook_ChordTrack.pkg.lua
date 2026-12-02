@@ -1,14 +1,14 @@
 -- @metapackage
 -- @description ChordTrack
 -- @author Richard Cook
--- @version 0.05
+-- @version 0.06
 -- @about
 --  Generates and renders chord tracks compatible with Lil Chordbox
 --  https://github.com/iliaspoulakis/Reaper-Tools/blob/master/MIDI%20editor/Lil%20Chordbox.lua.
 -- @links
 --  Guide https://rcook.github.io/ReaScripts/chordtrack.html
 -- @changelog
---  Fix various quirks in parsing of chord names
+--  Fix call to CreateNewMIDIItemInProj to pass end position instead of length
 -- @provides
 --  [main] rcook_ChordTrack_AddChords.lua
 --  [main] rcook_ChordTrack_DumpChords.lua
