@@ -16,8 +16,16 @@
 
 local Constants = {}
 
+Constants.EXT_SCRIPT_NAME = "rcook_ChordTrack"
+Constants.EXT_CHORD_TRACK_NAME = "ChordTrackName"
+Constants.EXT_MIDI_TRACK_NAME = "MidiTrackName"
+Constants.EXT_ALWAYS_PROMPT_TO_OVERWRITE = "AlwaysPromptToOverwrite"
+Constants.DEBUG_MODE = false
 Constants.DEFAULT_PROJECT = 0
 Constants.DEFAULT_CHORD_TRACK_NAME = "Chords"
 Constants.DEFAULT_MIDI_TRACK_NAME = "ChordMidi"
+Constants.DEFAULT_ALWAYS_PROMPT_TO_OVERWRITE = "yes"
+Constants.FALSE_PROP_VALUE = "##false##"
+Constants.TRUE_PROP_VALUE = "##true##"
 
 return Constants

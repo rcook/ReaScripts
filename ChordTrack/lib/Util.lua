@@ -14,10 +14,19 @@
 --  commodo magna ac est fringilla, tempus ullamcorper eros mollis. Etiam sit amet mi arcu. Fusce
 --  nec convallis metus. Nulla at tempus nisi, non varius mauris.
 
+package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
+local Constants = require("lib/Constants")
+
 local Util = {}
 
 function Util.log(s)
   reaper.ShowConsoleMsg(s .. "\n")
+end
+
+function Util.debugLog(s)
+  if Constants.DEBUG_MODE then
+    Util.log(s)
+  end
 end
 
 function Util.dump(obj)
@@ -27,16 +36,13 @@ function Util.dump(obj)
     local s = "{ "
     local i = 0
     for k, v in pairs(obj) do
-      local key
       if type(k) ~= "number" then
-        key = "\"" .. k .. "\""
-      else
-        key = k
+        k = "\"" .. k .. "\""
       end
       if i > 0 then
         s = s .. ", "
       end
-      s = s .. "[" .. key .. "] = " .. Util.dump(v)
+      s = s .. "[" .. k .. "] = " .. Util.dump(v)
       i = i + 1
     end
     return s .. " }"

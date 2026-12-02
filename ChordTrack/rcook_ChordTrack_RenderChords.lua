@@ -17,38 +17,26 @@
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
 local Constants = require("lib/Constants")
 local Music = require("lib/Music")
+local ProjectProps = require("lib/ProjectProps")
 local ReaperUtil = require("lib/ReaperUtil")
 local Util = require("lib/Util")
 
 local dump = Util.dump
-local log = Util.log
+local debugLog = Util.debugLog
 local getTrackByName = ReaperUtil.getTrackByName
 local split = Util.split
 
-local PROMPT = true
-local DEBUG = false
 local TITLE = "Render Chords to MIDI Track"
 
-local function debugLog(s)
-  if DEBUG then
-    log(s)
-  end
-end
-
-local function getOptions()
-  debugLog("getOptions")
-
-  if not PROMPT then
-    return Constants.DEFAULT_CHORD_TRACK_NAME, Constants.DEFAULT_MIDI_TRACK_NAME
-  end
-
+local function promptForNames()
   local is_ok, s = reaper.GetUserInputs(
     TITLE,
     2,
-    "Chord track,MIDI Track",
+    "Chord track,MIDI track",
     string.format("%s,%s", Constants.DEFAULT_CHORD_TRACK_NAME, Constants.DEFAULT_MIDI_TRACK_NAME),
     0)
   if not is_ok then
+    debugLog("promptForNames: operation cancelled")
     return
   end
 
@@ -101,9 +89,13 @@ end
 local function doRenderChords(track)
   debugLog("doRenderChords")
 
-  local chord_track_name, midi_track_name = getOptions()
+  local chord_track_name, midi_track_name, always_prompt_to_overwrite = ProjectProps.getProps()
   if not chord_track_name then
-    return
+    chord_track_name, midi_track_name = promptForNames()
+    if not chord_track_name then
+      return
+    end
+    always_prompt_to_overwrite = true
   end
 
   local chord_track = getTrackByName(chord_track_name)
