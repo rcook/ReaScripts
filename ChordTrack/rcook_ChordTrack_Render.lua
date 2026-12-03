@@ -1,5 +1,5 @@
 -- @noindex
--- @description Render chord names in given chord track as a MIDI media item in the given MIDI track
+-- @description ChordTrack: Render chords in chord track as MIDI in MIDI track
 -- @author Richard Cook
 -- @version 0.0
 -- @about
@@ -28,21 +28,24 @@ local split = Util.split
 
 local TITLE = "Render Chords to MIDI Track"
 
-local function promptForNames()
+local function promptForPropsImmediate()
   local is_ok, s = reaper.GetUserInputs(
     TITLE,
     2,
     "Chord track,MIDI track",
-    string.format("%s,%s", Constants.DEFAULT_CHORD_TRACK_NAME, Constants.DEFAULT_MIDI_TRACK_NAME),
+    string.format("%s,%s", Constants.DEFAULT_PROJECT_PROPS.chord_track_name, Constants.DEFAULT_PROJECT_PROPS.midi_track_name),
     0)
   if not is_ok then
-    debugLog("promptForNames: operation cancelled")
-    return
+    return nil
   end
 
   local values = split(s, ",")
   assert(#values == 2)
-  return values[1], values[2]
+  return {
+    chord_track_name = values[1],
+    midi_track_name = values[2],
+    always_prompt_to_overwrite = true
+  }
 end
 
 local function getTrackExtent(track)
@@ -89,36 +92,32 @@ end
 local function doRenderChords(track)
   debugLog("doRenderChords")
 
-  local chord_track_name, midi_track_name, always_prompt_to_overwrite = ProjectProps.getProps()
-  if not chord_track_name then
-    chord_track_name, midi_track_name = promptForNames()
-    if not chord_track_name then
-      return
-    end
-    always_prompt_to_overwrite = true
+  local props = ProjectProps.getProps() or promptForPropsImmediate()
+  if not props then
+    return
   end
 
-  local chord_track = getTrackByName(chord_track_name)
+  local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then
     reaper.ShowMessageBox(
-      string.format("Chord track \"%s\" not found.", chord_track_name),
+      string.format("Chord track \"%s\" not found.", props.chord_track_name),
       TITLE,
       0)
     return
   end
 
-  local midi_track = getTrackByName(midi_track_name)
+  local midi_track = getTrackByName(props.midi_track_name)
   if not midi_track then
     reaper.InsertTrackAtIndex(1, true)
     midi_track = reaper.GetTrack(0, 1)
-    reaper.GetSetMediaTrackInfo_String(midi_track, "P_NAME", midi_track_name, 1)
-    reaper.SetMediaTrackInfo_Value(midi_track, "B_TCPPIN", 1)
+    reaper.GetSetMediaTrackInfo_String(midi_track, "P_NAME", props.midi_track_name, 1)
+    --reaper.SetMediaTrackInfo_Value(midi_track, "B_TCPPIN", 1)
   end
 
   local midi_start_pos, midi_end_pos = getTrackExtent(chord_track)
   if not midi_start_pos then
     reaper.ShowMessageBox(
-      string.format("Chord track \"%s\" contains no chords.", chord_track_name),
+      string.format("Chord track \"%s\" contains no chords.", props.chord_track_name),
       TITLE,
       0)
     return
@@ -127,9 +126,9 @@ local function doRenderChords(track)
   local midi_len = midi_end_pos - midi_start_pos
 
   local midi_item_count = reaper.CountTrackMediaItems(midi_track)
-  if PROMPT and midi_item_count > 0 then
+  if props.always_prompt_to_overwrite and midi_item_count > 0 then
     if reaper.ShowMessageBox(
-        string.format("Replace existing %d item(s) on track \"%s\"?", midi_item_count, midi_track_name),
+        string.format("Replace existing %d item(s) on track \"%s\"?", midi_item_count, props.midi_track_name),
         TITLE,
         1) ~= 1 then
       return
