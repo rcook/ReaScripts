@@ -1,5 +1,5 @@
 local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
-package.path = p .. "?.lua;" .. package.path
+package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local Util = require("../ChordTrack/lib/Util")
 
