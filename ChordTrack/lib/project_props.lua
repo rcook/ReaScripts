@@ -4,8 +4,8 @@
 -- @version 0.0
 
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
-local Constants = require("lib/Constants")
-local Util = require("lib/Util")
+local Constants = require("lib/constants")
+local Util = require("lib/util")
 
 local debugLog = Util.debugLog
 local split = Util.split

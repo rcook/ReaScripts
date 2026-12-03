@@ -5,7 +5,7 @@ local Dump = require("../ChordTrack/rcook_ChordTrack_Dump")
 
 Test_rcook_ChordTrack_Dump = {}
 
-function Test_rcook_ChordTrack_Dump:testDefaults()
+function Test_rcook_ChordTrack_Dump:testBasics()
   -- Do nothing: just check that module loads properly
   lu.assertNotIsNil(Dump)
 end

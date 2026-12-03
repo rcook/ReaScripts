@@ -5,7 +5,7 @@ local Project = require("../ChordTrack/rcook_ChordTrack_Project")
 
 Test_rcook_ChordTrack_Project = {}
 
-function Test_rcook_ChordTrack_Project:testDefaults()
+function Test_rcook_ChordTrack_Project:testBasics()
   -- Do nothing: just check that module loads properly
   lu.assertNotIsNil(Project)
 end

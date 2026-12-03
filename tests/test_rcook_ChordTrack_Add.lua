@@ -5,7 +5,7 @@ local Add = require("../ChordTrack/rcook_ChordTrack_Add")
 
 Test_rcook_ChordTrack_Add = {}
 
-function Test_rcook_ChordTrack_Add:testDefaults()
+function Test_rcook_ChordTrack_Add:testBasics()
   -- Do nothing: just check that module loads properly
   lu.assertNotIsNil(Add)
 end
