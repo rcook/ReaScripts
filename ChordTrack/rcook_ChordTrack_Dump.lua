@@ -1,5 +1,5 @@
 -- @noindex
--- @description Add media items to a given chord track labelled with chord names
+-- @description ChordTrack: Dump chords in chord track (debugging)
 -- @author Richard Cook
 -- @version 0.0
 -- @about
@@ -16,53 +16,45 @@
 
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
 local Constants = require("lib/Constants")
+local Music = require("lib/Music")
+local ProjectProps = require("lib/ProjectProps")
 local ReaperUtil = require("lib/ReaperUtil")
 local Util = require("lib/Util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
+local dump = Util.dump
 local getTrackByName = ReaperUtil.getTrackByName
-local split = Util.split
+local log = Util.log
 
-local TITLE = "Add Chords to Chord Track"
+local TITLE = "Dump Chords in Chord Track"
 
-local function getOptions()
-  local is_ok, s = reaper.GetUserInputs(
-    TITLE,
-    2,
-    "Chords,Chord track",
-    string.format("C Am F G,%s", Constants.DEFAULT_CHORD_TRACK_NAME),
-    0)
-  if not is_ok then
-    return
-  end
-
-  local values = split(s, ",")
-  assert(#values == 2)
-  return values[2], split(values[1])
-end
-
-local function doAddChords()
-  local chord_track_name, chords = getOptions()
-  if not chord_track_name then
-    return
-  end
-
-  reaper.Undo_BeginBlock()
-
-  local chord_track = getTrackByName(chord_track_name)
+local function doDumpChords(track)
+  local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS
+  local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then
-    reaper.InsertTrackAtIndex(0, true)
-    chord_track = reaper.GetTrack(0, 0)
-    reaper.GetSetMediaTrackInfo_String(chord_track, "P_NAME", chord_track_name, 1)
-    reaper.SetMediaTrackInfo_Value(chord_track, "B_TCPPIN", 1)
+    reaper.ShowMessageBox(
+      string.format("No track found with default chord track name \"%s\".", props.chord_track_name),
+      TITLE,
+      0)
+    return
   end
 
-  appendEmptyItems(chord_track, chords)
-
-  reaper.Undo_EndBlock("Add chords to chord track", -1)
-
-  reaper.UpdateArrange()
-  reaper.UpdateTimeline()
+  log(string.format("Chord track: %s", props.chord_track_name))
+  local n = reaper.CountTrackMediaItems(chord_track)
+  for i = 0, n - 1 do
+    local item = assert(reaper.GetTrackMediaItem(chord_track, i))
+    local start_pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION")
+    local len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
+    local is_ok, notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
+    assert(is_ok and notes)
+    local midi_notes = Music.parseChord(notes)
+    log(string.format(
+      "Item \"%s\" (%s, %s) [%s]",
+      notes,
+      tostring(start_pos),
+      tostring(len),
+      dump(midi_notes)))
+  end
 end
 
-doAddChords()
+doDumpChords()

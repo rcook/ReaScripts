@@ -103,28 +103,10 @@ local function getProp(key)
   return value
 end
 
-function ProjectProps.promptForProps()
-  local is_ok, s = reaper.GetUserInputs(
-    "Set Project ChordTrack Properties",
-    3,
-    "Chord track,MIDI track,Always prompt to overwrite",
-    string.format("%s,%s,%s", Constants.DEFAULT_CHORD_TRACK_NAME, Constants.DEFAULT_MIDI_TRACK_NAME, Constants.DEFAULT_ALWAYS_PROMPT_TO_OVERWRITE),
-    0)
-  if not is_ok then
-    debugLog("promptForProps: operation cancelled")
-    return
-  end
-
-  local values = split(s, ",")
-  assert(#values == 3)
-  local always_prompt_to_overwrite = values[3] ~= "no"
-  return values[1], values[2], always_prompt_to_overwrite
-end
-
-function ProjectProps.setProps(chord_track_name, midi_track_name, always_prompt_to_overwrite)
-  setProp(Constants.EXT_CHORD_TRACK_NAME, chord_track_name)
-  setProp(Constants.EXT_MIDI_TRACK_NAME, midi_track_name)
-  setProp(Constants.EXT_ALWAYS_PROMPT_TO_OVERWRITE, always_prompt_to_overwrite)
+function ProjectProps.setProps(props)
+  setProp(Constants.EXT_CHORD_TRACK_NAME, props.chord_track_name)
+  setProp(Constants.EXT_MIDI_TRACK_NAME, props.midi_track_name)
+  setProp(Constants.EXT_ALWAYS_PROMPT_TO_OVERWRITE, props.always_prompt_to_overwrite)
 end
 
 function ProjectProps.clearProps()
@@ -149,7 +131,11 @@ function ProjectProps.getProps()
     return
   end
 
-  return chord_track_name, midi_track_name, always_prompt_to_overwrite
+  return {
+    chord_track_name = chord_track_name,
+    midi_track_name = midi_track_name,
+    always_prompt_to_overwrite = always_prompt_to_overwrite
+  }
 end
 
 return ProjectProps
