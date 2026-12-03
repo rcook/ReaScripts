@@ -89,8 +89,8 @@ local function insertNote(take, start_pos, end_pos, midi_note)
   end
 end
 
-local function doRenderChords(track)
-  debugLog("doRenderChords")
+local function renderReaperMain(track)
+  debugLog("renderReaperMain")
 
   local props = ProjectProps.getProps() or promptForPropsImmediate()
   if not props then
@@ -173,5 +173,5 @@ local function doRenderChords(track)
 end
 
 if reaper then
-  doRenderChords()
+  renderReaperMain()
 end

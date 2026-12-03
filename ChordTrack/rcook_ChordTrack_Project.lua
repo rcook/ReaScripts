@@ -22,14 +22,14 @@ local Util = require("lib/util")
 
 local debugLog = Util.debugLog
 
-local function doProjectSettings()
+local function projectReaperMain()
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS
   Ui.promptForProjectSettings(
     props,
     function(result)
       if result.status == Ui.Status.ACCEPTED then
         debugLog(string.format(
-          "doProjectSettings: accepted: chord_track_name=%s, midi_track_name=%s, always_prompt_to_overwrite=%s",
+          "projectReaperMain: accepted: chord_track_name=%s, midi_track_name=%s, always_prompt_to_overwrite=%s",
           result.chord_track_name,
           result.midi_track_name,
           result.always_prompt_to_overwrite
@@ -37,22 +37,22 @@ local function doProjectSettings()
         ProjectProps.setProps(result)
       elseif result.status == Ui.Status.ACCEPTED_UNCHANGED then
         debugLog(string.format(
-          "doProjectSettings: accepted_unchanged: chord_track_name=%s, midi_track_name=%s, always_prompt_to_overwrite=%s",
+          "projectReaperMain: accepted_unchanged: chord_track_name=%s, midi_track_name=%s, always_prompt_to_overwrite=%s",
           result.chord_track_name,
           result.midi_track_name,
           result.always_prompt_to_overwrite
         ))
       elseif result.status == Ui.Status.CLEAR then
-        debugLog("doProjectSettings: clear")
+        debugLog("projectReaperMain: clear")
         ProjectProps.clearProps()
       elseif result.status == Ui.Status.CANCELLED then
-        debugLog("doProjectSettings: cancelled")
+        debugLog("projectReaperMain: cancelled")
       else
-        error("doProjectSettings: not implemented")
+        error("projectReaperMain: not implemented")
       end
     end)
 end
 
 if reaper then
-  doProjectSettings()
+  projectReaperMain()
 end

@@ -28,7 +28,7 @@ local log = Util.log
 
 local TITLE = "Dump Chords in Chord Track"
 
-local function doDumpChords(track)
+local function dumpReaperMain(track)
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS
   local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then
@@ -58,5 +58,5 @@ local function doDumpChords(track)
 end
 
 if reaper then
-  doDumpChords()
+  dumpReaperMain()
 end

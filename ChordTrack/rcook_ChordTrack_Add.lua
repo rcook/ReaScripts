@@ -46,7 +46,7 @@ local function prompt()
   }
 end
 
-local function doAddChords()
+local function addReaperMain()
   local props = prompt()
   if not props then
     return
@@ -71,5 +71,5 @@ local function doAddChords()
 end
 
 if reaper then
-  doAddChords()
+  addReaperMain()
 end
