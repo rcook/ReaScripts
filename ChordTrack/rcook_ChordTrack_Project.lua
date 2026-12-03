@@ -15,10 +15,10 @@
 --  nec convallis metus. Nulla at tempus nisi, non varius mauris.
 
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
-local Constants = require("lib/Constants")
-local ProjectProps = require("lib/ProjectProps")
-local Ui = require("lib/Ui")
-local Util = require("lib/Util")
+local Constants = require("lib/constants")
+local ProjectProps = require("lib/project_props")
+local Ui = require("lib/ui")
+local Util = require("lib/util")
 
 local debugLog = Util.debugLog
 
@@ -53,4 +53,6 @@ local function doProjectSettings()
     end)
 end
 
-doProjectSettings()
+if reaper then
+  doProjectSettings()
+end

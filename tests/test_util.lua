@@ -1,7 +1,7 @@
 local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
 package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
-local Util = require("../ChordTrack/lib/Util")
+local Util = require("../ChordTrack/lib/util")
 
 Test_split = {}
 

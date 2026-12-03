@@ -15,10 +15,10 @@
 --  nec convallis metus. Nulla at tempus nisi, non varius mauris.
 
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
-local Constants = require("lib/Constants")
-local ProjectProps = require("lib/ProjectProps")
-local ReaperUtil = require("lib/ReaperUtil")
-local Util = require("lib/Util")
+local Constants = require("lib/constants")
+local ProjectProps = require("lib/project_props")
+local ReaperUtil = require("lib/reaper_util")
+local Util = require("lib/util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
 local getTrackByName = ReaperUtil.getTrackByName
@@ -70,4 +70,6 @@ local function doAddChords()
   reaper.UpdateTimeline()
 end
 
-doAddChords()
+if reaper then
+  doAddChords()
+end
