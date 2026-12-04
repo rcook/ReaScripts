@@ -13,4 +13,12 @@ Released under [MIT License](LICENSE)
 5. Enter [https://github.com/rcook/ReaScripts/raw/main/index.xml][rcook-reascripts]
 6. Click _OK_
 
+## Dev setup
+
+```bash
+cd /path/to/ReaScripts
+git config core.hooksPath .githooks
+./run-tests.sh
+```
+
 [rcook-reascripts]: https://github.com/rcook/ReaScripts/raw/main/index.xml

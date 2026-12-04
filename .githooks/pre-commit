@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$repo_dir"
+echo $repo_dir
+
+echo "==> Test..."
+$repo_dir/run-tests.sh
+
+echo ""
+echo "All pre-commit checks passed"
