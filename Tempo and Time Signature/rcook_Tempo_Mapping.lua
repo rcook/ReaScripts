@@ -27,6 +27,10 @@ local VALID_TIME_SIG_DENOMS = {
 }
 
 function run(title, main)
+  if not reaper then
+    return
+  end
+
   local function on_terminated(e)
     local s = tostring(e)
     if s:sub(-#EXIT_MARKER) == EXIT_MARKER then
