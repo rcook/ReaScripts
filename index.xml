@@ -254,6 +254,10 @@ https://github.com/rcook/ReaScripts/raw/main/index.xml
 }}}
 \par}
 {\pard \ql \f0 \sa0 \li360 \fi-360 6.\tx360\tab Click {\i OK}\sa180\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Dev setup\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \f1 cd /path/to/ReaScripts\line
+git config core.hooksPath .githooks\line
+./run-tests.sh\par}
 }
 ]]></description>
   </metadata>
