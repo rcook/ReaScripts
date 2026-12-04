@@ -4,7 +4,7 @@
 -- @version 0.0
 
 package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
-local Constants = require("lib/Constants")
+local Constants = require("lib/constants")
 
 local PROJECT = Constants.DEFAULT_PROJECT
 
