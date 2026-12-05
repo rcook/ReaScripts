@@ -5,6 +5,10 @@
 
 local Ui = {}
 
+if not reaper.ImGui_GetVersion then
+  error("Missing dependency (ReaTeam Extensions | ReaImGui: ReaScript binding for Dear ImGui) - install using ReaPack")
+end
+
 local TITLE = "ChordTrack Project Settings"
 local CHORD_TRACK_NAME_LABEL = "Chord track"
 local MIDI_TRACK_NAME_LABEL = "MIDI track"
