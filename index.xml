@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="rcook-reascripts" commit="76876a35204ef9f710660704c161f95896cecbb7">
+<index version="1" name="rcook-reascripts" commit="fc2f7f2702cec581ee3b8240e31ab0a19edb83f2">
   <category name="ChordTrack">
     <reapack name="rcook_ChordTrack.pkg.lua" type="script" desc="ChordTrack">
       <metadata>
@@ -7,7 +7,7 @@
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
-{\pard \ql \f0 \sa180 \li0 \fi0 Generates and renders chord tracks compatible with Lil Chordbox https://github.com/iliaspoulakis/Reaper-Tools/blob/master/MIDI%20editor/Lil%20Chordbox.lua.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Generates and renders chord tracks compatible with Lil Chordbox https://github.com/iliaspoulakis/Reaper-Tools/blob/master/MIDI%20editor/Lil%20Chordbox.lua. Dependencies: ReaTeam Extensions | ReaImGui: ReaScript binding for Dear ImGui\par}
 }
 ]]></description>
         <link rel="website" href="https://rcook.github.io/ReaScripts/chordtrack.html">Guide</link>
