@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -u
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    lua=lua.cmd
+    ;;
+  *)
+    lua=lua
+    ;;
+esac
+
 this_dir="$(cd "$(dirname "$0")" && pwd)"
 cd "$this_dir"
 
@@ -16,11 +25,16 @@ fi
 failed=0
 for file in "${files[@]}"; do
   echo "=== $file ==="
-  if ! lua "$file" "$@"; then
+  if ! $lua "$file" "$@"; then
     failed=$((failed + 1))
   fi
   echo
 done
 
-echo "${#files[@]} file(s), $failed failed"
+if [ "$failed" -eq 0 ]; then
+  echo -e "\033[32m${#files[@]} file(s), all tests passed\033[0m"
+else
+  echo -e "\033[31m${#files[@]} file(s), $failed tests failed\033[0m"
+fi
+
 [ "$failed" -eq 0 ]

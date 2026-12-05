@@ -6,7 +6,13 @@ cd "$repo_dir"
 echo $repo_dir
 
 echo "==> Test..."
+set +e
 $repo_dir/run-tests.sh
+status=$?
+set -e
+if [ $status -ne 0 ]; then
+  echo -e "\033[31mTest step failed - commit aborted\033[0m"
+  exit $status
+fi
 
-echo ""
-echo "All pre-commit checks passed"
+echo -e "\033[32mAll pre-commit checks passed\033[0m"
