@@ -21,8 +21,7 @@ local function prompt()
     TITLE,
     2,
     "Chords,Chord track",
-    string.format("%s,%s", Constants.DEFAULT_CHORDS, props.chord_track_name),
-    0)
+    string.format("%s,%s", Constants.DEFAULT_CHORDS, props.chord_track_name))
   if not is_ok then
     return nil
   end
