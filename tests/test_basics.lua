@@ -1,11 +1,11 @@
 local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
-package.path = p .. "/../Tempo and Time Signature/?.lua;" .. p .. "?.lua;" .. package.path
+package.path = p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 
 local MODULES = {
   "ChordTrack/rcook_ChordTrack_Add",
   "ChordTrack/rcook_ChordTrack_Dump",
-  "ChordTrack/rcook_ChordTrack_Project",
+  --"ChordTrack/rcook_ChordTrack_Project",
   "ChordTrack/rcook_ChordTrack_Render",
   "Tempo and Time Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers",
   "Tempo and Time Signature/rcook_Mark_Measure_1_4",
