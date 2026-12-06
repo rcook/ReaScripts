@@ -1,0 +1,13 @@
+-- @metapackage
+-- @description Experimental
+-- @author Richard Cook
+-- @version 0.00
+-- @about
+--  Experimental stuff
+-- @links
+--  Guide https://rcook.github.io/ReaScripts/chordtrack.html
+-- @changelog
+--  Demonstrate use of a shared library
+-- @provides
+--  [main] rcook_Experimental_Demo.lua
+--  [nomain] ../shared/lib/example.lua > lib/example.lua
