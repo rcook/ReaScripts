@@ -3,13 +3,16 @@
 ## Prerequisites
 
 * [Lua 5.5 or later][lua]
-* [reapack-index][reapack-index] (which will need [Ruby][ruby-installer])
+* [reapack-index][reapack-index] and its dependencies:
+  * [Ruby][ruby-installer]
+  * [Pandoc][pandoc]
 
 ## Setup and sanity check
 
 ```bash
 cd /path/to/ReaScripts
 git config core.hooksPath .githooks
+reapack-index --check
 ./run-tests.sh
 ```
 
@@ -22,6 +25,7 @@ This will also set up a Git [pre-commit](.githooks/pre-commit) hook that will ru
 * Do not develop directly on `main`
 
 [lua]: https://www.lua.org/
+[pandoc]: https://pandoc.org/installing.html
 [reapack]: https://reapack.com/
 [reapack-index]: https://github.com/cfillion/reapack-index
 [ruby-installer]: https://rubyinstaller.org/downloads/
