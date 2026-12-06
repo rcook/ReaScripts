@@ -1,13 +1,18 @@
 param(
+  [Parameter(Mandatory = $false)]
+  [object] $Path = $null,
   [Parameter(ValueFromRemainingArguments)]
   [string[]] $ExtraArgs
 )
 
 $ErrorActionPreference = 'Stop'
 
-$testDir = Join-Path -Path $PSScriptRoot -ChildPath tests
-
-$files = Get-ChildItem -Path $testDir -Filter test_*.lua
+if ($null -eq $Path) {
+  $testDir = Join-Path -Path $PSScriptRoot -ChildPath tests
+  $files = Get-ChildItem -Path $testDir -Filter test_*.lua
+} else {
+  $files = Get-ChildItem -Path $testDir -Filter $Path
+}
 
 if ($files.Count -eq 0) {
   Write-Output -InputObject 'No test files matching tests/test_*.lua'
