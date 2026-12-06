@@ -17,22 +17,26 @@ function Test_chordTrack_Add:testBasics()
     {
       ext_state = {
         ["rcook_ChordTrack"] = {
-          ["ChordTrackName"] = "CHORD_TRACK"
+          ["ChordTrackName"] = "CHORD_TRACK",
+          ["MidiTrackName"] = "MIDI_TRACK",
+          ["AlwaysPromptToOverwrite"] = "##false##"
         }
       },
       tracks = {}
     }
   }
+  local user_input = {
+    called = 0,
+    responses = {"D Bm G A,OTHER_CHORD_TRACK"}
+  }
   state.user_inputs = {
-    ["Add Chords to Chord Track|2|Chords,Chord track|C Am F G,Chords"] = {
-      called = 0,
-      responses = {"D Bm G A,OTHER_CHORD_TRACK"}
-    }
+    ["Add Chords to Chord Track|2|Chords,Chord track|C Am F G,CHORD_TRACK"] = user_input
   }
 
   local module = require("../ChordTrack/rcook_ChordTrack_Add")
 
   lu.assertNotIsNil(module)
+  lu.assertEquals(user_input.called, 1)
   lu.assertEquals(#state.projects, 1)
   local project = state.projects[1]
   lu.assertEquals(#project.tracks, 1)
