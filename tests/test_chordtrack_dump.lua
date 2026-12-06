@@ -1,0 +1,61 @@
+local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
+package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
+local lu = require("luaunit")
+local FakeReaper = require("fake_reaper")
+
+TestChordTrackDump = {}
+
+function TestChordTrackDump:setUp()
+  self.had_reaper = rawget(_G, "reaper") ~= nil
+  self.saved_reaper = rawget(_G, "reaper")
+end
+
+function TestChordTrackDump:testBasics()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = {
+    {
+      ext_state = {
+        ["rcook_ChordTrack"] = {
+          ["ChordTrackName"] = "CHORD_TRACK",
+          ["MidiTrackName"] = "MIDI_TRACK",
+          ["AlwaysPromptToOverwrite"] = "##false##"
+        }
+      },
+      tracks = {
+        {
+          ["flags"] = 1,
+          ["items"] = {
+            { ["params"] = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = 0, ["P_NOTES"] = "D" } },
+            { ["params"] = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = 2.0, ["P_NOTES"] = "Bm" } },
+            { ["params"] = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = 4.0, ["P_NOTES"] = "G" } },
+            { ["params"] = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = 6.0, ["P_NOTES"] = "A" } }
+          },
+          ["params"] = {
+            ["P_NAME"] = "CHORD_TRACK"
+          }
+        }
+      }
+    }
+  }
+
+  local module = require("../ChordTrack/rcook_ChordTrack_Dump")
+
+  lu.assertNotIsNil(module)
+  local s = table.concat(state.messages, ", ")
+  lu.assertStrContains(s, "CHORD_TRACK")
+  lu.assertStrContains(s, "D")
+  lu.assertStrContains(s, "Bm")
+  lu.assertStrContains(s, "G")
+  lu.assertStrContains(s, "A")
+end
+
+function TestChordTrackDump:tearDown()
+  if self.had_reaper then
+    rawset(_G, "reaper", self.saved_reaper)
+  else
+    rawset(_G, "reaper", nil)
+  end
+end
+
+os.exit(lu.LuaUnit.run())

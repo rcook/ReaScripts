@@ -4,7 +4,7 @@ local lu = require("luaunit")
 
 local MODULES = {
   --"ChordTrack/rcook_ChordTrack_Add",
-  "ChordTrack/rcook_ChordTrack_Dump",
+  --"ChordTrack/rcook_ChordTrack_Dump",
   --"ChordTrack/rcook_ChordTrack_Project",
   --"ChordTrack/rcook_ChordTrack_Render",
   "Tempo and Time Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers",
