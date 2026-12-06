@@ -10,6 +10,14 @@ function TestChordTrackDump:setUp()
   self.saved_reaper = rawget(_G, "reaper")
 end
 
+function TestChordTrackDump:tearDown()
+  if self.had_reaper then
+    rawset(_G, "reaper", self.saved_reaper)
+  else
+    rawset(_G, "reaper", nil)
+  end
+end
+
 function TestChordTrackDump:testBasics()
   reaper = FakeReaper.make()
   local state = reaper._getState()
@@ -42,20 +50,12 @@ function TestChordTrackDump:testBasics()
   local module = require("../ChordTrack/rcook_ChordTrack_Dump")
 
   lu.assertNotIsNil(module)
-  local s = table.concat(state.messages, ", ")
+  local s = table.concat(state.console_messages, ", ")
   lu.assertStrContains(s, "CHORD_TRACK")
   lu.assertStrContains(s, "D")
   lu.assertStrContains(s, "Bm")
   lu.assertStrContains(s, "G")
   lu.assertStrContains(s, "A")
-end
-
-function TestChordTrackDump:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
 end
 
 os.exit(lu.LuaUnit.run())

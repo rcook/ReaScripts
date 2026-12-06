@@ -10,6 +10,14 @@ function TestChordTrackRender:setUp()
   self.saved_reaper = rawget(_G, "reaper")
 end
 
+function TestChordTrackRender:tearDown()
+  if self.had_reaper then
+    rawset(_G, "reaper", self.saved_reaper)
+  else
+    rawset(_G, "reaper", nil)
+  end
+end
+
 function TestChordTrackRender:testBasics()
   reaper = FakeReaper.make()
   local state = reaper._getState()
@@ -92,14 +100,6 @@ function TestChordTrackRender:testBasics()
   lu.assertEquals(notes[12].pitch, 76)
   lu.assertEquals(notes[12].startppqpos, 11520.0)
   lu.assertEquals(notes[12].endppqpos, 15360.0)
-end
-
-function TestChordTrackRender:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
 end
 
 os.exit(lu.LuaUnit.run())

@@ -13,6 +13,14 @@ function TestChordTrackProject:setUp()
   self.saved_reaper = rawget(_G, "reaper")
 end
 
+function TestChordTrackProject:tearDown()
+  if self.had_reaper then
+    rawset(_G, "reaper", self.saved_reaper)
+  else
+    rawset(_G, "reaper", nil)
+  end
+end
+
 function TestChordTrackProject:testReaImGuiInstalled()
   local module = nil
   local path = "../ChordTrack/rcook_ChordTrack_Project"
@@ -55,14 +63,6 @@ function TestChordTrackProject:testReaImGuiNotInstalled()
   lu.assertNotStrContains(tostring(e), "Missing dependency")
   lu.assertNotStrContains(tostring(e), "ReaImGui")
   lu.assertIsNil(module)
-end
-
-function TestChordTrackProject:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
 end
 
 os.exit(lu.LuaUnit.run())

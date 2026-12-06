@@ -1,3 +1,7 @@
+-- https://www.reaper.fm/sdk/reascript/reascripthelp.html
+-- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
+local Util = require("util")
+
 local FakeReaper = {}
 
 local PPQ = 1920
@@ -5,12 +9,15 @@ local PPQ = 1920
 function FakeReaper.make()
   local me = {
     state = {
+      console_messages = {},
       imgui_version = "IMGUI-VERSION",
-      messages = {},
+      message_box_messages = {},
       projects = {
         {
             -- Project 0
-            ext_state = {}
+            ext_state = {},
+            sws_config = {},
+            tracks = {},
         }
       },
       undo_blocks = {},
@@ -26,6 +33,15 @@ function FakeReaper.make()
       local item = { type = "audio", params = {}, takes = { take }, active_take = take }
       table.insert(tr.items, item)
       return item
+    end,
+    CountMediaItems = function(proj, ...)
+      assert(select("#", ...) == 0)
+      local project = assert(me.state.projects[proj + 1])
+      local count = 0
+      for _, track in ipairs(project.tracks) do
+        count = count + #track.items
+      end
+      return count
     end,
     CountTrackMediaItems = function(track, ...)
       assert(select("#", ...) == 0)
@@ -185,7 +201,23 @@ function FakeReaper.make()
     end,
     ShowConsoleMsg = function(msg, ...)
       assert(select("#", ...) == 0)
-      table.insert(me.state.messages, msg)
+      table.insert(me.state.console_messages, msg)
+    end,
+    ShowMessageBox = function(msg, title, type, ...)
+      assert(select("#", ...) == 0)
+      table.insert(me.state.message_box_messages, string.format("%s|%s|%s", msg, title, type))
+    end,
+    SNM_GetIntConfigVarEx = function(proj, varName, errValue, ...)
+      assert(select("#", ...) == 0)
+      local project = me.state.projects[proj + 1]
+      if not project then
+        return errValue
+      end
+      local value = project.sws_config[varName]
+      if not Util.is_integer(value) then
+        return errValue
+      end
+      return value
     end,
     TakeIsMIDI = function(take, ...)
       assert(select("#", ...) == 0)
