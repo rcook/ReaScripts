@@ -1,5 +1,7 @@
 local FakeReaper = {}
 
+local PPQ = 1920
+
 function FakeReaper.make()
   local me = {
     state = {
@@ -19,10 +21,8 @@ function FakeReaper.make()
     _setState = function(state) me.state = state end,
     AddMediaItemToTrack = function(tr, ...)
       assert(select("#", ...) == 0)
-      local item = {
-        id = math.random(1000000),
-        params = {}
-      }
+      local take = { type = "audio", params = {} }
+      local item = { type = "audio", params = {}, takes = { take }, active_take = take }
       table.insert(tr.items, item)
       return item
     end,
@@ -34,13 +34,38 @@ function FakeReaper.make()
       assert(select("#", ...) == 0)
       return #assert(me.state.projects[proj + 1]).tracks
     end,
+    CreateNewMIDIItemInProj = function(track, starttime, endtime, qnIn, ...)
+      assert(select("#", ...) == 0)
+      assert(type(qnIn) == "boolean" and not qnIn)
+      local take = { type = "midi", notes = {}, params = {} }
+      local item = { type = "midi", starttime = starttime, endtime = endtime, takes = { take }, active_take = take }
+      table.insert(track.items, item)
+      return item
+    end,
+    GetActiveTake = function(item, ...)
+      assert(select("#", ...) == 0)
+      return assert(item.active_take)
+    end,
     GetSetMediaItemInfo_String = function(item, parmname, stringNeedBig, setNewValue, ...)
       assert(select("#", ...) == 0)
       if setNewValue then
         item.params[parmname] = stringNeedBig
         return true, stringNeedBig
       else
-        return true, assert(item.params[parmname])
+        local value = assert(item.params[parmname])
+        assert(type(value) == "string")
+        return true, value
+      end
+    end,
+    GetSetMediaItemTakeInfo_String = function(tk, parmname, stringNeedBig, setNewValue, ...)
+      assert(select("#", ...) == 0)
+      if setNewValue then
+        tk.params[parmname] = stringNeedBig
+        return true, stringNeedBig
+      else
+        local value = assert(tk.params[parmname])
+        assert(type(value) == "string")
+        return true, value
       end
     end,
     GetProjExtState = function(proj, extname, key, ...)
@@ -72,10 +97,28 @@ function FakeReaper.make()
       assert(select("#", ...) == 0)
       return assert(assert(me.state.projects[proj + 1]).tracks[trackidx + 1])
     end,
+    GetMediaItemInfo_Value = function(item, parmname, ...)
+      assert(select("#", ...) == 0)
+      local value = assert(item.params[parmname])
+      assert(type(value) == "number")
+      return value
+    end,
+    GetTrackMediaItem = function(tr, itemidx, ...)
+      assert(select("#", ...) == 0)
+      return tr.items[itemidx + 1]
+    end,
+    GetTrackName = function(track, ...)
+      assert(select("#", ...) == 0)
+      local name = track.params["P_NAME"]
+      if name then
+        return true, name
+      else
+        return false, nil
+      end
+    end,
     GetUserInputs = function(title, num_inputs, captions_csv, retvals_csv, ...)
       assert(select("#", ...) == 0)
       local key = string.format("%s|%s|%s|%s", title, num_inputs, captions_csv, retvals_csv)
-      local Util = require("../ChordTrack/lib/util")
       local user_input = assert(me.state.user_inputs[key], string.format("GetUserInputs has no response for %s", key))
       user_input.called = user_input.called + 1
       local response = assert(user_input.responses[user_input.called])
@@ -108,10 +151,43 @@ function FakeReaper.make()
         params = {}
       })
     end,
+    MIDI_GetPPQPosFromProjTime = function(take, projtime, ...)
+      assert(select("#", ...) == 0)
+      return projtime * PPQ
+    end,
+    MIDI_InsertNote = function(take, selected, muted, startppqpos, endppqpos, chan, pitch, vel, noSortIn, ...)
+      assert(select("#", ...) == 0)
+      assert(type(noSortIn) == "boolean" and noSortIn)
+      table.insert(take.notes, {
+        selected = selected,
+        muted = muted,
+        startppqpos = startppqpos,
+        endppqpos = endppqpos,
+        chan = chan,
+        pitch = pitch,
+        vel = vel
+      })
+      return true
+    end,
+    MIDI_Sort = function(take, ...)
+      assert(select("#", ...) == 0)
+      table.sort(take.notes, function(a, b)
+        if a.startppqpos ~= b.startppqpos then return a.startppqpos < b.startppqpos end
+        if a.pitch ~= b.pitch then return a.pitch < b.pitch end
+        return true
+      end)
+    end,
     SetMediaItemInfo_Value = function(item, parmname, newvalue, ...)
       assert(select("#", ...) == 0)
       item.params[parmname] = newvalue
       return true
+    end,
+    ShowConsoleMsg = function(msg, ...)
+      assert(select("#", ...) == 0)
+    end,
+    TakeIsMIDI = function(take, ...)
+      assert(select("#", ...) == 0)
+      return take.type == "midi"
     end,
     Undo_BeginBlock = function(...)
       assert(select("#", ...) == 0)
