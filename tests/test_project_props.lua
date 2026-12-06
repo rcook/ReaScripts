@@ -3,9 +3,9 @@ package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local ProjectProps = require("../ChordTrack/lib/project_props")
 
-Test_ProjectProps = {}
+TestProjectProps = {}
 
-function Test_ProjectProps:testBasics()
+function TestProjectProps:testBasics()
   -- Do nothing: just check that module loads properly
   lu.assertNotIsNil(ProjectProps)
 end

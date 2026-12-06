@@ -3,14 +3,14 @@ package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local FakeReaper = require("fake_reaper")
 
-Test_chordTrack_Render = {}
+TestChordTrackRender = {}
 
-function Test_chordTrack_Render:setUp()
+function TestChordTrackRender:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
 end
 
-function Test_chordTrack_Render:testBasics()
+function TestChordTrackRender:testBasics()
   reaper = FakeReaper.make()
   local state = reaper._getState()
   state.projects = {
@@ -94,7 +94,7 @@ function Test_chordTrack_Render:testBasics()
   lu.assertEquals(notes[12].endppqpos, 15360.0)
 end
 
-function Test_chordTrack_Render:tearDown()
+function TestChordTrackRender:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
