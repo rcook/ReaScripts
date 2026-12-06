@@ -43,6 +43,10 @@ function FakeReaper.make()
       end
       return count
     end,
+    CountTakes = function(item, ...)
+      assert(select("#", ...) == 0)
+      return #item.takes
+    end,
     CountTrackMediaItems = function(track, ...)
       assert(select("#", ...) == 0)
       return #track.items
@@ -59,9 +63,32 @@ function FakeReaper.make()
       table.insert(track.items, item)
       return item
     end,
+    GetItemStateChunk = function(item, str, isundo, ...)
+      assert(select("#", ...) == 0)
+      assert(str == "")
+      assert(isundo)
+      return true, item.rppxml_state
+    end,
     GetActiveTake = function(item, ...)
       assert(select("#", ...) == 0)
       return assert(item.active_take)
+    end,
+    GetMediaItem = function(proj, itemidx, ...)
+      assert(select("#", ...) == 0)
+      assert(itemidx >= 0, string.format("invalid media item index %d", itemidx))
+      local project = assert(me.state.projects[proj + 1])
+      local idx = itemidx
+      for i, track in ipairs(project.tracks) do
+        if idx < #track.items then
+          return assert(track.items[idx + 1])
+        end
+        idx = idx - #track.items
+      end
+      assert(false, string.format("media item with index %d not found", itemidx))
+    end,
+    GetMediaItemTake = function(item, tk, ...)
+      assert(select("#", ...) == 0)
+      return assert(item.takes[tk + 1])
     end,
     GetSetMediaItemInfo_String = function(item, parmname, stringNeedBig, setNewValue, ...)
       assert(select("#", ...) == 0)
