@@ -44,7 +44,7 @@ local function addReaperMain()
 
   local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then
-    reaper.InsertTrackAtIndex(0, true)
+    reaper.InsertTrackInProject(Constants.DEFAULT_PROJECT, 0, 1)
     chord_track = reaper.GetTrack(0, 0)
     reaper.GetSetMediaTrackInfo_String(chord_track, "P_NAME", props.chord_track_name, 1)
     --reaper.SetMediaTrackInfo_Value(chord_track, "B_TCPPIN", 1)

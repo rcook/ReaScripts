@@ -42,7 +42,7 @@ function Test_chordTrack_Add:testBasics()
   lu.assertEquals(#project.tracks, 1)
   local track = project.tracks[1]
   lu.assertEquals(track.params["P_NAME"], "OTHER_CHORD_TRACK")
-  lu.assertTrue(track.defaults)
+  lu.assertEquals(track.flags, 1)
   lu.assertEquals(#track.items, 4)
   local item
   item = track.items[1]
