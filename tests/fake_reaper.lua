@@ -45,10 +45,19 @@ function FakeReaper.make()
     end,
     GetProjExtState = function(proj, extname, key, ...)
       assert(select("#", ...) == 0)
-      local project = assert(me.state.projects[proj + 1])
-      local ext_values = assert(project.ext_state[extname])
-      local ext_value = assert(ext_values[key])
-      return ext_value
+      local project = me.state.projects[proj + 1]
+      if not project then
+        return 0, nil
+      end
+      local ext_values = project.ext_state[extname]
+      if not ext_values then
+        return 0, nil
+      end
+      local ext_value = ext_values[key]
+      if not ext_value then
+        return 0, nil
+      end
+      return 1, ext_value
     end,
     GetSetMediaTrackInfo_String = function(tr, parmname, stringNeedBig, setNewValue, ...)
       assert(select("#", ...) == 0)
@@ -67,7 +76,7 @@ function FakeReaper.make()
       assert(select("#", ...) == 0)
       local key = string.format("%s|%s|%s|%s", title, num_inputs, captions_csv, retvals_csv)
       local Util = require("../ChordTrack/lib/util")
-      local user_input = assert(me.state.user_inputs[key])
+      local user_input = assert(me.state.user_inputs[key], string.format("GetUserInputs has no response for %s", key))
       user_input.called = user_input.called + 1
       local response = assert(user_input.responses[user_input.called])
       return true, response
