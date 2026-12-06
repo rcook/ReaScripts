@@ -85,11 +85,25 @@ function FakeReaper.make()
       assert(select("#", ...) == 0)
       return me.state.imgui_versions
     end,
-    -- TBD: Should use InsertTrackInProject instead
+    -- Deprecated: should use InsertTrackInProject instead
     InsertTrackAtIndex = function(idx, wantDefaults, ...)
       assert(select("#", ...) == 0)
+      local flags
+      if wantDefaults then
+        flags = 1
+      else
+        flags = 0
+      end
       table.insert(assert(me.state.projects[1]).tracks, idx + 1, {
-        defaults = wantDefaults,
+        flags = flags,
+        items = {},
+        params = {}
+      })
+    end,
+    InsertTrackInProject = function(proj, idx, flags, ...)
+      assert(select("#", ...) == 0)
+      table.insert(assert(me.state.projects[proj + 1]).tracks, idx + 1, {
+        flags = flags,
         items = {},
         params = {}
       })
