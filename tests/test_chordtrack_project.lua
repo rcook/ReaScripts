@@ -6,14 +6,14 @@ function string.startsWith(s, prefix)
    return string.sub(s, 1, string.len(prefix)) == prefix
 end
 
-Test_chordTrack_Project = {}
+TestChordTrackProject = {}
 
-function Test_chordTrack_Project:setUp()
+function TestChordTrackProject:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
 end
 
-function Test_chordTrack_Project:testReaImGuiInstalled()
+function TestChordTrackProject:testReaImGuiInstalled()
   local module = nil
   local path = "../ChordTrack/rcook_ChordTrack_Project"
 
@@ -35,7 +35,7 @@ function Test_chordTrack_Project:testReaImGuiInstalled()
   lu.assertIsNil(module)
 end
 
-function Test_chordTrack_Project:testReaImGuiNotInstalled()
+function TestChordTrackProject:testReaImGuiNotInstalled()
   local module = nil
   local path = "../ChordTrack/rcook_ChordTrack_Project"
 
@@ -57,7 +57,7 @@ function Test_chordTrack_Project:testReaImGuiNotInstalled()
   lu.assertIsNil(module)
 end
 
-function Test_chordTrack_Project:tearDown()
+function TestChordTrackProject:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else

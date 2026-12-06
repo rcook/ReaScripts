@@ -3,9 +3,9 @@ package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local ReaperUtil = require("../ChordTrack/lib/reaper_util")
 
-Test_getTrackByName = {}
+TestGetTrackByName = {}
 
-function Test_getTrackByName:setUp()
+function TestGetTrackByName:setUp()
   mock_reaper = {}
 
   mock_reaper.CountTracks = function(project)
@@ -29,12 +29,12 @@ function Test_getTrackByName:setUp()
   _G.reaper = mock_reaper
 end
 
-function Test_getTrackByName:testFound()
+function TestGetTrackByName:testFound()
   local track = ReaperUtil.getTrackByName("track3")
   lu.assertEquals(track.name, "track3")
 end
 
-function Test_getTrackByName:testNotFound()
+function TestGetTrackByName:testNotFound()
   local track = ReaperUtil.getTrackByName("track11")
   lu.assertIsNil(track)
 end

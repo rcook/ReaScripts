@@ -3,13 +3,13 @@ package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local Util = require("../ChordTrack/lib/util")
 
-Test_split = {}
+TestSplit = {}
 
-function Test_split:testDefaultDelim()
+function TestSplit:testDefaultDelim()
   lu.assertEquals(Util.split("hello world"), {"hello", "world"})
 end
 
-function Test_split:testStringDelim()
+function TestSplit:testStringDelim()
   lu.assertEquals(Util.split("hello,world", ","), {"hello", "world"})
 end
 

@@ -3,9 +3,9 @@ package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
 local lu = require("luaunit")
 local Constants = require("../ChordTrack/lib/constants")
 
-Test_Constants = {}
+TestConstants = {}
 
-function Test_Constants:testBasics()
+function TestConstants:testBasics()
   -- Do nothing: just check that module loads properly
   lu.assertNotIsNil(Constants)
 end

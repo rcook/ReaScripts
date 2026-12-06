@@ -19,9 +19,9 @@ local MODULES = {
   "Tempo and Time Signature/rcook_Tempo_Mapping",
 }
 
-Test_basics = {}
+TestBasics = {}
 
-function Test_basics:testModulesLoad()
+function TestBasics:testModulesLoad()
   -- Do nothing: just check that module loads properly
   local module
   for _, p in ipairs(MODULES) do
