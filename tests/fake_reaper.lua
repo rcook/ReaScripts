@@ -6,6 +6,7 @@ function FakeReaper.make()
   local me = {
     state = {
       imgui_version = "IMGUI-VERSION",
+      messages = {},
       projects = {
         {
             -- Project 0
@@ -184,6 +185,7 @@ function FakeReaper.make()
     end,
     ShowConsoleMsg = function(msg, ...)
       assert(select("#", ...) == 0)
+      table.insert(me.state.messages, msg)
     end,
     TakeIsMIDI = function(take, ...)
       assert(select("#", ...) == 0)
