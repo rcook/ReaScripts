@@ -1,0 +1,27 @@
+# Developer Guide
+
+## Prerequisites
+
+* [Lua 5.5 or later][lua]
+* [reapack-index][reapack-index] (which will need [Ruby][ruby-installer])
+
+## Setup and sanity check
+
+```bash
+cd /path/to/ReaScripts
+git config core.hooksPath .githooks
+./run-tests.sh
+```
+
+This will also set up a Git [pre-commit](.githooks/pre-commit) hook that will run on commit.
+
+## Branches and release
+
+* Changes to `main` are automatically published by a GitHub workflow running [reapack-index][reapack-index] and immediately available in [ReaPack][reapack] in REAPER
+* Develop changes on the `dev` branch first, then merge `dev` to `main` once the change is ready to publish
+* Do not develop directly on `main`
+
+[lua]: https://www.lua.org/
+[reapack]: https://reapack.com/
+[reapack-index]: https://github.com/cfillion/reapack-index
+[ruby-installer]: https://rubyinstaller.org/downloads/
