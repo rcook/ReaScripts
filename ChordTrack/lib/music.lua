@@ -7,7 +7,11 @@ local SRC = debug.getinfo(1, "S").source
 package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
+local StrUtil = require("lib/str_util")
+
 local Music = {}
+
+local trim = StrUtil.trim
 
 local CHORD_FORMULAS = {
   [""]        = {0, 4, 7},         -- Major Triad (default)
@@ -89,10 +93,6 @@ local EXT_TOKENS = {
   "2",
 }
 
--- Helper: trim
-local function trim(s)
-  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
-end
 
 -- Core-suffix keys sorted longest-first so the greedy prefix match below is
 -- deterministic across Lua versions (pairs() ordering is unspecified).
