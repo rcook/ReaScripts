@@ -46,7 +46,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:32-33`~~ | ~~*Add chords* asserts on an empty trailing field~~ | Fixed |
 | ~~[ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:36`~~ | ~~Repeated spaces create empty chord items~~ | Fixed |
 | ~~[ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh)~~ | ~~Low~~ | ~~`ChordTrack/lib/music.lua:12-37`~~ | ~~`C11` / `C13` lack the ♭7~~ | Fixed |
-| [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
+| ~~[ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass)~~ | ~~Low~~ | ~~`ChordTrack/lib/music.lua:116, 242-247`~~ | ~~`allowFallback` turns `C/H` into C major~~ | Fixed |
 | ~~[ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:293`~~ | ~~Time signature parsed from the full script path~~ | Fixed |
 | ~~[ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:189, 194`~~ | ~~`get_user_inputs` cannot handle empty fields~~ | Fixed |
 | ~~[ISS-014](#iss-014-igntempo-detection-is-loose)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:116-124`~~ | ~~`IGNTEMPO` detection is loose~~ | Fixed |
@@ -150,8 +150,9 @@ The design notes below matter for the findings that follow:
 - **Related gaps:** `C5`, `Csus`, `C6/9`, `Cmaj13`, `Cm11` and `C7alt` are unsupported (they return nil).
 - **Fix:** Add `11`, `13`, `m11`, `m13` and `maj13` core formulas, and decide the policy for the others.
 
-### ISS-011: `allowFallback` silently drops an invalid slash bass
+### ~~ISS-011: `allowFallback` silently drops an invalid slash bass~~
 
+- **Status:** Fixed (2026-12-07). `parseChord` returns `nil` when a `/` is left after the bass note is split off, so `allowFallback` can no longer hide an invalid bass. Tests are in `tests/chordtrack/test_lib_music.lua`.
 - **Location:** `ChordTrack/lib/music.lua:116` and `:242-247`.
 - **Problem:** `splitSlashChord` only recognises `/[A-G][#b]?`. With an invalid bass such as `C/H`, the whole string goes to the suffix parser, and `allowFallback` then reduces it to plain C major (`60 64 67`).
 - **Impact:** This is minor, since no production caller passes `allowFallback`. But it is a trap for anyone who turns it on later.
@@ -290,7 +291,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~Tests assert that dependency-check errors propagate~~ | ~~ISS-007~~ | Closed |
 | ~~The fake's `GetUserInputs` can never return *cancel*~~ | ~~(cancel paths)~~ | Closed |
 | ~~No edge-case CSV inputs for Add/Render~~ | ~~ISS-008, ISS-009~~ | Closed |
-| No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
+| ~~No dominant-11/13 or slash-chord-with-fallback cases~~ | ~~ISS-010, ISS-011~~ | Closed |
 | ~~No tests of script-path parsing with odd directories~~ | ~~ISS-012~~ | Closed |
 | ~~No chunk-parsing tests with a missing or odd `IGNTEMPO` line~~ | ~~ISS-014~~ | Closed |
 | ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |

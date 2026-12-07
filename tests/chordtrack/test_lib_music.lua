@@ -198,6 +198,17 @@ function TestMusic_parseChord_Fallback:test_fallback_rescues_unknown_extensions(
   lu.assertEquals(pc("Cbogus", 4, {allowFallback = true}), {71, 75, 78})
 end
 
+-- ISS-011: an invalid bass note used to be dropped, so "C/H" fell back to C major
+function TestMusic_parseChord_Fallback:test_fallback_rejects_invalid_bass()
+  lu.assertNil(pc("C/H",   4, {allowFallback = true}))
+  lu.assertNil(pc("C/",    4, {allowFallback = true}))
+  lu.assertNil(pc("Cxyz/", 4, {allowFallback = true}))
+end
+
+function TestMusic_parseChord_Fallback:test_fallback_keeps_valid_bass()
+  lu.assertEquals(pc("Cxyz/G", 4, {allowFallback = true}), {55, 60, 64})
+end
+
 TestMusic_parseChord_Invalid = {}
 
 function TestMusic_parseChord_Invalid:test_empty_string() lu.assertNil(pc("")) end

@@ -287,6 +287,8 @@ function Music.parseChord(chord_str, default_octave, opts)
 
   -- Handle slash chords
   local main_part, bass_note_name = splitSlashChord(chord_str)
+  -- A slash that is left over means the bass note is invalid, e.g. "C/H". Don't let allowFallback hide it
+  if main_part:find("/", 1, true) then return nil end
 
   -- Parse root from main_part
   local root_name, suffix_str = main_part:match("^([A-G][#b]?)(.*)$")
