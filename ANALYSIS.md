@@ -1,0 +1,305 @@
+# Code Analysis: rcook ReaScripts
+
+Analysis date: 2026-12-07 (branch `dev`, commit `48a53ba`).
+
+## 1. Summary
+
+The repository ships three ReaPack metapackages (**ChordTrack**, **Tempo Mapping**, **Experimental**) and a set of shared libraries under `shared/lib`. In total that is about 1.7k lines of Lua, not counting tests and `luaunit`. All 16 test files pass under Lua 5.5.0.
+
+Even so, the analysis found **21 bugs** (`ISS-001` to `ISS-021`). The most serious are:
+
+- **Undefined globals in Tempo Mapping** (ISS-001 to ISS-005). Several functions call helpers such as `format_time`, `exit`, `confirm` and `abort` as globals, but they only exist as `Common.*` fields. *Mark measure* crashes as soon as the project already contains a tempo marker at a different position. The tests miss this because the fake REAPER never reports any markers.
+- **Flat-root chords are misparsed** (ISS-006). `Bb9`, `Eb6`, `Ab13` and similar chords are read as a *natural* root plus a flat extension. For example, `Bb9` renders as B + b9 instead of B♭ dominant 9.
+
+Most of these would have been caught by a linter for undefined globals (`luacheck`) and by running the tests in CI. Today CI only runs `reapack-index --check`. See [§6](#6-recommendations).
+
+## 2. Project structure
+
+```
+ChordTrack/        rcook_ChordTrack.pkg.lua (metapackage) + 4 actions + lib/{constants,music,project_props,reaper_util,ui}.lua
+Tempo Mapping/     rcook_Tempo_Mapping.pkg.lua + 11 actions + lib/common.lua
+Experimental/      rcook_Experimental.pkg.lua + 1 demo action
+shared/lib/        config, maths, prelude, str_util (installed into each package's lib/ via @provides "../shared/lib/x.lua > lib/x.lua")
+tests/             luaunit + test_lib/fake_reaper.lua (REAPER API double) + test_lib/project.lua (module unloader)
+docs/              GitHub Pages user guides
+.github/workflows  check.yml (reapack-index --check on push/PR), deploy.yml (reapack-index --commit on main)
+.githooks/         pre-commit → run-tests.sh (opt-in via core.hooksPath)
+```
+
+The design notes below matter for the findings that follow:
+
+- **Module resolution.** Every non-test source file (26 files) starts with the same three-line bootstrap. It appends to `package.path` the script's own directory and the `shared/` directory two levels up. In the repo, `require("lib/prelude")` resolves to `shared/lib/prelude.lua`. After ReaPack installs the package, the same call resolves to `<pkg>/lib/prelude.lua`. The scheme works, but it is fragile (see [§4](#4-code-quality-issues)).
+- **Scripts as modules.** Each action runs its main function at load time, and only when the global `reaper` exists. That is how tests can `require` an action against a fake `reaper` table.
+- **Tempo Mapping** uses `Common.run(title, main)`, which wraps `main` in `xpcall` and treats errors ending in `[EXIT]` as a normal, silent exit.
+
+## 3. Bugs
+
+| ID | Severity | Location | Title |
+|---|---|---|---|
+| [ISS-001](#iss-001-format_time-is-an-undefined-global) | High | `Tempo Mapping/lib/common.lua:247` | `format_time` is an undefined global |
+| [ISS-002](#iss-002-confirm-and-exit-are-undefined-globals-in-create_measure_tempo_time_sig_marker) | High | `Tempo Mapping/lib/common.lua:273-274` | `confirm`/`exit` undefined in `create_measure_tempo_time_sig_marker` |
+| [ISS-003](#iss-003-exit-is-an-undefined-global-in-parse_user_integer-and-mark_measure_action) | High | `Tempo Mapping/lib/common.lua:218, 300` | `exit` undefined in `parse_user_integer` / `mark_measure_action` |
+| [ISS-004](#iss-004-mark-measure-passes-undefined-validators) | High | `Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34` | *Mark measure* passes undefined validators |
+| [ISS-005](#iss-005-set-timebases-calls-undefined-abort) | Medium | `Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17` | *Set timebases* calls undefined `abort` |
+| [ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension) | High | `ChordTrack/lib/music.lua:255-259` | Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed |
+| [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:43-49` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error |
+| [ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:32-33` | *Add chords* asserts on an empty trailing field |
+| [ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:36` | Repeated spaces create empty chord items |
+| [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 |
+| [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 218-222` | `allowFallback` turns `C/H` into C major |
+| [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:288` | Time signature parsed from the full script path |
+| [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:182, 187` | `get_user_inputs` cannot handle empty fields |
+| [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:109-117` | `IGNTEMPO` detection is loose |
+| [ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false) | Medium (verify) | `ChordTrack/lib/ui.lua:45-95` | `ImGui_End` called when `ImGui_Begin` returned false |
+| [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:104-105, 131-162` | Render: undo block can be left open; MIDI track at fixed index |
+| [ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter) | Low | `shared/lib/str_util.lua:12-27` | `StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields |
+| [ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys) | Low | `shared/lib/prelude.lua:42-68` | `Prelude.dump` crashes on non-string/number keys; no cycle guard |
+| [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:131` | Stale script name in user-facing instructions |
+| [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given |
+| [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message |
+
+### ISS-001: `format_time` is an undefined global
+
+- **Location:** `Tempo Mapping/lib/common.lua:247` in `Common.get_tempo_time_sig_marker`.
+- **Problem:** The fuzzy-match branch calls `format_time(...)`, but only `Common.format_time` exists.
+- **Impact:** This branch runs for every existing marker whose time does not exactly equal the selection start. So *any* Mark action (including all the `Mark_N_M` scripts) fails with `attempt to call a nil value (global 'format_time')` once the project already contains a tempo/time-signature marker somewhere else. That is the normal state after marking the first measure.
+- **Why tests miss it:** `fake_reaper.lua:65-68` always returns 0 from `CountTempoTimeSigMarkers`.
+- **Fix:** Call `Common.format_time`, or add a `local format_time = Common.format_time` after its definition.
+
+### ISS-002: `confirm` and `exit` are undefined globals in `create_measure_tempo_time_sig_marker`
+
+- **Location:** `Tempo Mapping/lib/common.lua:273-274`.
+- **Problem:** When a nearby (fuzzy) marker is found, the code calls `confirm(...)` and then `exit()`. Neither exists as a global.
+- **Impact:** This is masked by ISS-001 today. Once ISS-001 is fixed, the "marker nearby" prompt crashes instead of asking the user.
+- **Fix:** Use `Common.confirm` and `Common.exit`.
+
+### ISS-003: `exit` is an undefined global in `parse_user_integer` and `mark_measure_action`
+
+- **Location:** `Tempo Mapping/lib/common.lua:218` (`exit(label .. " ... is not valid")`) and `:300` (`exit("Selected time range is empty")`).
+- **Impact:** Two cases are affected:
+  - A user who runs *Mark* with no time selection should see "Selected time range is empty". Instead they get a nil-call script error.
+  - A value that fails the validator (once ISS-004 is fixed) also crashes.
+- **Fix:** Use `Common.exit`.
+
+### ISS-004: *Mark measure* passes undefined validators
+
+- **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34`.
+- **Problem:** `is_time_sig_num` and `is_time_sig_denom` are passed as validators, but they are globals that don't exist (the real ones are `Common.is_time_sig_num` and `Common.is_time_sig_denom`). They evaluate to `nil`, so `parse_user_integer` skips validation completely.
+- **Impact:** Entering a denominator of `3` gets past input parsing and then trips `assert(Common.is_time_sig_denom(...))` inside `mark_measure_action` (`common.lua:286`). The user sees an assertion failure instead of "Time signature denominator "3" is not valid".
+- **Fix:** Pass `Common.is_time_sig_num` and `Common.is_time_sig_denom`.
+
+### ISS-005: *Set timebases* calls undefined `abort`
+
+- **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`.
+- **Impact:** If `SNM_SetIntConfigVarEx` fails, the script raises "attempt to call a nil value (global 'abort')" instead of the intended message.
+- **Fix:** Use `Common.abort`.
+
+### ISS-006: Flat-root chords misparsed as natural root + flat extension
+
+- **Location:** `ChordTrack/lib/music.lua:250-259`.
+- **Problem:** The "Cb6" disambiguation works like this: when a root of the form `Xb` is followed by a digit, the parser first tries `X` + `b<digits>`, and it prefers that reading whenever it parses cleanly. `b9`, `b6`, `b13` and `b11` are all valid extensions. So this kicks in for some of the most common chords in flat keys:
+
+  | Input | Expected | Actual (MIDI) | Interpreted as |
+  |---|---|---|---|
+  | `Bb9` | B♭ D F A♭ C | `71 75 78 84` | B major + ♭9 |
+  | `Eb6` | E♭ G B♭ C | `64 68 71 72` | E major + ♭6 |
+  | `Ab13` | A♭ C E♭ G♭ … F | `69 73 76 89` | A major + ♭13 |
+
+  (Repro: `lua -e 'package.path=package.path..";./ChordTrack/?.lua;./shared/?.lua" local M=require("lib/music") print(table.concat(M.parseChord("Bb9")," "))'`.)
+
+  `Bb7` happens to come out right only because `b7` is not an extension token.
+- **Impact:** *Render* writes wrong notes for common chord symbols, and does it silently.
+- **Fix:** Use the opposite priority. Parse with the accidental-bearing root first, and use the natural-root + `b`-extension reading only if the first reading fails. This keeps `Cb6` unambiguous only for the rare enharmonic roots (`Cb`, `Fb`) if you want that, and you could limit the special case to those roots explicitly. The existing tests `test_Cb6_parses_as_C_plus_flat6` / `test_Cb9_parses_as_C_plus_flat9` (`tests/chordtrack/test_lib_music.lua:105-123`) encode the current behaviour and will need to be revisited.
+
+### ISS-007: `Common.exit` called outside `xpcall`
+
+- **Location:** `Tempo Mapping/lib/common.lua:43-49`.
+- **Problem:** The SWS and js_ReaScriptAPI dependency checks call `Common.exit(...)` *before* `xpcall(main, ...)` at line 57. The `[EXIT]`-swallowing handler never sees the error.
+- **Impact:** The user gets the message box, then a second REAPER script-error dialog showing `Please install ... [EXIT]`. `tests/tempo_mapping/test_delete_tempo_time_sig_markers.lua:37-63` currently asserts that the error propagates, which locks the bug in.
+- **Fix:** Move the dependency checks inside the protected function, or wrap them in the same `xpcall`.
+
+### ISS-008: *Add chords* asserts on an empty trailing field
+
+- **Location:** `ChordTrack/rcook_ChordTrack_Add.lua:32-33`.
+- **Problem:** `StrUtil.split` drops a trailing empty field (see ISS-017). If the user clears the *Chord track* box, `"C Am F G,"` splits into one element and `assert(#values == 2)` fails.
+- **Impact:** The user gets an assertion failure dialog instead of a validation message. The same pattern exists in `rcook_ChordTrack_Render.lua:35-36`.
+- **Fix:** Validate both fields and show a message. Don't `assert` on user input.
+
+### ISS-009: *Add chords* creates empty chord items for repeated spaces
+
+- **Location:** `ChordTrack/rcook_ChordTrack_Add.lua:36`.
+- **Problem:** `split(values[1])` uses a literal single-space delimiter, so `"C  Am"` gives `{"C", "", "Am"}`. Leading spaces also produce an empty first element.
+- **Impact:** Each empty element becomes an empty item on the chord track. *Render* then skips it, leaving a silent gap.
+- **Fix:** Tokenise with `s:gmatch("%S+")`.
+
+### ISS-010: `C11` and `C13` lack the flat seventh
+
+- **Location:** `ChordTrack/lib/music.lua:12-37` (no `11` / `13` core entries) and `EXT_OFFSETS`.
+- **Problem:** By convention `C11` and `C13` are dominant chords (they include ♭7, and usually 9). The parser treats `11` and `13` as add-tones on a major triad: `C13` gives `60 64 67 81`. `9` is a core entry, which makes the behaviour inconsistent.
+- **Related gaps:** `C5`, `Csus`, `C6/9`, `Cmaj13`, `Cm11` and `C7alt` are unsupported (they return nil).
+- **Fix:** Add `11`, `13`, `m11`, `m13` and `maj13` core formulas, and decide the policy for the others.
+
+### ISS-011: `allowFallback` silently drops an invalid slash bass
+
+- **Location:** `ChordTrack/lib/music.lua:116` and `:218-222`.
+- **Problem:** `splitSlashChord` only recognises `/[A-G][#b]?`. With an invalid bass such as `C/H`, the whole string goes to the suffix parser, and `allowFallback` then reduces it to plain C major (`60 64 67`).
+- **Impact:** This is minor, since no production caller passes `allowFallback`. But it is a trap for anyone who turns it on later.
+- **Fix:** Reject any remaining `/` before falling back.
+
+### ISS-012: Time signature parsed from the full script path
+
+- **Location:** `Tempo Mapping/lib/common.lua:288`.
+- **Problem:** `ctx.script_path:match("_(%d+)_(%d+)")` runs on the absolute path, and the first match wins. A directory such as `.../REAPER_7_0/Scripts/...` would be read as 7/0.
+- **Impact:** Either the time signature is wrong or `to_time_sig_denom` fails an assert.
+- **Fix:** Match on the basename and anchor the pattern: `script_path:match("_(%d+)_(%d+)%.lua$")`.
+
+### ISS-013: `get_user_inputs` cannot handle empty fields
+
+- **Location:** `Tempo Mapping/lib/common.lua:182, 187`.
+- **Problem:** The result pattern is `([^,]+),([^,]+)` with no anchors. An empty field makes the match fail, and the function returns `true, nil`.
+- **Impact:** The `nil` then reaches `parse_user_integer`, where `"\"" .. s .. "\""` throws "attempt to concatenate a nil value".
+- **Fix:** Anchor the pattern and use `([^,]*)`, then validate each field.
+
+### ISS-014: `IGNTEMPO` detection is loose
+
+- **Location:** `Tempo Mapping/lib/common.lua:109-117`.
+- **Problems:**
+  - `[0|1]` is a character class that also matches `|`. It should be `[01]`.
+  - A MIDI item whose chunk contains no `IGNTEMPO` line falls through to `return true`, so it is treated as "ignores project tempo". Whether a missing line means the default (0) depends on the REAPER version, so the conservative answer is `false`.
+  - The `IGNTEMPO` line has extra fields (`IGNTEMPO 1 120 4 4`), which is fine for the current pattern, but nothing tests it.
+- **Fix:** Use `[01]`, and track whether any `IGNTEMPO` token was seen.
+
+### ISS-015: `ImGui_End` called when `ImGui_Begin` returned false
+
+- **Location:** `ChordTrack/lib/ui.lua:45-95`.
+- **Problem:** `reaper.ImGui_End(ctx)` is called every frame, whatever `visible` is. In ReaImGui 0.9 and later, `End` must only be called when `Begin` returns true. Calling it otherwise raises an error, for example when the window is collapsed.
+- **Verify:** Check this against the ReaImGui version installed in REAPER. It is not reproducible with the current fake.
+- **Fix:** Move `ImGui_End` inside `if visible then`. Also consider the `require 'imgui' '0.9'` API shim to pin behaviour.
+
+### ISS-016: Render: undo block can be left open, MIDI track inserted at a fixed index
+
+- **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:104-105` and `:131-162`.
+- **Problems:**
+  - Several `assert`s sit between `Undo_BeginBlock` and `Undo_EndBlock`: `CreateNewMIDIItemInProj`, `GetActiveTake`, `TakeIsMIDI`, and `assert(is_ok and notes)` for each chord item. Any failure leaves the undo block open and the project half-modified, because existing MIDI items are already deleted at line 133.
+  - When the MIDI track doesn't exist, it is always inserted at index 1, wherever the chord track is.
+- **Fix:** Validate and collect everything before `Undo_BeginBlock`, and use `pcall` with a guaranteed `Undo_EndBlock`. Insert the MIDI track at `GetMediaTrackInfo_Value(chord_track, "IP_TRACKNUMBER")`.
+
+### ISS-017: `StrUtil.split` loops forever on an empty delimiter
+
+- **Location:** `shared/lib/str_util.lua:12-27`.
+- **Problems:**
+  - `split(s, "")` never terminates. `find("", i, true)` returns `i, i-1`, so `last_idx` never advances.
+  - Empty fields are handled inconsistently. Leading and middle empty fields are kept (`",a"` gives `{"", "a"}`), but a trailing one is dropped (`"a,"` gives `{"a"}`). This is the root cause of ISS-008.
+- **Fix:** Reject an empty delimiter (`assert(#delim > 0)`), and always emit the trailing field.
+
+### ISS-018: `Prelude.dump` crashes on non-string/number keys
+
+- **Location:** `shared/lib/prelude.lua:42-68`.
+- **Problems:**
+  - `"\"" .. k .. "\""` errors for boolean or table keys.
+  - Self-referencing tables recurse without limit.
+  - Strings are not escaped (use `string.format("%q", s)`).
+  - Output order follows `pairs`, so it varies between runs. That matters if the output is ever compared in tests.
+- **Fix:** Use `tostring` for non-string keys, add a `seen` set, use `%q`, and sort the keys.
+
+### ISS-019: Stale script name in instructions message
+
+- **Location:** `Tempo Mapping/lib/common.lua:131`.
+- **Problem:** The message tells users to run `rcook_Set_Project_Media_Item_Timebases.lua`. The script is now `rcook_Tempo_Mapping_Set_Timebases.lua`, and the action list shows it as *Tempo Mapping: Set project and media item timebases*.
+- **Fix:** Update the text. Reference the action's description rather than its filename.
+
+### ISS-020: `run-tests.ps1` `$testDir` undefined when `-Path` is given
+
+- **Location:** `run-tests.ps1:10-15`.
+- **Problem:** `$testDir` is only assigned in the `if` branch. `Get-ChildItem -Path $null -Filter $Path` then searches the current directory, not `tests/`, and does not recurse.
+- **Fix:** Assign `$testDir` before the `if`, and add `-Recurse` in both branches.
+
+### ISS-021: `run-tests.sh` glob and summary message
+
+- **Location:** `run-tests.sh:17, 37`.
+- **Problems:**
+  - Without `shopt -s globstar`, `tests/**/test_*.lua` matches only one directory level. The current layout happens to fit, but a nested test directory would be skipped silently. (`globstar` also requires bash 4+, and macOS ships bash 3.2, so `find` is the portable option.)
+  - The failure summary says "`$failed tests failed`" when it is counting *files*.
+- **Fix:** Use `find tests -name 'test_*.lua'`, and fix the wording.
+
+## 4. Code quality issues
+
+- **Duplicated bootstrap.** The same three `package.path` lines appear in 26 files.
+  - Every load appends to `package.path` again, so the path grows each time a module is required.
+  - If `debug.getinfo(1,"S").source` is ever not a file path, line 7 concatenates `nil` and crashes.
+  - Consider one bootstrap line per *entry* script only. Library modules should not touch `package.path`.
+- **The same module under two names.** `project_props.lua` and `reaper_util.lua` call `require("constants")`, while the actions call `require("lib/constants")`. These are separate `package.loaded` entries, which means **two distinct tables**. It is harmless while the constants are immutable, but surprising if a test or script mutates one. Standardise on `lib/...`.
+- **Two debug flags.** `Constants.DEBUG_MODE` (`ChordTrack/lib/constants.lua:18`) is never read. `Config.DEBUG` is the one that matters. Remove one.
+- **Inconsistent naming.** ChordTrack and `shared` use camelCase (`debugLog`, `startsWith`, `getTrackByName`), while Tempo Mapping and `maths` use snake_case (`to_integer`, `run_action_command`). Pick one convention.
+- **Unused parameters and locals:**
+  - `track` in `renderReaperMain(track)` and `dumpReaperMain(track)`.
+  - `dump` in Render, and `appendEmptyItems` in Dump.
+  - `split` and `Prelude` in `project_props.lua`.
+  - `start_qn` and `end_qn` in `create_measure_tempo_time_sig_marker`.
+  - `root_name` in `parseCoreAndExtensions`, and `changed` in `ui.lua`.
+- **Shadowed local.** In Render, the loop variable `item` (line 145) shadows the newly created MIDI `item` (line 134).
+- **Missing undo blocks.** *Mark*, *Delete markers* and *Set timebases* change the project with no `Undo_BeginBlock`/`Undo_EndBlock`, so their undo history entries are missing or badly named.
+- **Selection side effect.** *Set timebases* calls `SelectAllMediaItems(…, true)` and never restores the user's selection.
+- **Error context lost.** `Common.run`'s `xpcall` handler returns the bare message with no `debug.traceback`, which makes field bug reports hard to act on.
+- **Asserts used for runtime validation.** The scripts often `assert` on REAPER return values and user input. That is fine for programmer errors, but users get unfriendly dialogs. `assert(reaper.GetProjExtState(...))` is also a no-op, because it returns an integer and `0` is truthy in Lua.
+- **Hard-coded musical defaults.** New chords are 2.0 *seconds* long (`reaper_util.lua:56`) rather than tempo-relative, and velocity (100) and channel (0) are hard-coded. These are design choices worth documenting.
+- **Build hygiene:**
+  - `.githooks/pre-commit:6` has a leftover `echo $repo_dir`.
+  - Both workflows use `actions/checkout@v2`, which runs on a deprecated Node runtime.
+  - `DEV.md` asks for "Lua 5.5 or later", but REAPER embeds **Lua 5.4**, so local tests run on a different interpreter from production.
+
+## 5. Test coverage gaps
+
+The current suite has solid unit tests for `music.lua` (90 cases) and a reasonable fake REAPER. But most action-level tests only check that the module loads without error, and the fake hard-codes the happy path.
+
+| Gap | Hides |
+|---|---|
+| `CountTempoTimeSigMarkers` always returns 0; `SetTempoTimeSigMarker`, `DeleteTempoTimeSigMarker` and `GetTempoTimeSigMarker` are stubs or missing | ISS-001, ISS-002 |
+| `GetSet_LoopTimeRange2` is fixed at 100–200, so an empty selection is never tested | ISS-003 |
+| No invalid-input tests for *Mark* (bad numerator/denominator, empty field, non-integer) | ISS-003, ISS-004, ISS-013 |
+| `SNM_SetIntConfigVarEx` failure path is untested | ISS-005 |
+| No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…) | ISS-006 |
+| Tests assert that dependency-check errors propagate | ISS-007 |
+| The fake's `GetUserInputs` can never return *cancel*; no edge-case CSV inputs for Add/Render | ISS-008, ISS-009 |
+| No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 |
+| No tests of script-path parsing with odd directories | ISS-012 |
+| No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 |
+| The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing | ISS-015 |
+| The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op) | ISS-016 |
+| `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 |
+| `tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8` | (regression risk) |
+| No test of the tempo formula `240 * num / (denom * len)` | (regression risk) |
+
+Suggested test additions:
+
+1. **A stateful fake.** Store tempo markers in `state.projects[n].tempo_markers`, make the loop range configurable, and record undo begin/end calls. Then add an `assertUndoBalanced(state)` helper to every action test.
+2. **Fake failure modes.** Give `GetUserInputs` a way to return `false` (cancel), and let `SNM_SetIntConfigVarEx` and `CreateNewMIDIItemInProj` fail on request.
+3. **Table-driven chord tests.** Build them from a reference list of chord symbols and expected pitch classes, covering every root (including all five flat roots) × every supported quality. Comparing pitch-class sets keeps the tests independent of voicing.
+4. **Behavioural action tests.** For example: *Mark 4/4* over 2 s produces a marker at 100 s with 120 BPM and 4/4. *Render* on a chord track with `"C"` and `"G7"` produces the expected notes and positions.
+5. **A metapackage consistency test.** Parse each `*.pkg.lua` `@provides` list and assert that every listed file exists and every action script in the folder is listed. It could also generate the module lists used by `test_other.lua`, so new scripts are never forgotten.
+
+## 6. Recommendations
+
+Listed in order of payoff versus effort.
+
+1. **Add `luacheck`.** This single change would have caught ISS-001 to ISS-005 and most of the unused-variable findings. Add it to the pre-commit hook and to CI. A suggested `.luacheckrc`:
+   ```lua
+   std = "lua54"
+   read_globals = { "reaper" }
+   exclude_files = { "tests/luaunit.lua" }
+   files["tests/"] = { globals = { "reaper" }, allow_defined_top = true }
+   max_line_length = false
+   ```
+2. **Run the tests in CI**, not just `reapack-index --check`. Add a job using `leafo/gh-actions-lua` (or `apt install lua5.4`) and `leafo/gh-actions-luarocks` for luacheck and luacov. Make **Lua 5.4** the primary version, because that is what REAPER runs, and optionally add 5.5. Bump `actions/checkout` to v4. If you keep `run-tests.ps1`, add a `windows-latest` job so it stays working (ISS-020).
+3. **Add a strict-globals guard to the tests** as a runtime backstop. Put it in a test-lib helper loaded by every test file:
+   ```lua
+   setmetatable(_G, { __index = function(_, k) error("undefined global: " .. tostring(k), 2) end })
+   ```
+   Allow `reaper` explicitly.
+4. **Add type stubs for editor diagnostics.** Use `lua-language-server` (sumneko) with ReaScript API type definitions. Community-maintained `reaper` stubs exist, or you can generate a `---@meta` file from REAPER's *Help ▸ ReaScript documentation* export. This gives editor-time warnings for undefined globals, wrong argument counts and misspelled API names. Add `---@param`/`---@return` annotations to the `lib/` modules.
+5. **Measure coverage with `luacov`.** Wire it into `run-tests.sh` (`lua -lluacov ...`) and publish the report as a CI artifact. Coverage will point straight at the untested Tempo Mapping branches.
+6. **Format consistently with StyLua**, using a `stylua.toml` with two-space indentation to match the current style. Check it in CI with `stylua --check .`.
+7. **Make the fake more faithful** as described in §5. The fake is where most of the hidden bugs live, so it deserves to be a first-class component. Consider keeping its signatures in sync with the type stubs from item 4.
+8. **Refactor the module bootstrap.** Use one consistent `require` naming scheme (`lib/...` everywhere) and one debug flag, and stop library modules from changing `package.path`.
+9. **Use a release checklist** before merging `dev` → `main`, because merging to `main` publishes straight to ReaPack users. The checklist should cover lint, tests on 5.4, `reapack-index --check`, and a short manual smoke test in REAPER for each action, including the ReaImGui settings window (ISS-015).
+10. **Update `DEV.md`** to require Lua 5.4 (matching REAPER) and to list the new tools.
