@@ -10,15 +10,13 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 local Constants = require("lib/constants")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
+local StrUtil = require("lib/str_util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
 local getTrackByName = ReaperUtil.getTrackByName
+local trim = StrUtil.trim
 
 local TITLE = "Add Chords to Chord Track"
-
-local function trim(s)
-  return s:match("^%s*(.-)%s*$")
-end
 
 local function prompt()
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS

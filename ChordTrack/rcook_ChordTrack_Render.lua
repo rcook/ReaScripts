@@ -12,15 +12,13 @@ local Music = require("lib/music")
 local Prelude = require("lib/prelude")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
+local StrUtil = require("lib/str_util")
 
 local debugLog = Prelude.debugLog
 local getTrackByName = ReaperUtil.getTrackByName
+local trim = StrUtil.trim
 
 local TITLE = "Render Chords to MIDI Track"
-
-local function trim(s)
-  return s:match("^%s*(.-)%s*$")
-end
 
 local function promptForPropsImmediate()
   local is_ok, s = reaper.GetUserInputs(

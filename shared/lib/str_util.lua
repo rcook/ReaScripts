@@ -26,6 +26,11 @@ function StrUtil.split(s, delim)
   end
 end
 
+-- Removes leading and trailing whitespace
+function StrUtil.trim(s)
+  return s:match("^%s*(.-)%s*$")
+end
+
 function StrUtil.startsWith(s, prefix)
   return string.sub(s, 1, string.len(prefix)) == prefix
 end

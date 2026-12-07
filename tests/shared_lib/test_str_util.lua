@@ -20,4 +20,21 @@ function TestStrUtil:testStartsWith()
   lu.assertFalse(StrUtil.startsWith("hello", "x"))
 end
 
+function TestStrUtil:testTrim()
+  lu.assertEquals(StrUtil.trim("  hello world  "), "hello world")
+  lu.assertEquals(StrUtil.trim("hello"), "hello")
+  lu.assertEquals(StrUtil.trim("\t\n hello \r\n"), "hello")
+  lu.assertEquals(StrUtil.trim("a  b"), "a  b")
+end
+
+function TestStrUtil:testTrimEmptyAndBlank()
+  lu.assertEquals(StrUtil.trim(""), "")
+  lu.assertEquals(StrUtil.trim("   "), "")
+  lu.assertEquals(StrUtil.trim("\t\n"), "")
+end
+
+function TestStrUtil:testTrimReturnsOneValue()
+  lu.assertEquals(select("#", StrUtil.trim("  x  ")), 1)
+end
+
 os.exit(lu.LuaUnit.run())
