@@ -1,6 +1,11 @@
 std = "lua54"
 read_globals = { "reaper" }
-exclude_files = { "tests/luaunit.lua" }
+exclude_files = {
+  "tests/luaunit.lua",
+  -- Toolchains installed into the workspace by leafo/gh-actions-lua and leafo/gh-actions-luarocks in CI
+  ".lua/**",
+  ".luarocks/**",
+}
 max_line_length = false
 
 files["tests/"] = {
