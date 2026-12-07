@@ -49,32 +49,35 @@ function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
   lu.assertEquals(#state.error_messages, 0)
 end
 
-function TestDeleteTempoTimeSigMarkers:testNoSws()
-  reaper = FakeReaper.make({ sws_installed = false, js_reascript_api_installed = true })
+local MODULE = "../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers"
+local TITLE = "Delete All Project Tempo and Time Signature Markers"
+
+-- ISS-007: a missing extension used to raise a second "[EXIT]" script error after the message
+local function assertCleanDependencyExit(opts, message)
+  reaper = FakeReaper.make(opts)
+  assert(reaper.SetTempoTimeSigMarker(0, -1, 0.0, -1, -1, 120, 4, 4, false))
   local module = nil
-  local ok, e = pcall(function() module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)
-  lu.assertIsNil(module)
-  lu.assertFalse(ok)
-  lu.assertStrContains(tostring(e), "Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
+  local ok, e = pcall(function() module = require(MODULE) end)
+  lu.assertTrue(ok, tostring(e))
+  lu.assertNotIsNil(module)
   local state = reaper._getState()
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertEquals(state.alert_messages[1], "Please install a recent version of SWS/S&M (https://www.sws-extension.org)|Delete All Project Tempo and Time Signature Markers|0")
+  lu.assertEquals(state.alert_messages, { message .. "|" .. TITLE .. "|0" })
   lu.assertEquals(#state.console_messages, 0)
   lu.assertEquals(#state.error_messages, 0)
+  -- The action itself must not run
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 1)
+end
+
+function TestDeleteTempoTimeSigMarkers:testNoSws()
+  assertCleanDependencyExit(
+    { sws_installed = false, js_reascript_api_installed = true },
+    "Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
 end
 
 function TestDeleteTempoTimeSigMarkers:testNoJsReaScriptApi()
-  reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = false })
-  local module = nil
-  local ok, e = pcall(function() module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)
-  lu.assertIsNil(module)
-  lu.assertFalse(ok)
-  lu.assertStrContains(tostring(e), "lease install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
-  local state = reaper._getState()
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertEquals(state.alert_messages[1], "Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)|Delete All Project Tempo and Time Signature Markers|0")
-  lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.error_messages, 0)
+  assertCleanDependencyExit(
+    { sws_installed = true, js_reascript_api_installed = false },
+    "Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
 end
 
 os.exit(lu.LuaUnit.run())

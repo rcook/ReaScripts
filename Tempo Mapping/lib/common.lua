@@ -39,15 +39,20 @@ function Common.run(title, main)
     end
   end
 
+  -- Dependency checks run inside xpcall so that Common.exit is handled like any other exit
+  local function checked_main(ctx)
+    if not reaper.APIExists("SNM_GetIntConfigVarEx") then
+      Common.exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
+    end
+
+    if not reaper.APIExists("JS_Dialog_BrowseForSaveFile") then
+      Common.exit("Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
+    end
+
+    return main(ctx)
+  end
+
   SCRIPT_TITLE = title
-
-  if not reaper.APIExists("SNM_GetIntConfigVarEx") then
-    Common.exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
-  end
-
-  if not reaper.APIExists("JS_Dialog_BrowseForSaveFile") then
-    Common.exit("Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
-  end
 
   local ctx = {
     project_id = 0,
@@ -55,7 +60,7 @@ function Common.run(title, main)
     script_title = SCRIPT_TITLE
   }
 
-  local status, result = xpcall(main, on_terminated, ctx)
+  local status, result = xpcall(checked_main, on_terminated, ctx)
   if status then
     return result
   end
