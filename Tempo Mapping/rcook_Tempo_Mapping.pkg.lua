@@ -18,7 +18,7 @@
 --  [main] rcook_Tempo_Mapping_Mark_6_8.lua
 --  [main] rcook_Tempo_Mapping_Mark.lua
 --  [main] rcook_Tempo_Mapping_Set_Timebases.lua
---  [nomain] lib/util.lua
+--  [nomain] lib/common.lua
 --  [nomain] ../shared/lib/config.lua > lib/config.lua
 --  [nomain] ../shared/lib/maths.lua > lib/maths.lua
 --  [nomain] ../shared/lib/prelude.lua > lib/prelude.lua
