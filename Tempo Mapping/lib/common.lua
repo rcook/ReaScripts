@@ -16,6 +16,8 @@ local is_number = Maths.is_number
 local to_integer = Maths.to_integer
 
 local EXIT_MARKER = "[EXIT]"
+-- Returned by the xpcall handler for Common.exit. Not nil: Lua 5.5 replaces a nil error object with "<no error object>"
+local EXIT_SENTINEL = {}
 local SCRIPT_TITLE = nil
 local VALID_TIME_SIG_DENOMS = {
   [1] = true,
@@ -31,7 +33,7 @@ function Common.run(title, main)
   local function on_terminated(e)
     local s = tostring(e)
     if s:sub(-#EXIT_MARKER) == EXIT_MARKER then
-      return
+      return EXIT_SENTINEL
     else
       return e
     end
@@ -54,12 +56,13 @@ function Common.run(title, main)
   }
 
   local status, result = xpcall(main, on_terminated, ctx)
-  if not status and result ~= nil then
+  if status then
+    return result
+  end
+  if result ~= EXIT_SENTINEL then
     local s = tostring(result)
     Common.trace("[ERROR] " .. s)
     reaper.ReaScriptError("!" .. s)
-  else
-    return result
   end
 end
 

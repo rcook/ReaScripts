@@ -42,22 +42,22 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-004](#iss-004-mark-measure-passes-undefined-validators)~~ | ~~High~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34`~~ | ~~*Mark measure* passes undefined validators~~ | Fixed |
 | ~~[ISS-005](#iss-005-set-timebases-calls-undefined-abort)~~ | ~~Medium~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`~~ | ~~*Set timebases* calls undefined `abort`~~ | Fixed |
 | [ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension) | High | `ChordTrack/lib/music.lua:255-259` | Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed | Open |
-| [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:42-48` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
+| [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:44-50` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
 | [ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:32-33` | *Add chords* asserts on an empty trailing field | Open |
 | [ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:36` | Repeated spaces create empty chord items | Open |
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 218-222` | `allowFallback` turns `C/H` into C major | Open |
-| [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:285` | Time signature parsed from the full script path | Open |
-| [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:181, 186` | `get_user_inputs` cannot handle empty fields | Open |
-| [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:108-116` | `IGNTEMPO` detection is loose | Open |
+| [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:288` | Time signature parsed from the full script path | Open |
+| [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:184, 189` | `get_user_inputs` cannot handle empty fields | Open |
+| [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:111-119` | `IGNTEMPO` detection is loose | Open |
 | [ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false) | Medium (verify) | `ChordTrack/lib/ui.lua:45-95` | `ImGui_End` called when `ImGui_Begin` returned false | Open |
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:103-104, 128-159` | Render: undo block can be left open; MIDI track at fixed index | Open |
 | [ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter) | Low | `shared/lib/str_util.lua:12-27` | `StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields | Open |
 | [ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys) | Low | `shared/lib/prelude.lua:42-68` | `Prelude.dump` crashes on non-string/number keys; no cycle guard | Open |
-| [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:130` | Stale script name in user-facing instructions | Open |
+| [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:133` | Stale script name in user-facing instructions | Open |
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
 | [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message | Open |
-| [ISS-022](#iss-022-silent-exit-breaks-on-lua-55) | Low | `Tempo Mapping/lib/common.lua:30-64` | Silent exit relies on a `nil` error object; breaks on Lua 5.5 | Open |
+| ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
 
@@ -119,8 +119,8 @@ The design notes below matter for the findings that follow:
 
 ### ISS-007: `Common.exit` called outside `xpcall`
 
-- **Location:** `Tempo Mapping/lib/common.lua:42-48`.
-- **Problem:** The SWS and js_ReaScriptAPI dependency checks call `Common.exit(...)` *before* `xpcall(main, ...)` at line 56. The `[EXIT]`-swallowing handler never sees the error.
+- **Location:** `Tempo Mapping/lib/common.lua:44-50`.
+- **Problem:** The SWS and js_ReaScriptAPI dependency checks call `Common.exit(...)` *before* `xpcall(main, ...)` at line 58. The `[EXIT]`-swallowing handler never sees the error.
 - **Impact:** The user gets the message box, then a second REAPER script-error dialog showing `Please install ... [EXIT]`. `tests/tempo_mapping/test_delete_tempo_time_sig_markers.lua:37-63` currently asserts that the error propagates, which locks the bug in.
 - **Fix:** Move the dependency checks inside the protected function, or wrap them in the same `xpcall`.
 
@@ -154,21 +154,21 @@ The design notes below matter for the findings that follow:
 
 ### ISS-012: Time signature parsed from the full script path
 
-- **Location:** `Tempo Mapping/lib/common.lua:285`.
+- **Location:** `Tempo Mapping/lib/common.lua:288`.
 - **Problem:** `ctx.script_path:match("_(%d+)_(%d+)")` runs on the absolute path, and the first match wins. A directory such as `.../REAPER_7_0/Scripts/...` would be read as 7/0.
 - **Impact:** Either the time signature is wrong or `to_time_sig_denom` fails an assert.
 - **Fix:** Match on the basename and anchor the pattern: `script_path:match("_(%d+)_(%d+)%.lua$")`.
 
 ### ISS-013: `get_user_inputs` cannot handle empty fields
 
-- **Location:** `Tempo Mapping/lib/common.lua:181, 186`.
+- **Location:** `Tempo Mapping/lib/common.lua:184, 189`.
 - **Problem:** The result pattern is `([^,]+),([^,]+)` with no anchors. An empty field makes the match fail, and the function returns `true, nil`.
 - **Impact:** The `nil` then reaches `parse_user_integer`, where `"\"" .. s .. "\""` throws "attempt to concatenate a nil value".
 - **Fix:** Anchor the pattern and use `([^,]*)`, then validate each field.
 
 ### ISS-014: `IGNTEMPO` detection is loose
 
-- **Location:** `Tempo Mapping/lib/common.lua:108-116`.
+- **Location:** `Tempo Mapping/lib/common.lua:111-119`.
 - **Problems:**
   - `[0|1]` is a character class that also matches `|`. It should be `[01]`.
   - A MIDI item whose chunk contains no `IGNTEMPO` line falls through to `return true`, so it is treated as "ignores project tempo". Whether a missing line means the default (0) depends on the REAPER version, so the conservative answer is `false`.
@@ -210,7 +210,7 @@ The design notes below matter for the findings that follow:
 
 ### ISS-019: Stale script name in instructions message
 
-- **Location:** `Tempo Mapping/lib/common.lua:130`.
+- **Location:** `Tempo Mapping/lib/common.lua:133`.
 - **Problem:** The message tells users to run `rcook_Set_Project_Media_Item_Timebases.lua`. The script is now `rcook_Tempo_Mapping_Set_Timebases.lua`, and the action list shows it as *Tempo Mapping: Set project and media item timebases*.
 - **Fix:** Update the text. Reference the action's description rather than its filename.
 
@@ -228,8 +228,9 @@ The design notes below matter for the findings that follow:
   - The failure summary says "`$failed tests failed`" when it is counting *files*.
 - **Fix:** Use `find tests -name 'test_*.lua'`, and fix the wording.
 
-### ISS-022: Silent exit breaks on Lua 5.5
+### ~~ISS-022: Silent exit breaks on Lua 5.5~~
 
+- **Status:** Fixed (2026-12-07). The handler now returns a sentinel table; `tests/tempo_mapping/test_lib_common.lua` emulates Lua 5.5's `xpcall` so the regression test runs on any version.
 - **Location:** `Tempo Mapping/lib/common.lua:30-64` (`Common.run` and its `on_terminated` handler).
 - **Problem:** `Common.exit` raises an error ending in `[EXIT]`. The `xpcall` handler returns `nil` for those errors, and `Common.run` treats a `nil` error value as a clean exit. Lua 5.4 passes the handler's `nil` through (`xpcall` returns `false, nil`). Lua 5.5 replaces it with the string `"<no error object>"`.
 - **Impact:** None on REAPER today, because REAPER embeds Lua 5.4. Under Lua 5.5, every silent-exit path shows a `<no error object>` script error, including cancel, invalid input, empty selection and the "nearby marker" prompt. That's why 5 tests in `tests/tempo_mapping/test_mark.lua` fail when run on 5.5. It would also break the scripts if REAPER ever moves to 5.5.
