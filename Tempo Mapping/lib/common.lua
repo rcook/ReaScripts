@@ -177,7 +177,7 @@ end
 function Common.get_user_inputs(inputs)
   local captions_csv = ""
   local values_csv = ""
-  local results_regex = ""
+  local results_regex = "^"
   for i, p in ipairs(inputs) do
     if i > 1 then
       captions_csv = captions_csv .. ","
@@ -186,12 +186,18 @@ function Common.get_user_inputs(inputs)
     end
     captions_csv = captions_csv .. p[1]
     values_csv = values_csv .. p[2]
-    results_regex = results_regex .. "([^,]+)"
+    results_regex = results_regex .. "([^,]*)"
   end
+  results_regex = results_regex .. "$"
 
   local status, results_csv = reaper.GetUserInputs(SCRIPT_TITLE, #inputs, captions_csv, values_csv)
   if status then
-    return true, results_csv:match(results_regex)
+    -- GetUserInputs joins the fields with commas, so a comma typed into a field adds an extra field
+    local results = { results_csv:match(results_regex) }
+    if #results ~= #inputs then
+      Common.exit("Values must not contain commas")
+    end
+    return true, table.unpack(results)
   else
     return false, nil
   end
@@ -208,6 +214,10 @@ end
 
 function Common.parse_user_integer(s, label, validator)
   label = label or "Value"
+
+  if s == "" then
+    Common.exit(label .. " must not be empty")
+  end
 
   local value = math.tointeger(s)
   if value == nil then

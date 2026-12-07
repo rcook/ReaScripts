@@ -151,6 +151,28 @@ function TestMark:testNonIntegerInput()
   lu.assertEquals(#self.project.tempo_markers, 0)
 end
 
+-- ISS-013: an empty field used to crash with "attempt to concatenate a nil value"
+function TestMark:testEmptyNumerator()
+  self:respond(",4")
+  self:run()
+  lu.assertEquals(self.state.alert_messages, { "Time signature numerator must not be empty|Mark Measure|0" })
+  lu.assertEquals(#self.project.tempo_markers, 0)
+end
+
+function TestMark:testEmptyDenominator()
+  self:respond("4,")
+  self:run()
+  lu.assertEquals(self.state.alert_messages, { "Time signature denominator must not be empty|Mark Measure|0" })
+  lu.assertEquals(#self.project.tempo_markers, 0)
+end
+
+function TestMark:testCommaInField()
+  self:respond("4,4,4")
+  self:run()
+  lu.assertEquals(self.state.alert_messages, { "Values must not contain commas|Mark Measure|0" })
+  lu.assertEquals(#self.project.tempo_markers, 0)
+end
+
 function TestMark:testCancelInput()
   self:respond(false)
   self:run()

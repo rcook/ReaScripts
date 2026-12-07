@@ -48,7 +48,7 @@ The design notes below matter for the findings that follow:
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
 | ~~[ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:293`~~ | ~~Time signature parsed from the full script path~~ | Fixed |
-| [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:189, 194` | `get_user_inputs` cannot handle empty fields | Open |
+| ~~[ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:189, 194`~~ | ~~`get_user_inputs` cannot handle empty fields~~ | Fixed |
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:116-124` | `IGNTEMPO` detection is loose | Open |
 | ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
@@ -164,8 +164,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** Either the time signature is wrong or `to_time_sig_denom` fails an assert.
 - **Fix:** Match on the basename and anchor the pattern: `script_path:match("_(%d+)_(%d+)%.lua$")`.
 
-### ISS-013: `get_user_inputs` cannot handle empty fields
+### ~~ISS-013: `get_user_inputs` cannot handle empty fields~~
 
+- **Status:** Fixed (2026-12-07). The result pattern is anchored and allows empty fields. `parse_user_integer` reports an empty field as "must not be empty", and `get_user_inputs` reports a comma typed into a field instead of returning `nil`. Tests are in `tests/tempo_mapping/test_mark.lua`.
 - **Location:** `Tempo Mapping/lib/common.lua:189, 194`.
 - **Problem:** The result pattern is `([^,]+),([^,]+)` with no anchors. An empty field makes the match fail, and the function returns `true, nil`.
 - **Impact:** The `nil` then reaches `parse_user_integer`, where `"\"" .. s .. "\""` throws "attempt to concatenate a nil value".
@@ -281,7 +282,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~`CountTempoTimeSigMarkers` always returns 0; `SetTempoTimeSigMarker`, `DeleteTempoTimeSigMarker` and `GetTempoTimeSigMarker` are stubs or missing~~ | ~~ISS-001, ISS-002~~ | Closed |
 | ~~`GetSet_LoopTimeRange2` is fixed at 100–200, so an empty selection is never tested~~ | ~~ISS-003~~ | Closed |
 | ~~No invalid-input tests for *Mark* (bad numerator/denominator, non-integer, cancel)~~ | ~~ISS-003, ISS-004~~ | Closed |
-| No empty-field input test for *Mark* | ISS-013 | Open (test comes with the fix) |
+| ~~No empty-field input test for *Mark*~~ | ~~ISS-013~~ | Closed |
 | ~~`SNM_SetIntConfigVarEx` failure path is untested~~ | ~~ISS-005~~ | Closed |
 | ~~No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…)~~ | ~~ISS-006~~ | Closed |
 | ~~Tests assert that dependency-check errors propagate~~ | ~~ISS-007~~ | Closed |
