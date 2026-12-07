@@ -7,11 +7,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$testDir = Join-Path -Path $PSScriptRoot -ChildPath tests
 if ($null -eq $Path) {
-  $testDir = Join-Path -Path $PSScriptRoot -ChildPath tests
   $files = Get-ChildItem -Path $testDir -Filter test_*.lua -Recurse
 } else {
-  $files = Get-ChildItem -Path $testDir -Filter $Path
+  $files = Get-ChildItem -Path $testDir -Filter $Path -Recurse
 }
 
 if ($files.Count -eq 0) {

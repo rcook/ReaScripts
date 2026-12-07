@@ -57,4 +57,25 @@ function TestRunTests:testShFindsNestedTestFiles()
   lu.assertNotEquals(code, 0)
 end
 
+local function hasPwsh()
+  if not IS_POSIX then
+    return false
+  end
+  local _, code = sh("command -v pwsh")
+  return code == 0
+end
+
+-- ISS-020: with -Path, $testDir was never assigned, so the search ran in the current directory without recursing
+function TestRunTests:testPs1PathFindsNestedTestFile()
+  lu.skipIf(not hasPwsh(), "needs pwsh")
+  self.dir = makeFixture("run-tests.ps1")
+
+  local output, code = sh("pwsh -NoProfile -File " .. quote(self.dir .. "/run-tests.ps1") .. " -Path test_fail.lua")
+
+  lu.assertStrContains(output, "=== test_fail.lua ===")
+  lu.assertNotStrContains(output, "test_pass.lua")
+  lu.assertStrContains(output, "1 file(s), 1 failed")
+  lu.assertNotEquals(code, 0)
+end
+
 os.exit(lu.LuaUnit.run())

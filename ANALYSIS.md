@@ -55,7 +55,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter)~~ | ~~Low~~ | ~~`shared/lib/str_util.lua:12-27`~~ | ~~`StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields~~ | Fixed |
 | ~~[ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys)~~ | ~~Low~~ | ~~`shared/lib/prelude.lua:42-68`~~ | ~~`Prelude.dump` crashes on non-string/number keys; no cycle guard~~ | Fixed |
 | ~~[ISS-019](#iss-019-stale-script-name-in-instructions-message)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:138`~~ | ~~Stale script name in user-facing instructions~~ | Fixed |
-| [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
+| ~~[ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given)~~ | ~~Low~~ | ~~`run-tests.ps1:10-15`~~ | ~~`$testDir` undefined when `-Path` is given~~ | Fixed |
 | ~~[ISS-021](#iss-021-run-testssh-glob-and-summary-message)~~ | ~~Low~~ | ~~`run-tests.sh:17, 37`~~ | ~~`**` without `globstar`; misleading failure count message~~ | Fixed |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
 
@@ -228,8 +228,9 @@ The design notes below matter for the findings that follow:
 - **Problem:** The message tells users to run `rcook_Set_Project_Media_Item_Timebases.lua`. The script is now `rcook_Tempo_Mapping_Set_Timebases.lua`, and the action list shows it as *Tempo Mapping: Set project and media item timebases*.
 - **Fix:** Update the text. Reference the action's description rather than its filename.
 
-### ISS-020: `run-tests.ps1` `$testDir` undefined when `-Path` is given
+### ~~ISS-020: `run-tests.ps1` `$testDir` undefined when `-Path` is given~~
 
+- **Status:** Fixed (2026-12-07). `$testDir` is set before the `if`, and both branches recurse. `testPs1PathFindsNestedTestFile` in `tests/tooling/test_run_tests.lua` covers it, but only where `pwsh` is installed (for example GitHub's ubuntu runners). It was not run on the machine used for the fix.
 - **Location:** `run-tests.ps1:10-15`.
 - **Problem:** `$testDir` is only assigned in the `if` branch. `Get-ChildItem -Path $null -Filter $Path` then searches the current directory, not `tests/`, and does not recurse.
 - **Fix:** Assign `$testDir` before the `if`, and add `-Recurse` in both branches.
