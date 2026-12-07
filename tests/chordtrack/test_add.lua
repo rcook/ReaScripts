@@ -3,6 +3,7 @@ package.path = package.path .. ";" .. BASE .. "../?.lua"
 package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
+local Project = require("test_lib/project")
 local lu = require("luaunit")
 
 TestAdd = {}
@@ -10,6 +11,7 @@ TestAdd = {}
 function TestAdd:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
+  Project.unloadPackages()
 end
 
 function TestAdd:tearDown()
@@ -71,6 +73,24 @@ function TestAdd:testBasics()
   lu.assertEquals(item.params["D_POSITION"], 6.0)
   lu.assertEquals(item.params["D_LENGTH"], 2.0)
   lu.assertEquals(item.params["P_NOTES"], "A")
+  FakeReaper.assertUndoBalanced(state)
+  lu.assertEquals(#state.undo_blocks, 1)
+end
+
+function TestAdd:testCancel()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { tracks = {} } }
+  local user_input = { called = 0, responses = { false } }
+  state.user_inputs = {
+    ["Add Chords to Chord Track|2|Chords,Chord track|C Am F G,Chords"] = user_input
+  }
+
+  require("../ChordTrack/rcook_ChordTrack_Add")
+
+  lu.assertEquals(user_input.called, 1)
+  lu.assertEquals(#state.projects[1].tracks, 0)
+  lu.assertEquals(#state.undo_blocks, 0)
 end
 
 os.exit(lu.LuaUnit.run())

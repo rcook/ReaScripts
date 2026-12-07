@@ -32,9 +32,58 @@ function FakeReaper.make(opts)
         }
       },
       undo_blocks = {},
-      user_inputs = {}
+      undo_depth = 0,
+      user_inputs = {},
+      -- Queue of return values for ShowMessageBox (default MB_STATUS_OK)
+      message_box_responses = {},
+      -- Set failures[api_name] = true to make that API report failure
+      failures = {},
+      -- Functions queued by reaper.defer, run by _runDeferred
+      deferred = {},
+      -- ImGui script: frames[n] = { inputs = { [label] = value }, clicks = { label, ... }, close = bool, collapsed = bool }
+      imgui = { frames = {}, frame = 1, begin_stack = {} }
     }
   }
+
+  -- Tests often replace state.projects with bare tables, so fill in defaults lazily
+  local function getProject(proj)
+    local project = assert(me.state.projects[proj + 1], string.format("project %s not found", tostring(proj)))
+    project.ext_state = project.ext_state or {}
+    project.sws_config = project.sws_config or {}
+    project.tracks = project.tracks or {}
+    project.tempo_markers = project.tempo_markers or {}
+    project.time_selection = project.time_selection or { 0, 0 }
+    project.loop_range = project.loop_range or { 0, 0 }
+    return project
+  end
+
+  local function failing(name)
+    return me.state.failures ~= nil and me.state.failures[name] == true
+  end
+
+  local function currentFrame()
+    local imgui = me.state.imgui
+    return imgui.frames[imgui.frame] or {}
+  end
+
+  local function frameClicked(label)
+    for _, l in ipairs(currentFrame().clicks or {}) do
+      if l == label then return true end
+    end
+    return false
+  end
+
+  local function insertTempoMarker(markers, marker)
+    local idx = #markers + 1
+    for i, m in ipairs(markers) do
+      if marker.timepos < m.timepos then
+        idx = i
+        break
+      end
+    end
+    table.insert(markers, idx, marker)
+  end
+
   local obj = {
     _getState = function() return me.state end,
     _setState = function(state) me.state = state end,
@@ -51,7 +100,7 @@ function FakeReaper.make(opts)
     end,
     CountMediaItems = function(proj, ...)
       assert(select("#", ...) == 0)
-      local project = assert(me.state.projects[proj + 1])
+      local project = getProject(proj)
       local count = 0
       for _, track in ipairs(project.tracks) do
         count = count + #track.items
@@ -64,7 +113,7 @@ function FakeReaper.make(opts)
     end,
     CountTempoTimeSigMarkers = function(proj, ...)
       assert(select("#", ...) == 0)
-      return 0
+      return #getProject(proj).tempo_markers
     end,
     CountTrackMediaItems = function(track, ...)
       assert(select("#", ...) == 0)
@@ -72,11 +121,12 @@ function FakeReaper.make(opts)
     end,
     CountTracks = function(proj, ...)
       assert(select("#", ...) == 0)
-      return #assert(me.state.projects[proj + 1]).tracks
+      return #getProject(proj).tracks
     end,
     CreateNewMIDIItemInProj = function(track, starttime, endtime, qnIn, ...)
       assert(select("#", ...) == 0)
       assert(type(qnIn) == "boolean" and not qnIn)
+      if failing("CreateNewMIDIItemInProj") then return nil end
       local take = { type = "midi", notes = {}, params = {} }
       local item = { type = "midi", starttime = starttime, endtime = endtime, takes = { take }, active_take = take }
       table.insert(track.items, item)
@@ -95,7 +145,7 @@ function FakeReaper.make(opts)
     GetMediaItem = function(proj, itemidx, ...)
       assert(select("#", ...) == 0)
       assert(itemidx >= 0, string.format("invalid media item index %d", itemidx))
-      local project = assert(me.state.projects[proj + 1])
+      local project = getProject(proj)
       local idx = itemidx
       for i, track in ipairs(project.tracks) do
         if idx < #track.items then
@@ -133,7 +183,38 @@ function FakeReaper.make(opts)
     end,
     GetSet_LoopTimeRange2 = function(proj, isSet, isLoop, start, end_, allowautoseek, ...)
       assert(select("#", ...) == 0)
-      return 100.0, 200.0
+      local project = getProject(proj)
+      local key = isLoop and "loop_range" or "time_selection"
+      if isSet then
+        project[key] = { start, end_ }
+      end
+      return project[key][1], project[key][2]
+    end,
+    GetTempoTimeSigMarker = function(proj, ptidx, ...)
+      assert(select("#", ...) == 0)
+      local m = getProject(proj).tempo_markers[ptidx + 1]
+      if not m then
+        return false, -1, -1, -1, -1, -1, -1, false
+      end
+      return true, m.timepos, m.measurepos, m.beatpos, m.bpm, m.timesig_num, m.timesig_denom, m.lineartempo
+    end,
+    DeleteTempoTimeSigMarker = function(proj, markerindex, ...)
+      assert(select("#", ...) == 0)
+      local markers = getProject(proj).tempo_markers
+      if not markers[markerindex + 1] then
+        return false
+      end
+      table.remove(markers, markerindex + 1)
+      return true
+    end,
+    defer = function(fn, ...)
+      assert(select("#", ...) == 0)
+      assert(type(fn) == "function")
+      table.insert(me.state.deferred, fn)
+    end,
+    format_timestr_pos = function(tpos, buf, modeoverride, ...)
+      assert(select("#", ...) == 0)
+      return string.format("%.3f", tpos)
     end,
     GetProjExtState = function(proj, extname, key, ...)
       assert(select("#", ...) == 0)
@@ -141,7 +222,7 @@ function FakeReaper.make(opts)
       if not project then
         return 0, nil
       end
-      local ext_values = project.ext_state[extname]
+      local ext_values = getProject(proj).ext_state[extname]
       if not ext_values then
         return 0, nil
       end
@@ -162,7 +243,7 @@ function FakeReaper.make(opts)
     end,
     GetTrack = function(proj, trackidx, ...)
       assert(select("#", ...) == 0)
-      return assert(assert(me.state.projects[proj + 1]).tracks[trackidx + 1])
+      return assert(getProject(proj).tracks[trackidx + 1])
     end,
     GetMediaItemInfo_Value = function(item, parmname, ...)
       assert(select("#", ...) == 0)
@@ -183,17 +264,25 @@ function FakeReaper.make(opts)
         return false, nil
       end
     end,
-    GetUserInputs = function(title, num_inputs, captions_csv, retvals_csv, ...)
+    -- extrawidth is optional in REAPER
+    GetUserInputs = function(title, num_inputs, captions_csv, retvals_csv, extrawidth, ...)
       assert(select("#", ...) == 0)
+      assert(extrawidth == nil or type(extrawidth) == "number")
       local key = string.format("%s|%s|%s|%s", title, num_inputs, captions_csv, retvals_csv)
       local user_input = assert(me.state.user_inputs[key], string.format("GetUserInputs has no response for %s", key))
       user_input.called = user_input.called + 1
-      local response = assert(user_input.responses[user_input.called])
+      local response = user_input.responses[user_input.called]
+      assert(response ~= nil, string.format("GetUserInputs has no response #%d for %s", user_input.called, key))
+      -- A response of false means the user pressed Cancel
+      if response == false then
+        return false, ""
+      end
       return true, response
     end,
-    get_action_context = function(filename, sectionID, cmdID, mode, resolution, val, contextstr, ...)
+    get_action_context = function(...)
       assert(select("#", ...) == 0)
-      return true
+      -- Second return value is the script's filename
+      return true, me.obj.__SCRIPT_PATH, 0, 0, -1, -1, -1, ""
     end,
     -- Deprecated: should use InsertTrackInProject instead
     InsertTrackAtIndex = function(idx, wantDefaults, ...)
@@ -204,7 +293,7 @@ function FakeReaper.make(opts)
       else
         flags = 0
       end
-      table.insert(assert(me.state.projects[1]).tracks, idx + 1, {
+      table.insert(getProject(0).tracks, idx + 1, {
         flags = flags,
         items = {},
         params = {}
@@ -212,7 +301,7 @@ function FakeReaper.make(opts)
     end,
     InsertTrackInProject = function(proj, idx, flags, ...)
       assert(select("#", ...) == 0)
-      table.insert(assert(me.state.projects[proj + 1]).tracks, idx + 1, {
+      table.insert(getProject(proj).tracks, idx + 1, {
         flags = flags,
         items = {},
         params = {}
@@ -229,6 +318,7 @@ function FakeReaper.make(opts)
     MIDI_InsertNote = function(take, selected, muted, startppqpos, endppqpos, chan, pitch, vel, noSortIn, ...)
       assert(select("#", ...) == 0)
       assert(type(noSortIn) == "boolean" and noSortIn)
+      if failing("MIDI_InsertNote") then return false end
       table.insert(take.notes, {
         selected = selected,
         muted = muted,
@@ -245,7 +335,8 @@ function FakeReaper.make(opts)
       table.sort(take.notes, function(a, b)
         if a.startppqpos ~= b.startppqpos then return a.startppqpos < b.startppqpos end
         if a.pitch ~= b.pitch then return a.pitch < b.pitch end
-        return true
+        -- table.sort requires a strict ordering: equal notes must compare false
+        return false
       end)
     end,
     -- Are tbd0, tbd1 used for anything?
@@ -267,6 +358,22 @@ function FakeReaper.make(opts)
       assert(select("#", ...) == 0)
       -- TBD
     end,
+    -- An empty value deletes the key; an empty key deletes all keys for extname
+    SetProjExtState = function(proj, extname, key, value, ...)
+      assert(select("#", ...) == 0)
+      local ext_state = getProject(proj).ext_state
+      if key == "" then
+        ext_state[extname] = nil
+        return 1
+      end
+      ext_state[extname] = ext_state[extname] or {}
+      if value == "" then
+        ext_state[extname][key] = nil
+      else
+        ext_state[extname][key] = value
+      end
+      return 1
+    end,
     SetMediaItemInfo_Value = function(item, parmname, newvalue, ...)
       assert(select("#", ...) == 0)
       item.params[parmname] = newvalue
@@ -274,7 +381,25 @@ function FakeReaper.make(opts)
     end,
     SetTempoTimeSigMarker = function(proj, ptidx, timepos, measurepos, beatpos, bpm, timesig_num, timesig_denom, lineartempo, ...)
       assert(select("#", ...) == 0)
-      -- TBD
+      local markers = getProject(proj).tempo_markers
+      local marker = {
+        timepos = timepos,
+        measurepos = measurepos,
+        beatpos = beatpos,
+        bpm = bpm,
+        timesig_num = timesig_num,
+        timesig_denom = timesig_denom,
+        lineartempo = lineartempo
+      }
+      if ptidx == -1 then
+        insertTempoMarker(markers, marker)
+        return true
+      end
+      if not markers[ptidx + 1] then
+        return false
+      end
+      table.remove(markers, ptidx + 1)
+      insertTempoMarker(markers, marker)
       return true
     end,
     ShowConsoleMsg = function(msg, ...)
@@ -284,6 +409,10 @@ function FakeReaper.make(opts)
     ShowMessageBox = function(msg, title, type, ...)
       assert(select("#", ...) == 0)
       table.insert(me.state.alert_messages, string.format("%s|%s|%s", msg, title, type))
+      local responses = me.state.message_box_responses
+      if responses and #responses > 0 then
+        return table.remove(responses, 1)
+      end
       return MB_STATUS_OK
     end,
     TakeIsMIDI = function(take, ...)
@@ -300,9 +429,12 @@ function FakeReaper.make(opts)
     end,
     Undo_BeginBlock = function(...)
       assert(select("#", ...) == 0)
+      me.state.undo_depth = (me.state.undo_depth or 0) + 1
     end,
     Undo_EndBlock = function(descchange, extraflags, ...)
       assert(select("#", ...) == 0)
+      assert((me.state.undo_depth or 0) > 0, "Undo_EndBlock without matching Undo_BeginBlock")
+      me.state.undo_depth = me.state.undo_depth - 1
       table.insert(me.state.undo_blocks, {
         descchange = descchange,
         extraflags = extraflags
@@ -313,6 +445,20 @@ function FakeReaper.make(opts)
     end,
     UpdateTimeline = function(...)
       assert(select("#", ...) == 0)
+    end,
+    -- Runs functions queued by defer, one "frame" per pass, like REAPER's defer loop
+    _runDeferred = function(max_frames)
+      max_frames = max_frames or 100
+      local frames = 0
+      while #me.state.deferred > 0 do
+        frames = frames + 1
+        assert(frames <= max_frames, string.format("deferred queue did not drain within %d frames", max_frames))
+        local queue = me.state.deferred
+        me.state.deferred = {}
+        -- The script's first frame ran synchronously, so each deferred pass is the next frame
+        me.state.imgui.frame = me.state.imgui.frame + 1
+        for _, fn in ipairs(queue) do fn() end
+      end
     end
   }
 
@@ -321,12 +467,54 @@ function FakeReaper.make(opts)
   if opts["reaimgui_installed"] then
     obj["ImGui_Begin"] = function(ctx, title, open, ...)
       assert(select("#", ...) == 0)
+      local frame = currentFrame()
+      local visible = not frame.collapsed
+      table.insert(me.state.imgui.begin_stack, visible)
+      return visible, not frame.close
+    end
+    obj["ImGui_Button"] = function(ctx, label, ...)
+      assert(select("#", ...) <= 2) -- optional size_w, size_h
+      return frameClicked(label)
+    end
+    obj["ImGui_CalcTextSize"] = function(ctx, text, ...)
+      assert(select("#", ...) <= 4)
+      return #text * 7, 14
+    end
+    obj["ImGui_Checkbox"] = function(ctx, label, v, ...)
+      assert(select("#", ...) == 0)
+      local inputs = currentFrame().inputs or {}
+      if inputs[label] ~= nil then
+        return inputs[label] ~= v, inputs[label]
+      end
+      return false, v
     end
     obj["ImGui_CreateContext"] = function(title, ...)
-      assert(select("#", ...) == 0)
+      assert(select("#", ...) <= 1) -- optional config flags
       return {}
     end
+    -- ReaImGui >= 0.9: End must only be called when Begin returned true
     obj["ImGui_End"] = function(ctx, ...)
+      assert(select("#", ...) == 0)
+      local stack = me.state.imgui.begin_stack
+      assert(#stack > 0, "ImGui_End without matching ImGui_Begin")
+      local visible = table.remove(stack)
+      assert(visible, "ImGui_End called although ImGui_Begin returned false")
+    end
+    obj["ImGui_InputText"] = function(ctx, label, buf, ...)
+      assert(select("#", ...) <= 2) -- optional flags, callback
+      local inputs = currentFrame().inputs or {}
+      if inputs[label] ~= nil then
+        return inputs[label] ~= buf, inputs[label]
+      end
+      return false, buf
+    end
+    obj["ImGui_SameLine"] = function(ctx, ...)
+      assert(select("#", ...) <= 2) -- optional offset_from_start_x, spacing
+    end
+    obj["ImGui_SetNextItemWidth"] = function(ctx, item_width, ...)
+      assert(select("#", ...) == 0)
+    end
+    obj["ImGui_Text"] = function(ctx, text, ...)
       assert(select("#", ...) == 0)
     end
     obj["ImGui_GetVersion"] = function(...)
@@ -342,7 +530,7 @@ function FakeReaper.make(opts)
       if not project then
         return errValue
       end
-      local value = project.sws_config[varName]
+      local value = getProject(proj).sws_config[varName]
       if not Maths.is_integer(value) then
         return errValue
       end
@@ -350,11 +538,12 @@ function FakeReaper.make(opts)
     end
     obj["SNM_SetIntConfigVarEx"] = function(proj, varName, newValue, ...)
       assert(select("#", ...) == 0)
+      if failing("SNM_SetIntConfigVarEx") then return false end
       local project = me.state.projects[proj + 1]
       if not project then
         return false
       end
-      project.sws_config[varName] = newValue
+      getProject(proj).sws_config[varName] = newValue
       return true
     end
   end
@@ -369,6 +558,10 @@ function FakeReaper.make(opts)
   me.obj = obj
 
   return obj
+end
+
+function FakeReaper.assertUndoBalanced(state)
+  assert((state.undo_depth or 0) == 0, string.format("%d undo block(s) left open", state.undo_depth or 0))
 end
 
 return FakeReaper

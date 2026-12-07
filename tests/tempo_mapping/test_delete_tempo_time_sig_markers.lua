@@ -34,6 +34,21 @@ function TestDeleteTempoTimeSigMarkers:testOk()
   lu.assertEquals(#state.error_messages, 0)
 end
 
+function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
+  reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
+  local state = reaper._getState()
+  for _, t in ipairs({ 0.0, 4.0, 8.0 }) do
+    assert(reaper.SetTempoTimeSigMarker(0, -1, t, -1, -1, 120, 4, 4, false))
+  end
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 3)
+
+  require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
+
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
+  lu.assertEquals(#state.alert_messages, 1)
+  lu.assertEquals(#state.error_messages, 0)
+end
+
 function TestDeleteTempoTimeSigMarkers:testNoSws()
   reaper = FakeReaper.make({ sws_installed = false, js_reascript_api_installed = true })
   local module = nil

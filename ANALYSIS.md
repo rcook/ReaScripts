@@ -6,7 +6,7 @@ Analysis date: 2026-12-07 (branch `dev`, commit `48a53ba`). Line numbers for ope
 
 The repository ships three ReaPack metapackages (**ChordTrack**, **Tempo Mapping**, **Experimental**) and a set of shared libraries under `shared/lib`. In total that is about 1.7k lines of Lua, not counting tests and `luaunit`. All 16 test files pass under Lua 5.5.0.
 
-Even so, the analysis found **21 bugs** (`ISS-001` to `ISS-021`). The most serious are:
+Even so, the analysis found **22 bugs** (`ISS-001` to `ISS-022`). The most serious are:
 
 - **Undefined globals in Tempo Mapping** (ISS-001 to ISS-005, **now fixed**, see the table below). Several functions call helpers such as `format_time`, `exit`, `confirm` and `abort` as globals, but they only exist as `Common.*` fields. *Mark measure* crashes as soon as the project already contains a tempo marker at a different position. The tests miss this because the fake REAPER never reports any markers.
 - **Flat-root chords are misparsed** (ISS-006). `Bb9`, `Eb6`, `Ab13` and similar chords are read as a *natural* root plus a flat extension. For example, `Bb9` renders as B + b9 instead of B♭ dominant 9.
@@ -57,6 +57,7 @@ The design notes below matter for the findings that follow:
 | [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:130` | Stale script name in user-facing instructions | Open |
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
 | [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message | Open |
+| [ISS-022](#iss-022-silent-exit-breaks-on-lua-55) | Low | `Tempo Mapping/lib/common.lua:30-64` | Silent exit relies on a `nil` error object; breaks on Lua 5.5 | Open |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
 
@@ -227,6 +228,14 @@ The design notes below matter for the findings that follow:
   - The failure summary says "`$failed tests failed`" when it is counting *files*.
 - **Fix:** Use `find tests -name 'test_*.lua'`, and fix the wording.
 
+### ISS-022: Silent exit breaks on Lua 5.5
+
+- **Location:** `Tempo Mapping/lib/common.lua:30-64` (`Common.run` and its `on_terminated` handler).
+- **Problem:** `Common.exit` raises an error ending in `[EXIT]`. The `xpcall` handler returns `nil` for those errors, and `Common.run` treats a `nil` error value as a clean exit. Lua 5.4 passes the handler's `nil` through (`xpcall` returns `false, nil`). Lua 5.5 replaces it with the string `"<no error object>"`.
+- **Impact:** None on REAPER today, because REAPER embeds Lua 5.4. Under Lua 5.5, every silent-exit path shows a `<no error object>` script error, including cancel, invalid input, empty selection and the "nearby marker" prompt. That's why 5 tests in `tests/tempo_mapping/test_mark.lua` fail when run on 5.5. It would also break the scripts if REAPER ever moves to 5.5.
+- **Repro:** `lua5.5 -e 'print(xpcall(function() error("x") end, function() return nil end))'` prints `false <no error object>`. On 5.4 it prints `false nil`.
+- **Fix:** Don't rely on a `nil` error value. Have the handler return a unique sentinel table for exits, and compare against it with `result ~= EXIT_SENTINEL`.
+
 ## 4. Code quality issues
 
 - **Duplicated bootstrap.** The same three `package.path` lines appear in 26 files.
@@ -257,28 +266,36 @@ The design notes below matter for the findings that follow:
 
 The current suite has solid unit tests for `music.lua` (90 cases) and a reasonable fake REAPER. But most action-level tests only check that the module loads without error, and the fake hard-codes the happy path.
 
-| Gap | Hides |
-|---|---|
-| `CountTempoTimeSigMarkers` always returns 0; `SetTempoTimeSigMarker`, `DeleteTempoTimeSigMarker` and `GetTempoTimeSigMarker` are stubs or missing | ISS-001, ISS-002 |
-| `GetSet_LoopTimeRange2` is fixed at 100–200, so an empty selection is never tested | ISS-003 |
-| No invalid-input tests for *Mark* (bad numerator/denominator, empty field, non-integer) | ISS-003, ISS-004, ISS-013 |
-| `SNM_SetIntConfigVarEx` failure path is untested | ISS-005 |
-| No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…) | ISS-006 |
-| Tests assert that dependency-check errors propagate | ISS-007 |
-| The fake's `GetUserInputs` can never return *cancel*; no edge-case CSV inputs for Add/Render | ISS-008, ISS-009 |
-| No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 |
-| No tests of script-path parsing with odd directories | ISS-012 |
-| No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 |
-| The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing | ISS-015 |
-| The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op) | ISS-016 |
-| `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 |
-| `tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8` | (regression risk) |
-| No test of the tempo formula `240 * num / (denom * len)` | (regression risk) |
+| Gap | Hides | Status |
+|---|---|---|
+| ~~`CountTempoTimeSigMarkers` always returns 0; `SetTempoTimeSigMarker`, `DeleteTempoTimeSigMarker` and `GetTempoTimeSigMarker` are stubs or missing~~ | ~~ISS-001, ISS-002~~ | Closed |
+| ~~`GetSet_LoopTimeRange2` is fixed at 100–200, so an empty selection is never tested~~ | ~~ISS-003~~ | Closed |
+| ~~No invalid-input tests for *Mark* (bad numerator/denominator, non-integer, cancel)~~ | ~~ISS-003, ISS-004~~ | Closed |
+| No empty-field input test for *Mark* | ISS-013 | Open (test comes with the fix) |
+| ~~`SNM_SetIntConfigVarEx` failure path is untested~~ | ~~ISS-005~~ | Closed |
+| No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…) | ISS-006 | Open |
+| Tests assert that dependency-check errors propagate | ISS-007 | Open |
+| ~~The fake's `GetUserInputs` can never return *cancel*~~ | ~~(cancel paths)~~ | Closed |
+| No edge-case CSV inputs for Add/Render | ISS-008, ISS-009 | Open |
+| No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
+| No tests of script-path parsing with odd directories | ISS-012 | Open |
+| No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |
+| ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; the ISS-015 test comes with the fix |
+| ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |
+| `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 | Open |
+| ~~`tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8`~~ | ~~(regression risk)~~ | Closed |
+| ~~No test of the tempo formula `240 * num / (denom * len)`~~ | ~~(regression risk)~~ | Closed |
+
+**FakeReaper update (2026-12-07).** `tests/test_lib/fake_reaper.lua` now models tempo markers, time selection and loop range, `SetProjExtState`, a message-box response queue, undo depth, failure injection (`state.failures`), `defer` with `_runDeferred`, and frame-driven ImGui. Its own tests are in `tests/test_lib/test_fake_reaper.lua`. Two bugs in the fake were fixed, each with a test that failed beforehand:
+- `GetUserInputs` rejected REAPER's optional 5th argument `extrawidth`. Render passes it, so Render's no-settings prompt path could not be tested.
+- The `MIDI_Sort` comparator returned `true` for equal notes, which made `table.sort` raise "invalid order function for sorting" when duplicate notes were present.
+
+Behaviour tests now cover ISS-001 to ISS-005. Each one was checked to fail against the code from before the fix.
 
 Suggested test additions:
 
-1. **A stateful fake.** Store tempo markers in `state.projects[n].tempo_markers`, make the loop range configurable, and record undo begin/end calls. Then add an `assertUndoBalanced(state)` helper to every action test.
-2. **Fake failure modes.** Give `GetUserInputs` a way to return `false` (cancel), and let `SNM_SetIntConfigVarEx` and `CreateNewMIDIItemInProj` fail on request.
+1. *(Done 2026-12-07.)* **A stateful fake.** Store tempo markers in `state.projects[n].tempo_markers`, make the loop range configurable, and record undo begin/end calls. Then add an `assertUndoBalanced(state)` helper to every action test.
+2. *(Done 2026-12-07.)* **Fake failure modes.** Give `GetUserInputs` a way to return `false` (cancel), and let `SNM_SetIntConfigVarEx` and `CreateNewMIDIItemInProj` fail on request.
 3. **Table-driven chord tests.** Build them from a reference list of chord symbols and expected pitch classes, covering every root (including all five flat roots) × every supported quality. Comparing pitch-class sets keeps the tests independent of voicing.
 4. **Behavioural action tests.** For example: *Mark 4/4* over 2 s produces a marker at 100 s with 120 BPM and 4/4. *Render* on a chord track with `"C"` and `"G7"` produces the expected notes and positions.
 5. **A metapackage consistency test.** Parse each `*.pkg.lua` `@provides` list and assert that every listed file exists and every action script in the folder is listed. It could also generate the module lists used by `test_other.lua`, so new scripts are never forgotten.

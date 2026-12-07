@@ -3,6 +3,7 @@ package.path = package.path .. ";" .. BASE .. "../?.lua"
 package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
+local Project = require("test_lib/project")
 local lu = require("luaunit")
 
 TestRender = {}
@@ -10,6 +11,7 @@ TestRender = {}
 function TestRender:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
+  Project.unloadPackages()
 end
 
 function TestRender:tearDown()
@@ -102,6 +104,82 @@ function TestRender:testBasics()
   lu.assertEquals(notes[12].pitch, 76)
   lu.assertEquals(notes[12].startppqpos, 11520.0)
   lu.assertEquals(notes[12].endppqpos, 15360.0)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+local MODULE = "../ChordTrack/rcook_ChordTrack_Render"
+local PROMPT_KEY = "Render Chords to MIDI Track|2|Chord track,MIDI track|Chords,ChordMidi"
+local MB_CANCEL = 2
+
+local function chordTrack(name)
+  return {
+    flags = 1,
+    items = {
+      { params = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = 0, ["P_NOTES"] = "C" } }
+    },
+    params = { ["P_NAME"] = name }
+  }
+end
+
+-- No project settings: Render prompts with GetUserInputs, passing the optional extrawidth argument
+function TestRender:testPromptsWhenNoProjectSettings()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { tracks = { chordTrack("Chords") } } }
+  local user_input = { called = 0, responses = { "Chords,ChordMidi" } }
+  state.user_inputs = { [PROMPT_KEY] = user_input }
+
+  require(MODULE)
+
+  lu.assertEquals(user_input.called, 1)
+  local tracks = state.projects[1].tracks
+  lu.assertEquals(#tracks, 2)
+  lu.assertEquals(tracks[2].params["P_NAME"], "ChordMidi")
+  lu.assertEquals(#tracks[2].items[1].active_take.notes, 3)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestRender:testCancelPrompt()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { tracks = { chordTrack("Chords") } } }
+  state.user_inputs = { [PROMPT_KEY] = { called = 0, responses = { false } } }
+
+  require(MODULE)
+
+  lu.assertEquals(#state.projects[1].tracks, 1)
+  lu.assertEquals(#state.undo_blocks, 0)
+  lu.assertEquals(#state.alert_messages, 0)
+end
+
+function TestRender:testCancelOverwrite()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local existing = { type = "midi", params = {}, takes = {} }
+  state.projects = {
+    {
+      ext_state = {
+        ["rcook_ChordTrack"] = {
+          ["ChordTrackName"] = "Chords",
+          ["MidiTrackName"] = "ChordMidi",
+          ["AlwaysPromptToOverwrite"] = "##true##"
+        }
+      },
+      tracks = {
+        chordTrack("Chords"),
+        { flags = 1, items = { existing }, params = { ["P_NAME"] = "ChordMidi" } }
+      }
+    }
+  }
+  state.message_box_responses = { MB_CANCEL }
+
+  require(MODULE)
+
+  lu.assertEquals(state.alert_messages, { "Replace existing 1 item(s) on track \"ChordMidi\"?|Render Chords to MIDI Track|1" })
+  local midi_items = state.projects[1].tracks[2].items
+  lu.assertEquals(#midi_items, 1)
+  lu.assertIs(midi_items[1], existing)
+  lu.assertEquals(#state.undo_blocks, 0)
 end
 
 os.exit(lu.LuaUnit.run())

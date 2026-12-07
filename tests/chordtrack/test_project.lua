@@ -8,6 +8,9 @@ local lu = require("luaunit")
 
 TestProject = {}
 
+local MODULE = "ChordTrack/rcook_ChordTrack_Project"
+local EXT_NAME = "rcook_ChordTrack"
+
 function TestProject:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
@@ -22,9 +25,27 @@ function TestProject:tearDown()
   end
 end
 
+local function makeReaper(frames, ext_state)
+  reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true })
+  local state = reaper._getState()
+  state.imgui.frames = frames
+  state.projects[1].ext_state = ext_state or {}
+  return state
+end
+
+local function savedProps()
+  return {
+    [EXT_NAME] = {
+      ["ChordTrackName"] = "SavedChords",
+      ["MidiTrackName"] = "SavedMidi",
+      ["AlwaysPromptToOverwrite"] = "##false##"
+    }
+  }
+end
+
 function TestProject:testOk()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true })
-  local module = require("ChordTrack/rcook_ChordTrack_Project")
+  local module = require(MODULE)
   lu.assertNotIsNil(module)
 end
 
@@ -32,12 +53,60 @@ function TestProject:testReaImGuiNotInstalled()
   reaper = FakeReaper.make()
   local module = nil
   local ok, e = pcall(function()
-    module = require("ChordTrack/rcook_ChordTrack_Project")
+    module = require(MODULE)
   end)
   lu.assertIsNil(module)
   lu.assertFalse(ok)
   lu.assertStrContains(tostring(e), "Missing dependency")
   lu.assertStrContains(tostring(e), "ReaImGui")
+end
+
+function TestProject:testEditAndAccept()
+  local state = makeReaper({
+    {},
+    { inputs = { ["##chord-track-name"] = "MyChords", ["##always-prompt-to-overwrite"] = false } },
+    { clicks = { "OK" } }
+  })
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
+    ["ChordTrackName"] = "MyChords",
+    ["MidiTrackName"] = "ChordMidi",
+    ["AlwaysPromptToOverwrite"] = "##false##"
+  })
+  lu.assertEquals(#state.deferred, 0)
+end
+
+function TestProject:testAcceptUnchangedDoesNotWrite()
+  local state = makeReaper({ { clicks = { "OK" } } })
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertNil(state.projects[1].ext_state[EXT_NAME])
+end
+
+function TestProject:testClear()
+  local state = makeReaper({ { clicks = { "Clear" } } }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {})
+end
+
+function TestProject:testCloseWindowCancels()
+  local state = makeReaper({
+    { inputs = { ["##chord-track-name"] = "Ignored" } },
+    { close = true }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state, savedProps())
 end
 
 os.exit(lu.LuaUnit.run())

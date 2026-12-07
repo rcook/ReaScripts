@@ -80,16 +80,6 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items(
     }
   }
 
-  -- Sanity-check fake GetMediaItem implementation
-  lu.assertEquals(reaper.CountMediaItems(0), 7)
-  lu.assertEquals(#reaper.GetMediaItem(0, 0).takes, 1)
-  lu.assertEquals(#reaper.GetMediaItem(0, 1).takes, 2)
-  lu.assertEquals(#reaper.GetMediaItem(0, 2).takes, 0)
-  lu.assertEquals(#reaper.GetMediaItem(0, 3).takes, 3)
-  lu.assertEquals(#reaper.GetMediaItem(0, 4).takes, 1)
-  lu.assertEquals(#reaper.GetMediaItem(0, 5).takes, 2)
-  lu.assertEquals(#reaper.GetMediaItem(0, 6).takes, 1)
-
   Common.check_project_configured_for_tempo_mapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
