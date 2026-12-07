@@ -73,7 +73,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items(
           takes = { { type = "midi" }, { type = "midi" } }
         },
         {
-          rppxml_state = "",
+          rppxml_state = "<SOURCE MIDI\nHASDATA 1 960 QN\nIGNTEMPO 1 120 4 4\n>",
           takes = { { type = "midi" } }
         }
       }
@@ -141,6 +141,39 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
   lu.assertEquals(#state.alert_messages, 1)
   lu.assertStrContains(state.alert_messages[1], "One or more MIDI media items does not ignore project tempo.")
   lu.assertEquals(#state.console_messages, 0)
+end
+
+local function checkMidiItemChunk(chunk)
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  local project = state.projects[1]
+  project.sws_config["itemtimelock"] = 0
+  project.sws_config["tempoenvtimelock"] = 0
+  project.tracks = {
+    { items = { { rppxml_state = chunk, takes = { { type = "midi" }, { type = "midi" } } } } }
+  }
+  local ok, e = pcall(Common.check_project_configured_for_tempo_mapping, 0)
+  return ok, tostring(e), state
+end
+
+-- ISS-014: a MIDI item without an IGNTEMPO line used to count as ignoring project tempo
+function TestCommon:test_check_project_configured_for_tempo_mapping_missing_igntempo()
+  local ok, e, state = checkMidiItemChunk("<SOURCE MIDI\nHASDATA 1 960 QN\n>")
+  lu.assertFalse(ok)
+  lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
+  lu.assertEquals(#state.alert_messages, 1)
+end
+
+-- ISS-014: "[0|1]" also matched "|", which then failed an assert instead of reporting the problem
+function TestCommon:test_check_project_configured_for_tempo_mapping_odd_igntempo()
+  local ok, e = checkMidiItemChunk("IGNTEMPO |")
+  lu.assertFalse(ok)
+  lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
+end
+
+function TestCommon:test_check_project_configured_for_tempo_mapping_igntempo_per_take()
+  lu.assertTrue((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 1 90 3 4")))
+  lu.assertFalse((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 0 90 3 4")))
 end
 
 -- Lua 5.5 replaces a nil error object returned by an xpcall message handler with

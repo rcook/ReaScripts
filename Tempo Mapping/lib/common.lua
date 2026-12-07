@@ -115,13 +115,15 @@ function Common.check_project_configured_for_tempo_mapping(project_id)
 
     local status, chunk = reaper.GetItemStateChunk(media_item, "", true)
     assert(status)
-    for m in chunk:gmatch("IGNTEMPO ([0|1])") do
-      assert(m == "0" or m == "1")
+    -- Each MIDI source has a line such as "IGNTEMPO 1 120 4 4". Without one, assume the item follows project tempo
+    local found = false
+    for m in chunk:gmatch("IGNTEMPO (%S*)") do
       if m ~= "1" then
         return false
       end
+      found = true
     end
-    return true
+    return found
   end
 
   local function all_media_items_ignore_project_tempo(proj)

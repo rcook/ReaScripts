@@ -49,7 +49,7 @@ The design notes below matter for the findings that follow:
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
 | ~~[ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:293`~~ | ~~Time signature parsed from the full script path~~ | Fixed |
 | ~~[ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:189, 194`~~ | ~~`get_user_inputs` cannot handle empty fields~~ | Fixed |
-| [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:116-124` | `IGNTEMPO` detection is loose | Open |
+| ~~[ISS-014](#iss-014-igntempo-detection-is-loose)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:116-124`~~ | ~~`IGNTEMPO` detection is loose~~ | Fixed |
 | ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
 | ~~[ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter)~~ | ~~Low~~ | ~~`shared/lib/str_util.lua:12-27`~~ | ~~`StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields~~ | Fixed |
@@ -172,8 +172,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The `nil` then reaches `parse_user_integer`, where `"\"" .. s .. "\""` throws "attempt to concatenate a nil value".
 - **Fix:** Anchor the pattern and use `([^,]*)`, then validate each field.
 
-### ISS-014: `IGNTEMPO` detection is loose
+### ~~ISS-014: `IGNTEMPO` detection is loose~~
 
+- **Status:** Fixed (2026-12-07). Any `IGNTEMPO` value other than `1` (including malformed ones) now counts as following project tempo, and so does a MIDI item with no `IGNTEMPO` line at all. Tests are in `tests/tempo_mapping/test_lib_common.lua`.
 - **Location:** `Tempo Mapping/lib/common.lua:116-124`.
 - **Problems:**
   - `[0|1]` is a character class that also matches `|`. It should be `[01]`.
@@ -290,7 +291,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~No edge-case CSV inputs for Add/Render~~ | ~~ISS-008, ISS-009~~ | Closed |
 | No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
 | ~~No tests of script-path parsing with odd directories~~ | ~~ISS-012~~ | Closed |
-| No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |
+| ~~No chunk-parsing tests with a missing or odd `IGNTEMPO` line~~ | ~~ISS-014~~ | Closed |
 | ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |
 | ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |
 | ~~`str_util` and `prelude.dump` have only happy-path tests~~ | ~~ISS-017, ISS-018~~ | Closed |
