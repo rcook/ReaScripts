@@ -20,4 +20,6 @@
 --  [nomain] lib/project_props.lua
 --  [nomain] lib/reaper_util.lua
 --  [nomain] lib/ui.lua
---  [nomain] lib/util.lua
+--  [nomain] ../shared/lib/config.lua > lib/config.lua
+--  [nomain] ../shared/lib/prelude.lua > lib/prelude.lua
+--  [nomain] ../shared/lib/str_util.lua > lib/str_util.lua

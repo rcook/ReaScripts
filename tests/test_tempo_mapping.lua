@@ -1,8 +1,10 @@
-local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
-package.path = p .. "?.lua;" .. package.path
-local lu = require("luaunit")
-local TempoMapping = require("../Tempo and Time Signature/rcook_Tempo_Mapping")
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
 local FakeReaper = require("fake_reaper")
+local TempoMapping = require("../Tempo and Time Signature/rcook_Tempo_Mapping")
+local lu = require("luaunit")
 
 TestTempoMapping = {}
 
@@ -29,8 +31,8 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_tra
 
   check_project_configured_for_tempo_mapping(0)
 
+  lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.message_box_messages, 0)
 end
 
 function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_items()
@@ -46,8 +48,8 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_ite
 
   check_project_configured_for_tempo_mapping(0)
 
+  lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.message_box_messages, 0)
 end
 
 function TestTempoMapping:test_check_project_configured_for_tempo_mapping_valid_items()
@@ -93,8 +95,8 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_valid_
 
   check_project_configured_for_tempo_mapping(0)
 
+  lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.message_box_messages, 0)
 end
 
 function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_1()
@@ -107,9 +109,9 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_
 
   lu.assertFalse(ok)
   lu.assertStrContains(e, "Timebase for items/envelopes/markers must be set to \"Time\"")
+  lu.assertEquals(#state.alert_messages, 1)
+  lu.assertStrContains(state.alert_messages[1], "Timebase for items/envelopes/markers must be set to \"Time\"")
   lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.message_box_messages, 1)
-  lu.assertStrContains(state.message_box_messages[1], "Timebase for items/envelopes/markers must be set to \"Time\"")
 end
 
 function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_2()
@@ -136,9 +138,9 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_
 
   lu.assertFalse(ok)
   lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
+  lu.assertEquals(#state.alert_messages, 1)
+  lu.assertStrContains(state.alert_messages[1], "One or more MIDI media items does not ignore project tempo.")
   lu.assertEquals(#state.console_messages, 0)
-  lu.assertEquals(#state.message_box_messages, 1)
-  lu.assertStrContains(state.message_box_messages[1], "One or more MIDI media items does not ignore project tempo.")
 end
 
 os.exit(lu.LuaUnit.run())

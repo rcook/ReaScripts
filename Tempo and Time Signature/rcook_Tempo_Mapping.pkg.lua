@@ -28,3 +28,6 @@
 --  [main] rcook_Mark_Measure_6_8.lua
 --  [main] rcook_Set_Project_Media_Item_Timebases.lua
 --  [nomain] rcook_Tempo_Mapping.lua
+--  [nomain] ../shared/lib/config.lua > lib/config.lua
+--  [nomain] ../shared/lib/prelude.lua > lib/prelude.lua
+--  [nomain] ../shared/lib/str_util.lua > lib/str_util.lua

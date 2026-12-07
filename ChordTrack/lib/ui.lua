@@ -3,6 +3,10 @@
 -- @author Richard Cook
 -- @version 0.0
 
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
 local Ui = {}
 
 if not reaper.ImGui_GetVersion then

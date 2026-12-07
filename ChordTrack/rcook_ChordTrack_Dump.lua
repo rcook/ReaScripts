@@ -3,17 +3,20 @@
 -- @author Richard Cook
 -- @version 0.0
 
-package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
 local Constants = require("lib/constants")
 local Music = require("lib/music")
+local Prelude = require("lib/prelude")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
-local Util = require("lib/util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
-local dump = Util.dump
+local dump = Prelude.dump
 local getTrackByName = ReaperUtil.getTrackByName
-local log = Util.log
+local log = Prelude.log
 
 local TITLE = "Dump Chords in Chord Track"
 

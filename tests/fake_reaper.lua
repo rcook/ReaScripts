@@ -1,17 +1,23 @@
--- https://www.reaper.fm/sdk/reascript/reascripthelp.html
--- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
+local Prelude = require("lib/prelude")
 local Util = require("util")
 
+-- https://www.reaper.fm/sdk/reascript/reascripthelp.html
+-- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
 local FakeReaper = {}
 
+local MB_STATUS_OK = Prelude.MB_STATUS_OK
 local PPQ = 1920
 
 function FakeReaper.make()
   local me = {
     state = {
+      alert_messages = {},
       console_messages = {},
       imgui_version = "IMGUI-VERSION",
-      message_box_messages = {},
       projects = {
         {
             -- Project 0
@@ -232,7 +238,8 @@ function FakeReaper.make()
     end,
     ShowMessageBox = function(msg, title, type, ...)
       assert(select("#", ...) == 0)
-      table.insert(me.state.message_box_messages, string.format("%s|%s|%s", msg, title, type))
+      table.insert(me.state.alert_messages, string.format("%s|%s|%s", msg, title, type))
+      return MB_STATUS_OK
     end,
     SNM_GetIntConfigVarEx = function(proj, varName, errValue, ...)
       assert(select("#", ...) == 0)

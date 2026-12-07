@@ -3,15 +3,18 @@
 -- @author Richard Cook
 -- @version 0.0
 
-package.path = package.path .. ";" .. debug.getinfo(1, "S").source:match[[^@?(.*[\/])[^\/]-$]] .. "?.lua"
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
 local Constants = require("lib/constants")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
-local Util = require("lib/util")
+local StrUtil = require("lib/str_util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
 local getTrackByName = ReaperUtil.getTrackByName
-local split = Util.split
+local split = StrUtil.split
 
 local TITLE = "Add Chords to Chord Track"
 

@@ -1,5 +1,7 @@
-local p = arg and arg[0] and arg[0]:match("(.*[/\\])") or "./"
-package.path = p .. "/../ChordTrack/?.lua;" .. p .. "?.lua;" .. package.path
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
 local lu = require("luaunit")
 
 TestUi = {}
