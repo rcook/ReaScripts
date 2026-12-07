@@ -10,11 +10,9 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 local Constants = require("lib/constants")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
-local StrUtil = require("lib/str_util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
 local getTrackByName = ReaperUtil.getTrackByName
-local split = StrUtil.split
 
 local TITLE = "Add Chords to Chord Track"
 
@@ -46,9 +44,15 @@ local function prompt()
     return nil
   end
 
+  -- Chords are separated by any run of whitespace
+  local chords = {}
+  for chord in chords_str:gmatch("%S+") do
+    table.insert(chords, chord)
+  end
+
   return {
     chord_track_name = track_name,
-    chords = split(chords_str)
+    chords = chords
   }
 end
 

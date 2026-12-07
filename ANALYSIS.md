@@ -44,7 +44,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension)~~ | ~~High~~ | ~~`ChordTrack/lib/music.lua:255-259`~~ | ~~Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed~~ | Fixed |
 | [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:44-50` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
 | ~~[ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:32-33`~~ | ~~*Add chords* asserts on an empty trailing field~~ | Fixed |
-| [ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:36` | Repeated spaces create empty chord items | Open |
+| ~~[ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:36`~~ | ~~Repeated spaces create empty chord items~~ | Fixed |
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
 | [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:288` | Time signature parsed from the full script path | Open |
@@ -133,8 +133,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The user gets an assertion failure dialog instead of a validation message. The same pattern exists in `rcook_ChordTrack_Render.lua:34-35`.
 - **Fix:** Validate both fields and show a message. Don't `assert` on user input.
 
-### ISS-009: *Add chords* creates empty chord items for repeated spaces
+### ~~ISS-009: *Add chords* creates empty chord items for repeated spaces~~
 
+- **Status:** Fixed (2026-12-07). *Add chords* now splits the chord list on any run of whitespace (`%S+`), so repeated spaces or tabs no longer create empty items. The test is in `tests/chordtrack/test_add.lua`.
 - **Location:** `ChordTrack/rcook_ChordTrack_Add.lua:36`.
 - **Problem:** `split(values[1])` uses a literal single-space delimiter, so `"C  Am"` gives `{"C", "", "Am"}`. Leading spaces also produce an empty first element.
 - **Impact:** Each empty element becomes an empty item on the chord track. *Render* then skips it, leaving a silent gap.
@@ -279,7 +280,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…)~~ | ~~ISS-006~~ | Closed |
 | Tests assert that dependency-check errors propagate | ISS-007 | Open |
 | ~~The fake's `GetUserInputs` can never return *cancel*~~ | ~~(cancel paths)~~ | Closed |
-| No edge-case CSV inputs for Add/Render | ISS-008, ISS-009 | Open |
+| ~~No edge-case CSV inputs for Add/Render~~ | ~~ISS-008, ISS-009~~ | Closed |
 | No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
 | No tests of script-path parsing with odd directories | ISS-012 | Open |
 | No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |

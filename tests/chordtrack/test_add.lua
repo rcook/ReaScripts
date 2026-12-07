@@ -133,4 +133,16 @@ function TestAdd:testTrackNameIsTrimmed()
   lu.assertEquals(#state.projects[1].tracks[1].items, 2)
 end
 
+-- ISS-009: repeated spaces used to create empty chord items
+function TestAdd:testRepeatedWhitespaceBetweenChords()
+  local state = runAdd("  C  Am\tF   G ,Chords")
+  lu.assertEquals(#state.alert_messages, 0)
+  local items = state.projects[1].tracks[1].items
+  lu.assertEquals(#items, 4)
+  for i, name in ipairs({ "C", "Am", "F", "G" }) do
+    lu.assertEquals(items[i].params["P_NOTES"], name)
+    lu.assertEquals(items[i].params["D_POSITION"], (i - 1) * 2.0)
+  end
+end
+
 os.exit(lu.LuaUnit.run())
