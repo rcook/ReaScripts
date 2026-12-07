@@ -3,7 +3,7 @@ package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lu
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
-local TempoMapping = require("../Tempo and Time Signature/rcook_Tempo_Mapping")
+local TempoMapping = require("../Tempo Mapping/rcook_Tempo_Mapping")
 local lu = require("luaunit")
 
 TestTempoMapping = {}

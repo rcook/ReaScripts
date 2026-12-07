@@ -1,4 +1,4 @@
-# Tempo mapping
+# Tempo Mapping
 
 ## Required dependencies
 

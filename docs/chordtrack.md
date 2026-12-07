@@ -1,7 +1,18 @@
-# Category: ChordTrack
+# ChordTrack
 
-Entrypoints:
+## Required dependencies
 
-* `rcook_ChordTrack_AddChords.lua`: Add media items to a given chord track labelled with chord names
-* `rcook_ChordTrack_DumpChords.lua`: Dump chord names corresponding to media items in the default chord track (debugging)
-* `rcook_ChordTrack_RenderChords.lua`: Render chord names in given chord track as a MIDI media item in the given MIDI track
+You are strongly encouraged to manage REAPER packages using [ReaPack][reapack]. This
+package requires the following REAPER packages or extensions:
+
+* [ReaImGui][reaimgui]
+
+Scripts:
+
+* `rcook_ChordTrack_Add.lua`: Add chords to chord track
+* `rcook_ChordTrack_Dump.lua`: Dump chords in chord track (debugging)
+* `rcook_ChordTrack_Project.lua`: Show/edit project settings
+* `rcook_ChordTrack_Render.lua`: Render chords in chord track to MIDI track
+
+[reaimgui]: https://github.com/cfillion/reaimgui
+[reapack]: https://reapack.com/

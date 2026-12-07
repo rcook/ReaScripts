@@ -1,5 +1,5 @@
 -- @noindex
--- @description ChordTrack: Render chords in chord track as MIDI in MIDI track
+-- @description ChordTrack: Render chords in chord track to MIDI track
 -- @author Richard Cook
 -- @version 0.0
 

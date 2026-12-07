@@ -5,7 +5,7 @@
 -- @about
 --  Experimental stuff
 -- @links
---  Guide https://rcook.github.io/ReaScripts/chordtrack.html
+--  Guide https://rcook.github.io/ReaScripts/experimental.html
 -- @changelog
 --  Demonstrate use of a shared library
 -- @provides

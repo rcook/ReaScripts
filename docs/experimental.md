@@ -1,5 +1,5 @@
-# Category: Experimental
+# Experimental Stuff
 
-Entrypoints:
+Scripts:
 
 * `rcook_Experimental_Demo.lua`: Demo

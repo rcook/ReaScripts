@@ -11,4 +11,10 @@ local Prelude = require("lib/prelude")
 
 local alert = Prelude.alert
 
-alert(string.format("Hello from %s", SRC))
+local function demoReaperMain()
+  alert(string.format("Hello from %s", SRC))
+end
+
+if reaper then
+  demoReaperMain()
+end

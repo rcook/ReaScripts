@@ -14,7 +14,7 @@
 --  commodo magna ac est fringilla, tempus ullamcorper eros mollis. Etiam sit amet mi arcu. Fusce
 --  nec convallis metus. Nulla at tempus nisi, non varius mauris.
 -- @links
---  Guide https://rcook.github.io/ReaScripts/tempo-and-time-signature/tempo-mapping.html
+--  Guide https://rcook.github.io/ReaScripts/tempo-mapping.html
 -- @changelog
 --  Check all takes for IGNTEMPO=1 before allowing tempo mapping operations
 -- @provides
