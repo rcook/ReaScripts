@@ -100,6 +100,21 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
   lu.assertEquals(#state.console_messages, 0)
 end
 
+-- ISS-019: the instructions used to name a script that no longer exists
+function TestCommon:test_check_project_configured_for_tempo_mapping_names_set_timebases_action()
+  local f = assert(io.open(BASE .. "../../Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua"))
+  local description = f:read("a"):match("%-%- @description ([^\r\n]+)")
+  f:close()
+  lu.assertNotIsNil(description)
+
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  pcall(Common.check_project_configured_for_tempo_mapping, 0)
+
+  lu.assertEquals(#state.alert_messages, 1)
+  lu.assertStrContains(state.alert_messages[1], "\"" .. description .. "\"")
+end
+
 function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()

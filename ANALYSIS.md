@@ -54,7 +54,7 @@ The design notes below matter for the findings that follow:
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
 | ~~[ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter)~~ | ~~Low~~ | ~~`shared/lib/str_util.lua:12-27`~~ | ~~`StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields~~ | Fixed |
 | ~~[ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys)~~ | ~~Low~~ | ~~`shared/lib/prelude.lua:42-68`~~ | ~~`Prelude.dump` crashes on non-string/number keys; no cycle guard~~ | Fixed |
-| [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:138` | Stale script name in user-facing instructions | Open |
+| ~~[ISS-019](#iss-019-stale-script-name-in-instructions-message)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:138`~~ | ~~Stale script name in user-facing instructions~~ | Fixed |
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
 | [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message | Open |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
@@ -216,8 +216,9 @@ The design notes below matter for the findings that follow:
   - Output order follows `pairs`, so it varies between runs. That matters if the output is ever compared in tests.
 - **Fix:** Use `tostring` for non-string keys, add a `seen` set, use `%q`, and sort the keys.
 
-### ISS-019: Stale script name in instructions message
+### ~~ISS-019: Stale script name in instructions message~~
 
+- **Status:** Fixed (2026-12-07). The message now names the *Tempo Mapping: Set project and media item timebases* action. A test in `tests/tempo_mapping/test_lib_common.lua` reads the `@description` from the script, so the two cannot drift apart again. `docs/tempo-mapping.md` still uses old script names throughout.
 - **Location:** `Tempo Mapping/lib/common.lua:138`.
 - **Problem:** The message tells users to run `rcook_Set_Project_Media_Item_Timebases.lua`. The script is now `rcook_Tempo_Mapping_Set_Timebases.lua`, and the action list shows it as *Tempo Mapping: Set project and media item timebases*.
 - **Fix:** Update the text. Reference the action's description rather than its filename.
