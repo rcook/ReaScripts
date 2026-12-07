@@ -8,11 +8,11 @@ package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lu
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
 local Constants = require("lib/constants")
+local Prelude = require("lib/prelude")
 local ProjectProps = require("lib/project_props")
 local Ui = require("lib/ui")
-local Util = require("lib/util")
 
-local debugLog = Util.debugLog
+local debugLog = Prelude.debugLog
 
 local function projectReaperMain()
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS

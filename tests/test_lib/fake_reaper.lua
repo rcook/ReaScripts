@@ -12,12 +12,11 @@ local FakeReaper = {}
 local MB_STATUS_OK = Prelude.MB_STATUS_OK
 local PPQ = 1920
 
-function FakeReaper.make()
+function FakeReaper.make(reaimgui_installed)
   local me = {
     state = {
       alert_messages = {},
       console_messages = {},
-      imgui_version = "IMGUI-VERSION",
       projects = {
         {
             -- Project 0
@@ -30,7 +29,7 @@ function FakeReaper.make()
       user_inputs = {}
     }
   }
-  return {
+  local obj = {
     _getState = function() return me.state end,
     _setState = function(state) me.state = state end,
     AddMediaItemToTrack = function(tr, ...)
@@ -174,10 +173,6 @@ function FakeReaper.make()
       local response = assert(user_input.responses[user_input.called])
       return true, response
     end,
-    ImGui_GetVersion = function(...)
-      assert(select("#", ...) == 0)
-      return me.state.imgui_versions
-    end,
     -- Deprecated: should use InsertTrackInProject instead
     InsertTrackAtIndex = function(idx, wantDefaults, ...)
       assert(select("#", ...) == 0)
@@ -274,6 +269,25 @@ function FakeReaper.make()
       assert(select("#", ...) == 0)
     end
   }
+
+  if reaimgui_installed then
+    obj["ImGui_Begin"] = function(ctx, title, open, ...)
+      assert(select("#", ...) == 0)
+    end
+    obj["ImGui_CreateContext"] = function(title, ...)
+      assert(select("#", ...) == 0)
+      return {}
+    end
+    obj["ImGui_End"] = function(ctx, ...)
+      assert(select("#", ...) == 0)
+    end
+    obj["ImGui_GetVersion"] = function(...)
+      assert(select("#", ...) == 0)
+      return "REAIMGUI_VERSION"
+    end
+  end
+
+  return obj
 end
 
 return FakeReaper

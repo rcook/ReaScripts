@@ -24,7 +24,7 @@ function TestPrelude:tearDown()
 end
 
 function TestPrelude:testAlert()
-  reaper = FakeReaper:make()
+  reaper = FakeReaper.make()
   local state = reaper._getState()
 
   state.alert_messages = {}
@@ -44,7 +44,7 @@ function TestPrelude:testAlert()
 end
 
 function TestPrelude:testLog()
-  reaper = FakeReaper:make()
+  reaper = FakeReaper.make()
   local state = reaper._getState()
 
   state.console_messages = {}
@@ -54,7 +54,7 @@ function TestPrelude:testLog()
 end
 
 function TestPrelude:testDebugLog()
-  reaper = FakeReaper:make()
+  reaper = FakeReaper.make()
   local state = reaper._getState()
 
   state.console_messages = {}

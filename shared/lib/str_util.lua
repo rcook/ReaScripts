@@ -26,4 +26,8 @@ function StrUtil.split(s, delim)
   end
 end
 
+function StrUtil.startsWith(s, prefix)
+  return string.sub(s, 1, string.len(prefix)) == prefix
+end
+
 return StrUtil
