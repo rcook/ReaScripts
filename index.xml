@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="rcook-reascripts" commit="b9c47536ade546af957aa0803f5c71ef91032037">
+<index version="1" name="rcook-reascripts" commit="43a340993585f32abab539b81c46a49ac862dbee">
   <category name="ChordTrack">
     <reapack name="rcook_ChordTrack.pkg.lua" type="script" desc="ChordTrack">
       <metadata>
@@ -150,6 +150,22 @@
         <source file="lib/ui.lua">https://github.com/rcook/ReaScripts/raw/2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0/ChordTrack/lib/ui.lua</source>
         <source file="lib/util.lua">https://github.com/rcook/ReaScripts/raw/2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0/ChordTrack/lib/util.lua</source>
       </version>
+      <version name="0.13" author="Richard Cook" time="2026-12-07T07:02:09Z">
+        <changelog><![CDATA[Rename scripts and use shared libraries]]></changelog>
+        <source main="main" file="rcook_ChordTrack_Add.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/rcook_ChordTrack_Add.lua</source>
+        <source main="main" file="rcook_ChordTrack_Dump.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/rcook_ChordTrack_Dump.lua</source>
+        <source main="main" file="rcook_ChordTrack_Project.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/rcook_ChordTrack_Project.lua</source>
+        <source main="main" file="rcook_ChordTrack_Render.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/rcook_ChordTrack_Render.lua</source>
+        <source file="lib/constants.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/lib/constants.lua</source>
+        <source file="lib/music.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/lib/music.lua</source>
+        <source file="lib/project_props.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/lib/project_props.lua</source>
+        <source file="lib/reaper_util.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/lib/reaper_util.lua</source>
+        <source file="lib/ui.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/ChordTrack/lib/ui.lua</source>
+        <source file="lib/config.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/config.lua</source>
+        <source file="lib/maths.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/maths.lua</source>
+        <source file="lib/prelude.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/prelude.lua</source>
+        <source file="lib/str_util.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/str_util.lua</source>
+      </version>
     </reapack>
   </category>
   <category name="Experimental">
@@ -162,103 +178,50 @@
 {\pard \ql \f0 \sa180 \li0 \fi0 Experimental stuff\par}
 }
 ]]></description>
-        <link rel="website" href="https://rcook.github.io/ReaScripts/chordtrack.html">Guide</link>
+        <link rel="website" href="https://rcook.github.io/ReaScripts/experimental.html">Guide</link>
       </metadata>
       <version name="0.00" author="Richard Cook" time="2026-12-07T00:08:55Z">
         <changelog><![CDATA[Demonstrate use of a shared library]]></changelog>
         <source main="main" file="rcook_Experimental_Demo.lua">https://github.com/rcook/ReaScripts/raw/b9c47536ade546af957aa0803f5c71ef91032037/Experimental/rcook_Experimental_Demo.lua</source>
         <source file="lib/example.lua">https://github.com/rcook/ReaScripts/raw/b9c47536ade546af957aa0803f5c71ef91032037/shared/lib/example.lua</source>
       </version>
+      <version name="0.01" author="Richard Cook" time="2026-12-07T07:02:09Z">
+        <changelog><![CDATA[Rename scripts and use shared libraries]]></changelog>
+        <source main="main" file="rcook_Experimental_Demo.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/Experimental/rcook_Experimental_Demo.lua</source>
+        <source file="lib/config.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/config.lua</source>
+        <source file="lib/maths.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/maths.lua</source>
+        <source file="lib/prelude.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/prelude.lua</source>
+        <source file="lib/str_util.lua">https://github.com/rcook/ReaScripts/raw/43a340993585f32abab539b81c46a49ac862dbee/shared/lib/str_util.lua</source>
+      </version>
     </reapack>
   </category>
-  <category name="Tempo and Time Signature">
+  <category name="Tempo Mapping">
     <reapack name="rcook_Tempo_Mapping.pkg.lua" type="script" desc="Tempo Mapping">
       <metadata>
-        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 Courier;}}
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
 {\pard \ql \f0 \sa180 \li0 \fi0 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam enim ante, condimentum in maximus sed, pellentesque non est. Suspendisse sagittis justo eu tortor dignissim, non laoreet lacus dictum. Aenean sodales ligula ante, id dapibus diam dapibus ac. Donec at dui consequat, congue neque et, viverra ex. Integer eu massa quis sapien laoreet consequat ultrices quis tortor. Fusce vel semper felis, at maximus mi. Nunc tellus elit, congue sed rhoncus vitae, vestibulum vel sapien. Proin sapien est, commodo at commodo in, volutpat vitae leo. Maecenas facilisis, quam sagittis pretium fringilla, mauris ex interdum dolor, sit amet ultrices dolor odio vel tortor. Curabitur vestibulum lectus tincidunt felis fermentum malesuada. Aenean commodo magna ac est fringilla, tempus ullamcorper eros mollis. Etiam sit amet mi arcu. Fusce nec convallis metus. Nulla at tempus nisi, non varius mauris.\par}
 }
 ]]></description>
-        <link rel="website" href="https://rcook.github.io/ReaScripts/tempo-and-time-signature/tempo-mapping.html">Guide</link>
+        <link rel="website" href="https://rcook.github.io/ReaScripts/tempo-mapping.html">Guide</link>
       </metadata>
-      <version name="0.00" author="Richard Cook" time="2024-03-23T06:33:21Z">
-        <changelog><![CDATA[Initial release]]></changelog>
-        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
-        <source main="main" file="rcook_Mark_Measure.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure.lua</source>
-        <source main="main" file="rcook_Mark_Measure_1_4.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_1_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_2_4.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_2_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_3_4.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_3_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_4_4.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_4_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_5_4.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_5_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_6_8.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_6_8.lua</source>
-        <source main="main" file="rcook_Set_Project_Timebases.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Set_Project_Timebases.lua</source>
-        <source file="rcook_Tempo_Mapping.lua">
-          https://github.com/rcook/ReaScripts/raw/0ae1e1d024adf950e8c92ffaa894718bde6f4f32/Tempo%20and%20Time%20Signature/rcook_Tempo_Mapping.lua</source>
-      </version>
-      <version name="0.01" author="Richard Cook" time="2024-03-23T17:42:12Z">
-        <changelog><![CDATA[Adds documentation link]]></changelog>
-        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
-        <source main="main" file="rcook_Mark_Measure.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure.lua</source>
-        <source main="main" file="rcook_Mark_Measure_1_4.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_1_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_2_4.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_2_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_3_4.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_3_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_4_4.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_4_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_5_4.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_5_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_6_8.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_6_8.lua</source>
-        <source main="main" file="rcook_Set_Project_Timebases.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Set_Project_Timebases.lua</source>
-        <source file="rcook_Tempo_Mapping.lua">https://github.com/rcook/ReaScripts/raw/876121538fdbda18d965f1c310fc70ea1d175fea/Tempo%20and%20Time%20Signature/rcook_Tempo_Mapping.lua</source>
-      </version>
-      <version name="0.02" author="Richard Cook" time="2024-03-23T20:53:20Z">
-        <changelog><![CDATA[Rename rcook_Set_Project_Timebases.lua to rcook_Set_Project_Media_Item_Timebases.lua
-Add instructions in error message when tempo mapping cannot be performed safely
-Fix error message displayed when js_ReaScriptAPI is not available]]></changelog>
-        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
-        <source main="main" file="rcook_Mark_Measure.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure.lua</source>
-        <source main="main" file="rcook_Mark_Measure_1_4.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_1_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_2_4.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_2_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_3_4.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_3_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_4_4.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_4_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_5_4.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_5_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_6_8.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_6_8.lua</source>
-        <source main="main" file="rcook_Set_Project_Media_Item_Timebases.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Set_Project_Media_Item_Timebases.lua</source>
-        <source file="rcook_Tempo_Mapping.lua">https://github.com/rcook/ReaScripts/raw/21a8f484cc80afb82e4a59132af69e0489a8e354/Tempo%20and%20Time%20Signature/rcook_Tempo_Mapping.lua</source>
-      </version>
-      <version name="0.03" author="Richard Cook" time="2024-04-06T06:54:39Z">
-        <changelog><![CDATA[Under unknown circumstances, GetMediaItemTake can return nil: check for nil before passing it to TakeIsMIDI]]></changelog>
-        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
-        <source main="main" file="rcook_Mark_Measure.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure.lua</source>
-        <source main="main" file="rcook_Mark_Measure_1_4.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_1_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_2_4.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_2_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_3_4.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_3_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_4_4.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_4_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_5_4.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_5_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_6_8.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_6_8.lua</source>
-        <source main="main" file="rcook_Set_Project_Media_Item_Timebases.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Set_Project_Media_Item_Timebases.lua</source>
-        <source file="rcook_Tempo_Mapping.lua">https://github.com/rcook/ReaScripts/raw/8fea5dcf76fb16aba8be3379bf0c40269d99e3d4/Tempo%20and%20Time%20Signature/rcook_Tempo_Mapping.lua</source>
-      </version>
-      <version name="0.04" author="Richard Cook" time="2024-04-08T18:58:37Z">
+      <version name="0.04" author="Richard Cook" time="2026-12-07T02:48:45Z">
         <changelog><![CDATA[Check all takes for IGNTEMPO=1 before allowing tempo mapping operations]]></changelog>
-        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
-        <source main="main" file="rcook_Mark_Measure.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure.lua</source>
-        <source main="main" file="rcook_Mark_Measure_1_4.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_1_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_2_4.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_2_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_3_4.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_3_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_4_4.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_4_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_5_4.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_5_4.lua</source>
-        <source main="main" file="rcook_Mark_Measure_6_8.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Mark_Measure_6_8.lua</source>
-        <source main="main" file="rcook_Set_Project_Media_Item_Timebases.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Set_Project_Media_Item_Timebases.lua</source>
-        <source file="rcook_Tempo_Mapping.lua">https://github.com/rcook/ReaScripts/raw/237d3590193dcacbcc1284103f6a89b873f846e6/Tempo%20and%20Time%20Signature/rcook_Tempo_Mapping.lua</source>
+        <source main="main" file="rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua</source>
+        <source main="main" file="rcook_Mark_Measure.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure.lua</source>
+        <source main="main" file="rcook_Mark_Measure_1_4.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_1_4.lua</source>
+        <source main="main" file="rcook_Mark_Measure_2_4.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_2_4.lua</source>
+        <source main="main" file="rcook_Mark_Measure_3_4.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_3_4.lua</source>
+        <source main="main" file="rcook_Mark_Measure_4_4.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_4_4.lua</source>
+        <source main="main" file="rcook_Mark_Measure_5_4.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_5_4.lua</source>
+        <source main="main" file="rcook_Mark_Measure_6_8.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Mark_Measure_6_8.lua</source>
+        <source main="main" file="rcook_Set_Project_Media_Item_Timebases.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Set_Project_Media_Item_Timebases.lua</source>
+        <source file="rcook_Tempo_Mapping.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/Tempo%20Mapping/rcook_Tempo_Mapping.lua</source>
+        <source file="lib/config.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/config.lua</source>
+        <source file="lib/prelude.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/prelude.lua</source>
+        <source file="lib/str_util.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/str_util.lua</source>
       </version>
     </reapack>
   </category>
@@ -268,7 +231,10 @@ Fix error message displayed when js_ReaScriptAPI is not available]]></changelog>
 \widowctrl\hyphauto
 
 {\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 rcook-reascripts\u8212-Richard's ReaScripts Repository\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 ReaPack repository URL: {\field{\*\fldinst{HYPERLINK "https://github.com/rcook/ReaScripts/raw/main/index.xml"}}{\fldrslt{\ul
+{\pard \ql \f0 \sa180 \li0 \fi0 {\field{\*\fldinst{HYPERLINK "https://reapack.com/"}}{\fldrslt{\ul
+ReaPack
+}}}
+ repository URL: {\field{\*\fldinst{HYPERLINK "https://github.com/rcook/ReaScripts/raw/main/index.xml"}}{\fldrslt{\ul
 https://github.com/rcook/ReaScripts/raw/main/index.xml
 }}}
 \par}
@@ -286,25 +252,6 @@ https://github.com/rcook/ReaScripts/raw/main/index.xml
 }}}
 \par}
 {\pard \ql \f0 \sa0 \li360 \fi-360 6.\tx360\tab Click {\i OK}\sa180\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel1 \b \fs32 Dev guide\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 Developing and releasing changes\par}
-{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Changes to {\f1 main} are automatically published by a GitHub workflow running {\field{\*\fldinst{HYPERLINK "https://github.com/cfillion/reapack-index"}}{\fldrslt{\ul
-reapack-index
-}}}
- and immediately available in {\field{\*\fldinst{HYPERLINK "https://reapack.com/"}}{\fldrslt{\ul
-ReaPack
-}}}
- in REAPER\par}
-{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Develop changes on the {\f1 dev} branch first, then merge {\f1 dev} to {\f1 main} once the change is ready to publish\par}
-{\pard \ql \f0 \sa0 \li360 \fi-360 \bullet \tx360\tab Do not develop directly on {\f1 main}\sa180\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel2 \b \fs28 Initial setup and sanity check\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 \f1 cd /path/to/ReaScripts\line
-git config core.hooksPath .githooks\line
-./run-tests.sh\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 This will also set up a Git {\field{\*\fldinst{HYPERLINK ".githooks/pre-commit"}}{\fldrslt{\ul
-pre-commit
-}}}
- hook that will run on commit.\par}
 }
 ]]></description>
   </metadata>
