@@ -1,5 +1,9 @@
 name: check
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  # Lets deploy.yml run these checks and gate publishing on them
+  workflow_call:
 jobs:
   reapack-index:
     runs-on: ubuntu-latest
