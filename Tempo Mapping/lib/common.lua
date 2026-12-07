@@ -290,7 +290,8 @@ function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
   assert(time_sig_num == nil or Common.is_time_sig_num(time_sig_num))
   assert(time_sig_denom == nil or Common.is_time_sig_denom(time_sig_denom))
 
-  local time_sig_num_str, time_sig_denom_str = ctx.script_path:match("_(%d+)_(%d+)")
+  -- Only the filename suffix counts, e.g. "rcook_Tempo_Mapping_Mark_6_8.lua", not digits in directory names
+  local time_sig_num_str, time_sig_denom_str = ctx.script_path:match("_(%d+)_(%d+)%.lua$")
 
   if time_sig_num == nil then
     time_sig_num = Common.to_time_sig_num(time_sig_num_str)

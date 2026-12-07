@@ -47,7 +47,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:36`~~ | ~~Repeated spaces create empty chord items~~ | Fixed |
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
-| [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:293` | Time signature parsed from the full script path | Open |
+| ~~[ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:293`~~ | ~~Time signature parsed from the full script path~~ | Fixed |
 | [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:189, 194` | `get_user_inputs` cannot handle empty fields | Open |
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:116-124` | `IGNTEMPO` detection is loose | Open |
 | ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
@@ -156,8 +156,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** This is minor, since no production caller passes `allowFallback`. But it is a trap for anyone who turns it on later.
 - **Fix:** Reject any remaining `/` before falling back.
 
-### ISS-012: Time signature parsed from the full script path
+### ~~ISS-012: Time signature parsed from the full script path~~
 
+- **Status:** Fixed (2026-12-07). The time signature is matched only against the `_N_D.lua` suffix of the script filename. `testMarkScriptIgnoresNumbersInDirectoryNames` in `tests/tempo_mapping/test_other.lua` covers it.
 - **Location:** `Tempo Mapping/lib/common.lua:293`.
 - **Problem:** `ctx.script_path:match("_(%d+)_(%d+)")` runs on the absolute path, and the first match wins. A directory such as `.../REAPER_7_0/Scripts/...` would be read as 7/0.
 - **Impact:** Either the time signature is wrong or `to_time_sig_denom` fails an assert.
@@ -286,7 +287,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~The fake's `GetUserInputs` can never return *cancel*~~ | ~~(cancel paths)~~ | Closed |
 | ~~No edge-case CSV inputs for Add/Render~~ | ~~ISS-008, ISS-009~~ | Closed |
 | No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
-| No tests of script-path parsing with odd directories | ISS-012 | Open |
+| ~~No tests of script-path parsing with odd directories~~ | ~~ISS-012~~ | Closed |
 | No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |
 | ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |
 | ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |

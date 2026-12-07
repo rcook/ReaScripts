@@ -34,10 +34,10 @@ function TestOther:tearDown()
   end
 end
 
-local function makeReaper(script)
+local function makeReaper(script, dir)
   Project.unloadPackages()
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
-  reaper.__SCRIPT_PATH = string.format("/path/to/%s.lua", script)
+  reaper.__SCRIPT_PATH = string.format("%s/%s.lua", dir or "/path/to", script)
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0
@@ -62,6 +62,22 @@ function TestOther:testMarkScriptsUseTimeSignatureFromFilename()
     lu.assertEquals(marker.timesig_num, num, script)
     lu.assertEquals(marker.timesig_denom, denom, script)
     lu.assertEquals(marker.bpm, 240.0 * num / (denom * 2.0), script)
+  end
+end
+
+-- ISS-012: digits in a directory name such as REAPER_7_0 used to be read as the time signature
+function TestOther:testMarkScriptIgnoresNumbersInDirectoryNames()
+  local script = "Tempo Mapping/rcook_Tempo_Mapping_Mark_6_8"
+  for _, dir in ipairs({ "/Users/me/REAPER_7_0/Scripts", [[C:\REAPER_3_4\Scripts]] }) do
+    local state, project = makeReaper(script, dir)
+
+    local ok, e = pcall(function() require(string.format("../%s", script)) end)
+    lu.assertTrue(ok, string.format("Failed to run %s in %s (%s)", script, dir, e))
+
+    lu.assertEquals(#state.error_messages, 0, dir)
+    lu.assertEquals(#project.tempo_markers, 1, dir)
+    lu.assertEquals(project.tempo_markers[1].timesig_num, 6, dir)
+    lu.assertEquals(project.tempo_markers[1].timesig_denom, 8, dir)
   end
 end
 
