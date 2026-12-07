@@ -18,6 +18,10 @@ local split = StrUtil.split
 
 local TITLE = "Add Chords to Chord Track"
 
+local function trim(s)
+  return s:match("^%s*(.-)%s*$")
+end
+
 local function prompt()
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS
   local is_ok, s = reaper.GetUserInputs(
@@ -29,11 +33,22 @@ local function prompt()
     return nil
   end
 
-  local values = split(s, ",")
-  assert(#values == 2)
+  -- GetUserInputs joins the fields with commas; the track name is the last field
+  local chords_str, track_name = s:match("^(.*),(.-)$")
+  chords_str = trim(chords_str or "")
+  track_name = trim(track_name or "")
+  if track_name == "" then
+    reaper.ShowMessageBox("Please enter a chord track name.", TITLE, 0)
+    return nil
+  end
+  if chords_str == "" then
+    reaper.ShowMessageBox("Please enter one or more chords.", TITLE, 0)
+    return nil
+  end
+
   return {
-    chord_track_name = values[2],
-    chords = split(values[1])
+    chord_track_name = track_name,
+    chords = split(chords_str)
   }
 end
 

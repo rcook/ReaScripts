@@ -12,13 +12,15 @@ local Music = require("lib/music")
 local Prelude = require("lib/prelude")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
-local StrUtil = require("lib/str_util")
 
 local debugLog = Prelude.debugLog
 local getTrackByName = ReaperUtil.getTrackByName
-local split = StrUtil.split
 
 local TITLE = "Render Chords to MIDI Track"
+
+local function trim(s)
+  return s:match("^%s*(.-)%s*$")
+end
 
 local function promptForPropsImmediate()
   local is_ok, s = reaper.GetUserInputs(
@@ -31,11 +33,18 @@ local function promptForPropsImmediate()
     return nil
   end
 
-  local values = split(s, ",")
-  assert(#values == 2)
+  -- GetUserInputs joins the fields with commas
+  local chord_track_name, midi_track_name = s:match("^(.-),(.*)$")
+  chord_track_name = trim(chord_track_name or "")
+  midi_track_name = trim(midi_track_name or "")
+  if chord_track_name == "" or midi_track_name == "" then
+    reaper.ShowMessageBox("Please enter both a chord track name and a MIDI track name.", TITLE, 0)
+    return nil
+  end
+
   return {
-    chord_track_name = values[1],
-    midi_track_name = values[2],
+    chord_track_name = chord_track_name,
+    midi_track_name = midi_track_name,
     always_prompt_to_overwrite = true
   }
 end

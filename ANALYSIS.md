@@ -43,7 +43,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-005](#iss-005-set-timebases-calls-undefined-abort)~~ | ~~Medium~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`~~ | ~~*Set timebases* calls undefined `abort`~~ | Fixed |
 | ~~[ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension)~~ | ~~High~~ | ~~`ChordTrack/lib/music.lua:255-259`~~ | ~~Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed~~ | Fixed |
 | [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:44-50` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
-| [ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:32-33` | *Add chords* asserts on an empty trailing field | Open |
+| ~~[ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:32-33`~~ | ~~*Add chords* asserts on an empty trailing field~~ | Fixed |
 | [ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:36` | Repeated spaces create empty chord items | Open |
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
@@ -51,7 +51,7 @@ The design notes below matter for the findings that follow:
 | [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:184, 189` | `get_user_inputs` cannot handle empty fields | Open |
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:111-119` | `IGNTEMPO` detection is loose | Open |
 | [ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false) | Medium (verify) | `ChordTrack/lib/ui.lua:45-95` | `ImGui_End` called when `ImGui_Begin` returned false | Open |
-| [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:103-104, 128-159` | Render: undo block can be left open; MIDI track at fixed index | Open |
+| [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
 | [ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter) | Low | `shared/lib/str_util.lua:12-27` | `StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields | Open |
 | [ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys) | Low | `shared/lib/prelude.lua:42-68` | `Prelude.dump` crashes on non-string/number keys; no cycle guard | Open |
 | [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:133` | Stale script name in user-facing instructions | Open |
@@ -125,8 +125,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The user gets the message box, then a second REAPER script-error dialog showing `Please install ... [EXIT]`. `tests/tempo_mapping/test_delete_tempo_time_sig_markers.lua:37-63` currently asserts that the error propagates, which locks the bug in.
 - **Fix:** Move the dependency checks inside the protected function, or wrap them in the same `xpcall`.
 
-### ISS-008: *Add chords* asserts on an empty trailing field
+### ~~ISS-008: *Add chords* asserts on an empty trailing field~~
 
+- **Status:** Fixed (2026-12-07). *Add chords* and Render's prompt now split the dialog result on its field separator, trim the fields, and show a message when a required field is empty. Tests are in `tests/chordtrack/test_add.lua` and `tests/chordtrack/test_render.lua`.
 - **Location:** `ChordTrack/rcook_ChordTrack_Add.lua:32-33`.
 - **Problem:** `StrUtil.split` drops a trailing empty field (see ISS-017). If the user clears the *Chord track* box, `"C Am F G,"` splits into one element and `assert(#values == 2)` fails.
 - **Impact:** The user gets an assertion failure dialog instead of a validation message. The same pattern exists in `rcook_ChordTrack_Render.lua:34-35`.
@@ -185,9 +186,9 @@ The design notes below matter for the findings that follow:
 
 ### ISS-016: Render: undo block can be left open, MIDI track inserted at a fixed index
 
-- **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:103-104` and `:128-159`.
+- **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:112-113` and `:137-168`.
 - **Problems:**
-  - Several `assert`s sit between `Undo_BeginBlock` and `Undo_EndBlock`: `CreateNewMIDIItemInProj`, `GetActiveTake`, `TakeIsMIDI`, and `assert(is_ok and notes)` for each chord item. Any failure leaves the undo block open and the project half-modified, because existing MIDI items are already deleted at line 130.
+  - Several `assert`s sit between `Undo_BeginBlock` and `Undo_EndBlock`: `CreateNewMIDIItemInProj`, `GetActiveTake`, `TakeIsMIDI`, and `assert(is_ok and notes)` for each chord item. Any failure leaves the undo block open and the project half-modified, because existing MIDI items are already deleted at line 139.
   - When the MIDI track doesn't exist, it is always inserted at index 1, wherever the chord track is.
 - **Fix:** Validate and collect everything before `Undo_BeginBlock`, and use `pcall` with a guaranteed `Undo_EndBlock`. Insert the MIDI track at `GetMediaTrackInfo_Value(chord_track, "IP_TRACKNUMBER")`.
 

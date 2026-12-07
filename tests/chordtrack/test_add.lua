@@ -93,4 +93,44 @@ function TestAdd:testCancel()
   lu.assertEquals(#state.undo_blocks, 0)
 end
 
+local ADD_KEY = "Add Chords to Chord Track|2|Chords,Chord track|C Am F G,Chords"
+
+local function runAdd(response)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { tracks = {} } }
+  state.user_inputs = { [ADD_KEY] = { called = 0, responses = { response } } }
+  local ok, e = pcall(require, "../ChordTrack/rcook_ChordTrack_Add")
+  lu.assertTrue(ok, tostring(e))
+  lu.assertEquals(#state.error_messages, 0)
+  FakeReaper.assertUndoBalanced(state)
+  return state
+end
+
+-- ISS-008: an empty field used to fail assert(#values == 2)
+function TestAdd:testEmptyTrackName()
+  local state = runAdd("C Am,")
+  lu.assertEquals(state.alert_messages, { "Please enter a chord track name.|Add Chords to Chord Track|0" })
+  lu.assertEquals(#state.projects[1].tracks, 0)
+end
+
+function TestAdd:testBlankTrackName()
+  local state = runAdd("C Am,   ")
+  lu.assertEquals(state.alert_messages, { "Please enter a chord track name.|Add Chords to Chord Track|0" })
+  lu.assertEquals(#state.projects[1].tracks, 0)
+end
+
+function TestAdd:testEmptyChords()
+  local state = runAdd(",Chords")
+  lu.assertEquals(state.alert_messages, { "Please enter one or more chords.|Add Chords to Chord Track|0" })
+  lu.assertEquals(#state.projects[1].tracks, 0)
+end
+
+function TestAdd:testTrackNameIsTrimmed()
+  local state = runAdd("C Am, My Chords ")
+  lu.assertEquals(#state.alert_messages, 0)
+  lu.assertEquals(state.projects[1].tracks[1].params["P_NAME"], "My Chords")
+  lu.assertEquals(#state.projects[1].tracks[1].items, 2)
+end
+
 os.exit(lu.LuaUnit.run())

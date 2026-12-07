@@ -182,4 +182,39 @@ function TestRender:testCancelOverwrite()
   lu.assertEquals(#state.undo_blocks, 0)
 end
 
+local function runRenderPrompt(response)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { tracks = { chordTrack("Chords") } } }
+  state.user_inputs = { [PROMPT_KEY] = { called = 0, responses = { response } } }
+  local ok, e = pcall(require, MODULE)
+  lu.assertTrue(ok, tostring(e))
+  lu.assertEquals(#state.error_messages, 0)
+  FakeReaper.assertUndoBalanced(state)
+  return state
+end
+
+-- ISS-008: an empty field used to fail assert(#values == 2)
+function TestRender:testPromptEmptyMidiTrack()
+  local state = runRenderPrompt("Chords,")
+  lu.assertEquals(state.alert_messages, {
+    "Please enter both a chord track name and a MIDI track name.|Render Chords to MIDI Track|0"
+  })
+  lu.assertEquals(#state.projects[1].tracks, 1)
+end
+
+function TestRender:testPromptEmptyChordTrack()
+  local state = runRenderPrompt(" ,ChordMidi")
+  lu.assertEquals(state.alert_messages, {
+    "Please enter both a chord track name and a MIDI track name.|Render Chords to MIDI Track|0"
+  })
+  lu.assertEquals(#state.projects[1].tracks, 1)
+end
+
+function TestRender:testPromptNamesAreTrimmed()
+  local state = runRenderPrompt(" Chords , My Midi ")
+  lu.assertEquals(#state.alert_messages, 0)
+  lu.assertEquals(state.projects[1].tracks[2].params["P_NAME"], "My Midi")
+end
+
 os.exit(lu.LuaUnit.run())
