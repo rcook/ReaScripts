@@ -183,6 +183,27 @@ function TestFakeReaper:testGetMediaItemSpansTracks()
   lu.assertFalse(pcall(r.GetMediaItem, 0, -1))
 end
 
+function TestFakeReaper:testDeleteTrackMediaItem()
+  local r = FakeReaper.make()
+  local a, b = { params = {} }, { params = {} }
+  local track = { items = { a, b }, params = {} }
+  lu.assertTrue(r.DeleteTrackMediaItem(track, a))
+  lu.assertEquals(#track.items, 1)
+  lu.assertIs(track.items[1], b)
+  lu.assertFalse(r.DeleteTrackMediaItem(track, a))
+end
+
+function TestFakeReaper:testTrackNumber()
+  local r = FakeReaper.make()
+  local state = r._getState()
+  local t1, t2 = { items = {}, params = {} }, { items = {}, params = { ["D_VOL"] = 1.0 } }
+  state.projects[1].tracks = { t1, t2 }
+  lu.assertEquals(r.GetMediaTrackInfo_Value(t1, "IP_TRACKNUMBER"), 1.0)
+  lu.assertEquals(r.GetMediaTrackInfo_Value(t2, "IP_TRACKNUMBER"), 2.0)
+  lu.assertEquals(r.GetMediaTrackInfo_Value({ items = {}, params = {} }, "IP_TRACKNUMBER"), 0.0)
+  lu.assertEquals(r.GetMediaTrackInfo_Value(t2, "D_VOL"), 1.0)
+end
+
 function TestFakeReaper:testFailureInjection()
   local r = FakeReaper.make({ sws_installed = true })
   local state = r._getState()

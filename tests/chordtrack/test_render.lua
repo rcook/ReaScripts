@@ -217,4 +217,97 @@ function TestRender:testPromptNamesAreTrimmed()
   lu.assertEquals(state.projects[1].tracks[2].params["P_NAME"], "My Midi")
 end
 
+local function savedProps(always_prompt)
+  return {
+    ["rcook_ChordTrack"] = {
+      ["ChordTrackName"] = "Chords",
+      ["MidiTrackName"] = "ChordMidi",
+      ["AlwaysPromptToOverwrite"] = always_prompt and "##true##" or "##false##"
+    }
+  }
+end
+
+local function namedTrack(name, items)
+  return { flags = 1, items = items or {}, params = { ["P_NAME"] = name } }
+end
+
+-- ISS-016: a new MIDI track used to be inserted at index 1, wherever the chord track was
+function TestRender:testMidiTrackInsertedAfterChordTrack()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = {
+    { ext_state = savedProps(false), tracks = { namedTrack("Drums"), namedTrack("Bass"), chordTrack("Chords"), namedTrack("Vocals") } }
+  }
+
+  require(MODULE)
+
+  local names = {}
+  for i, track in ipairs(state.projects[1].tracks) do names[i] = track.params["P_NAME"] end
+  lu.assertEquals(names, { "Drums", "Bass", "Chords", "ChordMidi", "Vocals" })
+  lu.assertEquals(state.projects[1].tracks[4].flags, 1)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestRender:testReplacesExistingItems()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local old_items = { { type = "midi", params = {}, takes = {} }, { type = "midi", params = {}, takes = {} } }
+  state.projects = {
+    { ext_state = savedProps(false), tracks = { chordTrack("Chords"), namedTrack("ChordMidi", old_items) } }
+  }
+
+  require(MODULE)
+
+  local midi_items = state.projects[1].tracks[2].items
+  lu.assertEquals(#midi_items, 1)
+  lu.assertEquals(#midi_items[1].active_take.notes, 3)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+-- ISS-016: a failure inside the undo block used to leave it open, after the existing MIDI items were deleted
+function TestRender:testCreateItemFailureClosesUndoBlockAndKeepsItems()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local existing = { type = "midi", params = {}, takes = {} }
+  state.projects = {
+    { ext_state = savedProps(false), tracks = { chordTrack("Chords"), namedTrack("ChordMidi", { existing }) } }
+  }
+  state.failures["CreateNewMIDIItemInProj"] = true
+
+  local ok, e = pcall(require, MODULE)
+
+  lu.assertFalse(ok)
+  lu.assertStrContains(tostring(e), "CreateNewMIDIItemInProj failed")
+  FakeReaper.assertUndoBalanced(state)
+  lu.assertEquals(#state.undo_blocks, 1)
+  local midi_items = state.projects[1].tracks[2].items
+  lu.assertEquals(#midi_items, 1)
+  lu.assertIs(midi_items[1], existing)
+end
+
+function TestRender:testCreateItemFailureWithNewTrackClosesUndoBlock()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { ext_state = savedProps(false), tracks = { chordTrack("Chords") } } }
+  state.failures["CreateNewMIDIItemInProj"] = true
+
+  local ok = pcall(require, MODULE)
+
+  lu.assertFalse(ok)
+  FakeReaper.assertUndoBalanced(state)
+  lu.assertEquals(#state.undo_blocks, 1)
+end
+
+function TestRender:testEmptyChordTrackDoesNotCreateMidiTrack()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { ext_state = savedProps(false), tracks = { namedTrack("Chords") } } }
+
+  require(MODULE)
+
+  lu.assertEquals(state.alert_messages, { "Chord track \"Chords\" contains no chords.|Render Chords to MIDI Track|0" })
+  lu.assertEquals(#state.projects[1].tracks, 1)
+  lu.assertEquals(#state.undo_blocks, 0)
+end
+
 os.exit(lu.LuaUnit.run())

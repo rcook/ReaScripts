@@ -245,6 +245,29 @@ function FakeReaper.make(opts)
       assert(select("#", ...) == 0)
       return assert(getProject(proj).tracks[trackidx + 1])
     end,
+    DeleteTrackMediaItem = function(tr, it, ...)
+      assert(select("#", ...) == 0)
+      for i, item in ipairs(tr.items) do
+        if item == it then
+          table.remove(tr.items, i)
+          return true
+        end
+      end
+      return false
+    end,
+    GetMediaTrackInfo_Value = function(tr, parmname, ...)
+      assert(select("#", ...) == 0)
+      if parmname == "IP_TRACKNUMBER" then
+        -- 1-based track number, returned as a float like REAPER does; 0 if not found
+        for i, track in ipairs(getProject(0).tracks) do
+          if track == tr then return i + 0.0 end
+        end
+        return 0.0
+      end
+      local value = assert(tr.params[parmname])
+      assert(type(value) == "number")
+      return value
+    end,
     GetMediaItemInfo_Value = function(item, parmname, ...)
       assert(select("#", ...) == 0)
       local value = assert(item.params[parmname])

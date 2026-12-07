@@ -51,7 +51,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:189, 194`~~ | ~~`get_user_inputs` cannot handle empty fields~~ | Fixed |
 | ~~[ISS-014](#iss-014-igntempo-detection-is-loose)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:116-124`~~ | ~~`IGNTEMPO` detection is loose~~ | Fixed |
 | ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
-| [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
+| ~~[ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index)~~ | ~~Low~~ | ~~`ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168`~~ | ~~Render: undo block can be left open; MIDI track at fixed index~~ | Fixed |
 | ~~[ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter)~~ | ~~Low~~ | ~~`shared/lib/str_util.lua:12-27`~~ | ~~`StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields~~ | Fixed |
 | ~~[ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys)~~ | ~~Low~~ | ~~`shared/lib/prelude.lua:42-68`~~ | ~~`Prelude.dump` crashes on non-string/number keys; no cycle guard~~ | Fixed |
 | ~~[ISS-019](#iss-019-stale-script-name-in-instructions-message)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:138`~~ | ~~Stale script name in user-facing instructions~~ | Fixed |
@@ -192,8 +192,9 @@ The design notes below matter for the findings that follow:
 - **Verify:** Check this against the ReaImGui version installed in REAPER. It is not reproducible with the current fake.
 - **Fix:** Move `ImGui_End` inside `if visible then`. Also consider the `require 'imgui' '0.9'` API shim to pin behaviour.
 
-### ISS-016: Render: undo block can be left open, MIDI track inserted at a fixed index
+### ~~ISS-016: Render: undo block can be left open, MIDI track inserted at a fixed index~~
 
+- **Status:** Fixed (2026-12-07). Render now reads and parses every chord item before `Undo_BeginBlock`. It runs the edits under `pcall` and always calls `Undo_EndBlock`, and it creates the new MIDI item before deleting the old ones, so a failed `CreateNewMIDIItemInProj` keeps them. A new MIDI track goes directly below the chord track (`IP_TRACKNUMBER`) and is created inside the undo block, and no track is created when the chord track is empty. The fake gained `DeleteTrackMediaItem` and `GetMediaTrackInfo_Value`. Tests are in `tests/chordtrack/test_render.lua`.
 - **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:112-113` and `:137-168`.
 - **Problems:**
   - Several `assert`s sit between `Undo_BeginBlock` and `Undo_EndBlock`: `CreateNewMIDIItemInProj`, `GetActiveTake`, `TakeIsMIDI`, and `assert(is_ok and notes)` for each chord item. Any failure leaves the undo block open and the project half-modified, because existing MIDI items are already deleted at line 139.
@@ -295,7 +296,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~No tests of script-path parsing with odd directories~~ | ~~ISS-012~~ | Closed |
 | ~~No chunk-parsing tests with a missing or odd `IGNTEMPO` line~~ | ~~ISS-014~~ | Closed |
 | ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |
-| ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |
+| ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; `testCreateItemFailureClosesUndoBlockAndKeepsItems` covers ISS-016 |
 | ~~`str_util` and `prelude.dump` have only happy-path tests~~ | ~~ISS-017, ISS-018~~ | Closed |
 | ~~`tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8`~~ | ~~(regression risk)~~ | Closed |
 | ~~No test of the tempo formula `240 * num / (denom * len)`~~ | ~~(regression risk)~~ | Closed |
