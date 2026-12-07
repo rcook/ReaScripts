@@ -98,6 +98,9 @@ function TestMusic_parseChord_Extensions:test_add6()      lu.assertEquals(pc("Ca
 function TestMusic_parseChord_Extensions:test_add11()     lu.assertEquals(pc("Cadd11"),  {60, 64, 67, 77}) end
 function TestMusic_parseChord_Extensions:test_add13()     lu.assertEquals(pc("Cadd13"),  {60, 64, 67, 81}) end
 function TestMusic_parseChord_Extensions:test_6()         lu.assertEquals(pc("C6"),      {60, 64, 67, 69}) end
+function TestMusic_parseChord_Extensions:test_2()         lu.assertEquals(pc("C2"),      {60, 62, 64, 67}) end
+function TestMusic_parseChord_Extensions:test_m2()        lu.assertEquals(pc("Cm2"),     {60, 62, 63, 67}) end
+function TestMusic_parseChord_Extensions:test_flat_root_2() lu.assertEquals(pc("Bb2"),     {70, 72, 74, 77}) end
 function TestMusic_parseChord_Extensions:test_maj7b9()    lu.assertEquals(pc("Cmaj7b9"), {60, 64, 67, 71, 73}) end
 function TestMusic_parseChord_Extensions:test_maj7sharp9()lu.assertEquals(pc("Cmaj7#9"), {60, 64, 67, 71, 75}) end
 function TestMusic_parseChord_Extensions:test_13()        lu.assertEquals(pc("C13"),     {60, 64, 67, 81}) end

@@ -29,7 +29,7 @@ A chord name is made up of:
    | Sevenths | `C7`, `Cm7`, `Cmaj7` or `CM7`, `Cdim7`, `Cm7b5`, `C7sus2`, `C7sus4` |
    | Ninths and beyond | `C9`, `Cmaj9`, `Cm9`, `C9sus4`, `C13sus4` |
 
-3. **Extensions** (optional): one or more of `6`, `b6`, `9`, `b9`, `#9`, `11`, `b11`, `#11`, `13`, `b13`, `#13`, or an `add` form: `add2`, `add4`, `add6`, `add9`, `add11`, `add13`. Extensions follow the quality directly, e.g. `C6`, `Cmaj7b9`, `C7#9`, `Cm7b9add13`, `C6add9`.
+3. **Extensions** (optional): one or more of `2`, `6`, `b6`, `9`, `b9`, `#9`, `11`, `b11`, `#11`, `13`, `b13`, `#13`, or an `add` form: `add2`, `add4`, `add6`, `add9`, `add11`, `add13`. Extensions follow the quality directly, e.g. `C6`, `Cmaj7b9`, `C7#9`, `Cm7b9add13`, `C6add9`.
 4. **Tensions in parentheses** (optional): extensions listed in brackets and added to the chord in front of them, separated by commas or spaces, e.g. `C7(b9)`, `C7(b9,#11)`, `C7(b9 #11)`, `Cm(add9)`.
 5. **Bass note** (optional): `/` followed by a note, e.g. `C/E` or `Cmaj7 / G`. The bass note is placed below the chord.
 
