@@ -85,6 +85,18 @@ function TestMusic_parseChord_Qualities:test_7sus2()         lu.assertEquals(pc(
 function TestMusic_parseChord_Qualities:test_9sus4()         lu.assertEquals(pc("C9sus4"),  {60, 65, 67, 70, 74}) end
 function TestMusic_parseChord_Qualities:test_13sus4()        lu.assertEquals(pc("C13sus4"), {60, 65, 67, 70, 74, 81}) end
 
+-- ISS-010: 11th and 13th chords used to be a major triad plus the 11th or 13th, without the b7 and 9th
+function TestMusic_parseChord_Qualities:test_11()            lu.assertEquals(pc("C11"),    {60, 64, 67, 70, 74, 77}) end
+function TestMusic_parseChord_Qualities:test_13()            lu.assertEquals(pc("C13"),    {60, 64, 67, 70, 74, 81}) end
+function TestMusic_parseChord_Qualities:test_m11()           lu.assertEquals(pc("Cm11"),   {60, 63, 67, 70, 74, 77}) end
+function TestMusic_parseChord_Qualities:test_m13()           lu.assertEquals(pc("Cm13"),   {60, 63, 67, 70, 74, 81}) end
+function TestMusic_parseChord_Qualities:test_maj13()         lu.assertEquals(pc("Cmaj13"), {60, 64, 67, 71, 74, 81}) end
+function TestMusic_parseChord_Qualities:test_13_with_tension() lu.assertEquals(pc("C13(b9)"), {60, 64, 67, 70, 73, 74, 81}) end
+function TestMusic_parseChord_Qualities:test_add11_and_add13_stay_triads()
+  lu.assertEquals(pc("Cadd11"), {60, 64, 67, 77})
+  lu.assertEquals(pc("Cadd13"), {60, 64, 67, 81})
+end
+
 function TestMusic_parseChord_Qualities:test_case_sensitivity_M7_vs_m7()
   lu.assertNotEquals(pc("CM7"), pc("Cm7"))
 end
@@ -103,7 +115,6 @@ function TestMusic_parseChord_Extensions:test_m2()        lu.assertEquals(pc("Cm
 function TestMusic_parseChord_Extensions:test_flat_root_2() lu.assertEquals(pc("Bb2"),     {70, 72, 74, 77}) end
 function TestMusic_parseChord_Extensions:test_maj7b9()    lu.assertEquals(pc("Cmaj7b9"), {60, 64, 67, 71, 73}) end
 function TestMusic_parseChord_Extensions:test_maj7sharp9()lu.assertEquals(pc("Cmaj7#9"), {60, 64, 67, 71, 75}) end
-function TestMusic_parseChord_Extensions:test_13()        lu.assertEquals(pc("C13"),     {60, 64, 67, 81}) end
 
 -- A flat after the root letter always belongs to the root (ISS-006). Write a
 -- triad plus a flat tension with parentheses or "add": C(b6), Caddb9.
@@ -112,7 +123,7 @@ function TestMusic_parseChord_Extensions:test_Cb6_is_C_flat_6()
 end
 
 function TestMusic_parseChord_Extensions:test_Cb13_is_C_flat_13()
-  lu.assertEquals(pc("Cb13"), {71, 75, 78, 92})
+  lu.assertEquals(pc("Cb13"), {71, 75, 78, 81, 85, 92})
 end
 
 function TestMusic_parseChord_Extensions:test_Cb_still_parses_as_Cb_major()
@@ -232,7 +243,7 @@ TestMusic_parseChord_FlatRoots = {}
 local FLAT_TO_SHARP = {
   Db = "C#", Eb = "D#", Gb = "F#", Ab = "G#", Bb = "A#", Cb = "B", Fb = "E"
 }
-local DIGIT_SUFFIXES = { "6", "7", "9", "11", "13", "7b9", "7#9", "9sus4", "13sus4", "6add9" }
+local DIGIT_SUFFIXES = { "6", "7", "9", "11", "13", "7b9", "7#9", "9sus4", "13sus4", "6add9", "m11", "m13", "maj13" }
 
 function TestMusic_parseChord_FlatRoots:test_flat_roots_match_sharp_spelling()
   for flat, sharp in pairs(FLAT_TO_SHARP) do
@@ -246,7 +257,7 @@ end
 
 function TestMusic_parseChord_FlatRoots:test_Bb9()  lu.assertEquals(pc("Bb9"),  {70, 74, 77, 80, 84}) end
 function TestMusic_parseChord_FlatRoots:test_Eb6()  lu.assertEquals(pc("Eb6"),  {63, 67, 70, 72}) end
-function TestMusic_parseChord_FlatRoots:test_Ab13() lu.assertEquals(pc("Ab13"), {68, 72, 75, 89}) end
+function TestMusic_parseChord_FlatRoots:test_Ab13() lu.assertEquals(pc("Ab13"), {68, 72, 75, 78, 82, 89}) end
 function TestMusic_parseChord_FlatRoots:test_Bb7()  lu.assertEquals(pc("Bb7"),  {70, 74, 77, 80}) end
 function TestMusic_parseChord_FlatRoots:test_Db9_slash() lu.assertEquals(pc("Db9/Ab"), {56, 61, 65, 71, 75}) end
 

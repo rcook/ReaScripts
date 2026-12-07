@@ -37,6 +37,13 @@ local CHORD_FORMULAS = {
   ["m9"]      = {0, 3, 7, 10, 14}, -- Minor 9th
   ["9sus4"]   = {0, 5, 7, 10, 14}, -- Dominant 9th sus4
 
+  ["11"]      = {0, 4, 7, 10, 14, 17}, -- Dominant 11th
+  ["m11"]     = {0, 3, 7, 10, 14, 17}, -- Minor 11th
+
+  -- 13th chords omit the 11th, which clashes with the 3rd
+  ["13"]      = {0, 4, 7, 10, 14, 21}, -- Dominant 13th
+  ["maj13"]   = {0, 4, 7, 11, 14, 21}, -- Major 13th
+  ["m13"]     = {0, 3, 7, 10, 14, 21}, -- Minor 13th
   ["13sus4"]  = {0, 5, 7, 10, 14, 21}, -- Dominant 13th sus4
 }
 

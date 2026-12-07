@@ -45,7 +45,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-007](#iss-007-commonexit-called-outside-xpcall)~~ | ~~Medium~~ | ~~`Tempo Mapping/lib/common.lua:44-50`~~ | ~~`Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error~~ | Fixed |
 | ~~[ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:32-33`~~ | ~~*Add chords* asserts on an empty trailing field~~ | Fixed |
 | ~~[ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Add.lua:36`~~ | ~~Repeated spaces create empty chord items~~ | Fixed |
-| [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
+| ~~[ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh)~~ | ~~Low~~ | ~~`ChordTrack/lib/music.lua:12-37`~~ | ~~`C11` / `C13` lack the ♭7~~ | Fixed |
 | [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
 | ~~[ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:293`~~ | ~~Time signature parsed from the full script path~~ | Fixed |
 | ~~[ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:189, 194`~~ | ~~`get_user_inputs` cannot handle empty fields~~ | Fixed |
@@ -142,8 +142,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** Each empty element becomes an empty item on the chord track. *Render* then skips it, leaving a silent gap.
 - **Fix:** Tokenise with `s:gmatch("%S+")`.
 
-### ISS-010: `C11` and `C13` lack the flat seventh
+### ~~ISS-010: `C11` and `C13` lack the flat seventh~~
 
+- **Status:** Fixed (2026-12-07). Added `11`, `m11`, `13`, `maj13` and `m13` core formulas with the ♭7 (major 7 for `maj13`) and the 9th. 13th chords omit the 11th, like the existing `13sus4`. `Cadd11` and `Cadd13` are still triads. `C5`, `Csus`, `C6/9` and `C7alt` remain unsupported and are listed in `docs/chordtrack.md`. Tests are in `tests/chordtrack/test_lib_music.lua`.
 - **Location:** `ChordTrack/lib/music.lua:12-37` (no `11` / `13` core entries) and `EXT_OFFSETS`.
 - **Problem:** By convention `C11` and `C13` are dominant chords (they include ♭7, and usually 9). The parser treats `11` and `13` as add-tones on a major triad: `C13` gives `60 64 67 81`. `9` is a core entry, which makes the behaviour inconsistent.
 - **Related gaps:** `C5`, `Csus`, `C6/9`, `Cmaj13`, `Cm11` and `C7alt` are unsupported (they return nil).
