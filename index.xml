@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="rcook-reascripts" commit="2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0">
+<index version="1" name="rcook-reascripts" commit="b9c47536ade546af957aa0803f5c71ef91032037">
   <category name="ChordTrack">
     <reapack name="rcook_ChordTrack.pkg.lua" type="script" desc="ChordTrack">
       <metadata>
@@ -149,6 +149,25 @@
         <source file="lib/reaper_util.lua">https://github.com/rcook/ReaScripts/raw/2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0/ChordTrack/lib/reaper_util.lua</source>
         <source file="lib/ui.lua">https://github.com/rcook/ReaScripts/raw/2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0/ChordTrack/lib/ui.lua</source>
         <source file="lib/util.lua">https://github.com/rcook/ReaScripts/raw/2c426a8c5dcdb99c7ed6742510375c31fa6ed6b0/ChordTrack/lib/util.lua</source>
+      </version>
+    </reapack>
+  </category>
+  <category name="Experimental">
+    <reapack name="rcook_Experimental.pkg.lua" type="script" desc="Experimental">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 Experimental stuff\par}
+}
+]]></description>
+        <link rel="website" href="https://rcook.github.io/ReaScripts/chordtrack.html">Guide</link>
+      </metadata>
+      <version name="0.00" author="Richard Cook" time="2026-12-07T00:08:55Z">
+        <changelog><![CDATA[Demonstrate use of a shared library]]></changelog>
+        <source main="main" file="rcook_Experimental_Demo.lua">https://github.com/rcook/ReaScripts/raw/b9c47536ade546af957aa0803f5c71ef91032037/Experimental/rcook_Experimental_Demo.lua</source>
+        <source file="lib/example.lua">https://github.com/rcook/ReaScripts/raw/b9c47536ade546af957aa0803f5c71ef91032037/shared/lib/example.lua</source>
       </version>
     </reapack>
   </category>
