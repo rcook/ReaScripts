@@ -2,7 +2,6 @@ local SRC = debug.getinfo(1, "S").source
 package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
-local FakeReaper = require("fake_reaper")
 local StrUtil = require("lib/str_util")
 local lu = require("luaunit")
 

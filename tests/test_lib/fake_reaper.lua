@@ -3,7 +3,7 @@ package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lu
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
 local Prelude = require("lib/prelude")
-local Util = require("util")
+local Maths = require("maths")
 
 -- https://www.reaper.fm/sdk/reascript/reascripthelp.html
 -- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
@@ -248,7 +248,7 @@ function FakeReaper.make()
         return errValue
       end
       local value = project.sws_config[varName]
-      if not Util.is_integer(value) then
+      if not Maths.is_integer(value) then
         return errValue
       end
       return value
