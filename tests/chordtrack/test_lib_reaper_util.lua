@@ -8,7 +8,7 @@ local lu = require("luaunit")
 TestReaperUtil_getTrackByName = {}
 
 function TestReaperUtil_getTrackByName:setUp()
-  mock_reaper = {}
+  local mock_reaper = {}
 
   mock_reaper.CountTracks = function(project)
     lu.assertEquals(project, 0)

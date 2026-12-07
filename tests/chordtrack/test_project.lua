@@ -4,7 +4,6 @@ package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
-local StrUtil = require("lib/str_util")
 local lu = require("luaunit")
 
 TestProject = {}

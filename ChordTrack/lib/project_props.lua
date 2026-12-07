@@ -9,12 +9,10 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 
 local Constants = require("constants")
 local Prelude = require("lib/prelude")
-local StrUtil = require("lib/str_util")
 
 local ProjectProps = {}
 
 local debugLog = Prelude.debugLog
-local split = StrUtil.split
 
 local function toPropValue(obj)
   if obj == false then

@@ -26,12 +26,12 @@ local function main(ctx)
   local time_sig_num = Common.parse_user_integer(
     time_sig_num_str,
     TIME_SIG_NUM_LABEL,
-    is_time_sig_num)
+    Common.is_time_sig_num)
 
   local time_sig_denom = Common.parse_user_integer(
     time_sig_denom_str,
     TIME_SIG_DENOM_LABEL,
-    is_time_sig_denom)
+    Common.is_time_sig_denom)
 
   Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
 end

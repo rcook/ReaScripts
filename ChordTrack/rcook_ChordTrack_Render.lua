@@ -14,7 +14,6 @@ local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
 local StrUtil = require("lib/str_util")
 
-local dump = Prelude.dump
 local debugLog = Prelude.debugLog
 local getTrackByName = ReaperUtil.getTrackByName
 local split = StrUtil.split
@@ -82,7 +81,7 @@ local function insertNote(take, start_pos, end_pos, midi_note)
   end
 end
 
-local function renderReaperMain(track)
+local function renderReaperMain()
   debugLog("renderReaperMain")
 
   local props = ProjectProps.getProps() or promptForPropsImmediate()
@@ -116,8 +115,6 @@ local function renderReaperMain(track)
     return
   end
 
-  local midi_len = midi_end_pos - midi_start_pos
-
   local midi_item_count = reaper.CountTrackMediaItems(midi_track)
   if props.always_prompt_to_overwrite and midi_item_count > 0 then
     if reaper.ShowMessageBox(
@@ -142,10 +139,10 @@ local function renderReaperMain(track)
 
   local chord_item_count = reaper.CountTrackMediaItems(chord_track)
   for i = 0, chord_item_count - 1 do
-    local item = assert(reaper.GetTrackMediaItem(chord_track, i))
-    local start_pos = reaper.GetMediaItemInfo_Value(item, "D_POSITION")
-    local item_len = reaper.GetMediaItemInfo_Value(item, "D_LENGTH")
-    local is_ok, notes = reaper.GetSetMediaItemInfo_String(item, "P_NOTES", "", false)
+    local chord_item = assert(reaper.GetTrackMediaItem(chord_track, i))
+    local start_pos = reaper.GetMediaItemInfo_Value(chord_item, "D_POSITION")
+    local item_len = reaper.GetMediaItemInfo_Value(chord_item, "D_LENGTH")
+    local is_ok, notes = reaper.GetSetMediaItemInfo_String(chord_item, "P_NOTES", "", false)
     assert(is_ok and notes)
     local midi_notes = Music.parseChord(notes)
     if midi_notes then

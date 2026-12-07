@@ -129,7 +129,7 @@ end
 --   1) Determine root.
 --   2) Try to find the longest matching suffix from CHORD_FORMULAS.
 --   3) The remainder (if any) is treated as extension tokens and parsed additively.
-local function parseCoreAndExtensions(root_name, suffix_str)
+local function parseCoreAndExtensions(suffix_str)
   suffix_str = suffix_str or ""
   suffix_str = trim(suffix_str)
 
@@ -199,7 +199,7 @@ local function tryInterpretation(root_name, suffix_str, allowFallback)
   local root_pc = parseRoot(root_name)
   if root_pc == nil then return nil end
 
-  local core_suffix, extensions_part = parseCoreAndExtensions(root_name, suffix_str)
+  local core_suffix, extensions_part = parseCoreAndExtensions(suffix_str)
 
   local formula = CHORD_FORMULAS[core_suffix]
   if not formula then

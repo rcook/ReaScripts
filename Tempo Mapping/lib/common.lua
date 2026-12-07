@@ -8,7 +8,6 @@ package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lu
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
 local Maths = require("lib/maths")
-local Prelude = require("lib/prelude")
 
 local Common = {}
 
@@ -117,10 +116,10 @@ function Common.check_project_configured_for_tempo_mapping(project_id)
     return true
   end
 
-  local function all_media_items_ignore_project_tempo(project_id)
-    local media_item_count = reaper.CountMediaItems(project_id)
+  local function all_media_items_ignore_project_tempo(proj)
+    local media_item_count = reaper.CountMediaItems(proj)
     for i = 0, media_item_count - 1 do
-      local media_item = reaper.GetMediaItem(project_id, i)
+      local media_item = reaper.GetMediaItem(proj, i)
       if not media_item_ignores_project_tempo(media_item) then
         return false
       end
@@ -200,7 +199,7 @@ function Common.run_action_command(project_id, command_name)
 end
 
 function Common.parse_user_integer(s, label, validator)
-  local label = label == nil and "Value" or label
+  label = label or "Value"
 
   local value = math.tointeger(s)
   if value == nil then
@@ -215,7 +214,7 @@ function Common.parse_user_integer(s, label, validator)
     return value
   end
 
-  exit(label .. " \"" .. s .. "\" is not valid")
+  Common.exit(label .. " \"" .. s .. "\" is not valid")
 end
 
 function Common.confirm(s)
@@ -244,7 +243,7 @@ function Common.get_tempo_time_sig_marker(project_id, time)
       return { marker_id = i, is_fuzzy = false }
     end
 
-    if format_time(marker_time) == format_time(time) then
+    if Common.format_time(marker_time) == Common.format_time(time) then
       return { marker_id = i, is_fuzzy = true }
     end
 
@@ -263,15 +262,13 @@ function Common.create_measure_tempo_time_sig_marker(project_id, start_time, end
   Common.check_project_configured_for_tempo_mapping(project_id)
 
   local len = end_time - start_time
-  local start_qn = reaper.TimeMap2_timeToQN(project_id, start_time)
-  local end_qn  = reaper.TimeMap2_timeToQN(project_id, end_time)
   local tempo = 240.0 / len / (time_sig_denom / time_sig_num)
 
   local result = Common.get_tempo_time_sig_marker(project_id, start_time)
   if result ~= nil then
     if result.is_fuzzy then
-      if not confirm("There is a tempo/time signature marker nearby: continue?") then
-        exit()
+      if not Common.confirm("There is a tempo/time signature marker nearby: continue?") then
+        Common.exit()
       end
     end
 
@@ -297,7 +294,7 @@ function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
   local start_time, end_time = reaper.GetSet_LoopTimeRange2(ctx.project_id, false, false, 0, 0, false)
   local len = end_time - start_time
   if len == 0 then
-    exit("Selected time range is empty")
+    Common.exit("Selected time range is empty")
   end
 
   Common.create_measure_tempo_time_sig_marker(

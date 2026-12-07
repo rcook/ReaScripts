@@ -45,7 +45,7 @@ function Ui.promptForProjectSettings(init_settings, on_done)
     visible, window_open = reaper.ImGui_Begin(ctx, TITLE, window_open)
 
     if visible then
-      local changed
+      local _
 
       local widest_label = 0
       for _, label in ipairs(LABELS) do
@@ -59,16 +59,16 @@ function Ui.promptForProjectSettings(init_settings, on_done)
       reaper.ImGui_Text(ctx, CHORD_TRACK_NAME_LABEL)
       reaper.ImGui_SameLine(ctx, label_x)
       reaper.ImGui_SetNextItemWidth(ctx, input_width)
-      changed, chord_track_name = reaper.ImGui_InputText(ctx, "##chord-track-name", chord_track_name)
+      _, chord_track_name = reaper.ImGui_InputText(ctx, "##chord-track-name", chord_track_name)
 
       reaper.ImGui_Text(ctx, MIDI_TRACK_NAME_LABEL)
       reaper.ImGui_SameLine(ctx, label_x)
       reaper.ImGui_SetNextItemWidth(ctx, input_width)
-      changed, midi_track_name = reaper.ImGui_InputText(ctx, "##midi-track-name", midi_track_name)
+      _, midi_track_name = reaper.ImGui_InputText(ctx, "##midi-track-name", midi_track_name)
 
       reaper.ImGui_Text(ctx, ALWAYS_PROMPT_TO_OVERWRITE_LABEL)
       reaper.ImGui_SameLine(ctx, label_x)
-      changed, always_prompt_to_overwrite = reaper.ImGui_Checkbox(ctx, "##always-prompt-to-overwrite", always_prompt_to_overwrite)
+      _, always_prompt_to_overwrite = reaper.ImGui_Checkbox(ctx, "##always-prompt-to-overwrite", always_prompt_to_overwrite)
 
       if reaper.ImGui_Button(ctx, "OK") then
         window_open = false

@@ -13,14 +13,13 @@ local Prelude = require("lib/prelude")
 local ProjectProps = require("lib/project_props")
 local ReaperUtil = require("lib/reaper_util")
 
-local appendEmptyItems = ReaperUtil.appendEmptyItems
 local dump = Prelude.dump
 local getTrackByName = ReaperUtil.getTrackByName
 local log = Prelude.log
 
 local TITLE = "Dump Chords in Chord Track"
 
-local function dumpReaperMain(track)
+local function dumpReaperMain()
   local props = ProjectProps.getProps() or Constants.DEFAULT_PROJECT_PROPS
   local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then

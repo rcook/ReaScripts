@@ -11,10 +11,10 @@ local Common = require("lib/common")
 
 local function main(ctx)
   if not reaper.SNM_SetIntConfigVarEx(ctx.project_id, "itemtimelock", 0) then
-    abort("SNM_SetIntConfigVarEx failed")
+    Common.abort("SNM_SetIntConfigVarEx failed")
   end
   if not reaper.SNM_SetIntConfigVarEx(ctx.project_id, "tempoenvtimelock", 0) then
-    abort("SNM_SetIntConfigVarEx failed")
+    Common.abort("SNM_SetIntConfigVarEx failed")
   end
 
   reaper.SelectAllMediaItems(ctx.project_id, true)
