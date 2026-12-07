@@ -1,13 +1,13 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local ReaperUtil = require("../ChordTrack/lib/reaper_util")
 local lu = require("luaunit")
 
-TestGetTrackByName = {}
+TestReaperUtil_getTrackByName = {}
 
-function TestGetTrackByName:setUp()
+function TestReaperUtil_getTrackByName:setUp()
   mock_reaper = {}
 
   mock_reaper.CountTracks = function(project)
@@ -31,12 +31,12 @@ function TestGetTrackByName:setUp()
   _G.reaper = mock_reaper
 end
 
-function TestGetTrackByName:testFound()
+function TestReaperUtil_getTrackByName:testFound()
   local track = ReaperUtil.getTrackByName("track3")
   lu.assertEquals(track.name, "track3")
 end
 
-function TestGetTrackByName:testNotFound()
+function TestReaperUtil_getTrackByName:testNotFound()
   local track = ReaperUtil.getTrackByName("track11")
   lu.assertIsNil(track)
 end

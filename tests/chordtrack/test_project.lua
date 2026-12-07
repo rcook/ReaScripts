@@ -1,21 +1,21 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
 local StrUtil = require("lib/str_util")
 local lu = require("luaunit")
 
-TestChordTrackProject = {}
+TestProject = {}
 
-function TestChordTrackProject:setUp()
+function TestProject:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
   Project.unloadPackages()
 end
 
-function TestChordTrackProject:tearDown()
+function TestProject:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -23,13 +23,13 @@ function TestChordTrackProject:tearDown()
   end
 end
 
-function TestChordTrackProject:testOk()
+function TestProject:testOk()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true })
   local module = require("ChordTrack/rcook_ChordTrack_Project")
   lu.assertNotIsNil(module)
 end
 
-function TestChordTrackProject:testReaImGuiNotInstalled()
+function TestProject:testReaImGuiNotInstalled()
   reaper = FakeReaper.make()
   local module = nil
   local ok, e = pcall(function()

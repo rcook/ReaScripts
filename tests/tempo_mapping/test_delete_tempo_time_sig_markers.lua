@@ -1,20 +1,20 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
 local lu = require("luaunit")
 
-TestTempoMappingDeleteTempoTimeSigMarkers = {}
+TestDeleteTempoTimeSigMarkers = {}
 
-function TestTempoMappingDeleteTempoTimeSigMarkers:setUp()
+function TestDeleteTempoTimeSigMarkers:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
   Project.unloadPackages()
 end
 
-function TestTempoMappingDeleteTempoTimeSigMarkers:tearDown()
+function TestDeleteTempoTimeSigMarkers:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -22,7 +22,7 @@ function TestTempoMappingDeleteTempoTimeSigMarkers:tearDown()
   end
 end
 
-function TestTempoMappingDeleteTempoTimeSigMarkers:testOk()
+function TestDeleteTempoTimeSigMarkers:testOk()
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
   local module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
   lu.assertNotIsNil(module)
@@ -34,7 +34,7 @@ function TestTempoMappingDeleteTempoTimeSigMarkers:testOk()
   lu.assertEquals(#state.error_messages, 0)
 end
 
-function TestTempoMappingDeleteTempoTimeSigMarkers:testNoSws()
+function TestDeleteTempoTimeSigMarkers:testNoSws()
   reaper = FakeReaper.make({ sws_installed = false, js_reascript_api_installed = true })
   local module = nil
   local ok, e = pcall(function() module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)
@@ -48,7 +48,7 @@ function TestTempoMappingDeleteTempoTimeSigMarkers:testNoSws()
   lu.assertEquals(#state.error_messages, 0)
 end
 
-function TestTempoMappingDeleteTempoTimeSigMarkers:testNoJsReaScriptApi()
+function TestDeleteTempoTimeSigMarkers:testNoJsReaScriptApi()
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = false })
   local module = nil
   local ok, e = pcall(function() module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)

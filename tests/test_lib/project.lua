@@ -1,6 +1,6 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local StrUtil = require("lib/str_util")
 

@@ -14,7 +14,7 @@ this_dir="$(cd "$(dirname "$0")" && pwd)"
 cd "$this_dir"
 
 shopt -s nullglob
-files=(tests/test_*.lua)
+files=(tests/**/test_*.lua)
 shopt -u nullglob
 
 if [ ${#files[@]} -eq 0 ]; then

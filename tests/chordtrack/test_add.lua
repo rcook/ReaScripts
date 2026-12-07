@@ -1,18 +1,18 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local lu = require("luaunit")
 
-TestChordTrackAdd = {}
+TestAdd = {}
 
-function TestChordTrackAdd:setUp()
+function TestAdd:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
 end
 
-function TestChordTrackAdd:tearDown()
+function TestAdd:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -20,7 +20,7 @@ function TestChordTrackAdd:tearDown()
   end
 end
 
-function TestChordTrackAdd:testBasics()
+function TestAdd:testBasics()
   reaper = FakeReaper.make()
   local state = reaper._getState()
   state.projects = {

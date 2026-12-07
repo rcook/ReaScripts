@@ -1,20 +1,20 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
 local lu = require("luaunit")
 
-TestTempoMappingMark = {}
+TestMark = {}
 
-function TestTempoMappingMark:setUp()
+function TestMark:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
   Project.unloadPackages()
 end
 
-function TestTempoMappingMark:tearDown()
+function TestMark:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -22,7 +22,7 @@ function TestTempoMappingMark:tearDown()
   end
 end
 
-function TestTempoMappingMark:testModulesLoad()
+function TestMark:testModulesLoad()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true, js_reascript_api_installed = true })
   reaper.__SCRIPT_PATH = "/path/to/Tempo Mapping/rcook_Tempo_Mapping_Mark.lua"
   local state = reaper._getState()

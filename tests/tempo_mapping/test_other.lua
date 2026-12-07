@@ -1,24 +1,31 @@
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
+package.path = package.path .. ";" .. BASE .. "../?.lua"
+package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
 
 local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
 local lu = require("luaunit")
 
-TestExperimentalBasics = {}
+TestOther = {}
 
 local MODULES = {
-  "Experimental/rcook_Experimental_Demo"
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_1_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_2_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_3_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_4_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_5_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_6_8",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_9_8",
+  "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases"
 }
 
-function TestExperimentalBasics:setUp()
+function TestOther:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
   Project.unloadPackages()
 end
 
-function TestExperimentalBasics:tearDown()
+function TestOther:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -26,7 +33,7 @@ function TestExperimentalBasics:tearDown()
   end
 end
 
-function TestExperimentalBasics:testModulesLoad()
+function TestOther:testModulesLoad()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true, js_reascript_api_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
