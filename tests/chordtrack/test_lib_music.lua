@@ -102,25 +102,24 @@ function TestMusic_parseChord_Extensions:test_maj7b9()    lu.assertEquals(pc("Cm
 function TestMusic_parseChord_Extensions:test_maj7sharp9()lu.assertEquals(pc("Cmaj7#9"), {60, 64, 67, 71, 75}) end
 function TestMusic_parseChord_Extensions:test_13()        lu.assertEquals(pc("C13"),     {60, 64, 67, 81}) end
 
-function TestMusic_parseChord_Extensions:test_Cb6_parses_as_C_plus_flat6()
-  -- When "b" is followed by a digit, prefer the extension interpretation:
-  -- "Cb6" is C major + b6 (Ab).
-  lu.assertEquals(pc("Cb6"), {60, 64, 67, 68})
+-- A flat after the root letter always belongs to the root (ISS-006). Write a
+-- triad plus a flat tension with parentheses or "add": C(b6), Caddb9.
+function TestMusic_parseChord_Extensions:test_Cb6_is_C_flat_6()
+  lu.assertEquals(pc("Cb6"), {71, 75, 78, 80})
 end
 
-function TestMusic_parseChord_Extensions:test_Cb13_parses_as_C_plus_flat13()
-  lu.assertEquals(pc("Cb13"), {60, 64, 67, 80})
+function TestMusic_parseChord_Extensions:test_Cb13_is_C_flat_13()
+  lu.assertEquals(pc("Cb13"), {71, 75, 78, 92})
 end
 
 function TestMusic_parseChord_Extensions:test_Cb_still_parses_as_Cb_major()
-  -- Non-digit after the accidental keeps "Cb" as the root (a real note).
   lu.assertEquals(pc("Cb"),    {71, 75, 78})
   lu.assertEquals(pc("Cbmaj"), {71, 75, 78})
   lu.assertEquals(pc("Cbm7"),  {71, 74, 78, 81})
 end
 
-function TestMusic_parseChord_Extensions:test_Cb9_parses_as_C_plus_flat9()
-  lu.assertEquals(pc("Cb9"), {60, 64, 67, 73})
+function TestMusic_parseChord_Extensions:test_Cb9_is_C_flat_dominant_9()
+  lu.assertEquals(pc("Cb9"), {71, 75, 78, 81, 85})
 end
 function TestMusic_parseChord_Extensions:test_maj7sharp11() lu.assertEquals(pc("Cmaj7#11"), {60, 64, 67, 71, 78}) end
 function TestMusic_parseChord_Extensions:test_sus4add9()  lu.assertEquals(pc("Csus4add9"), {60, 65, 67, 74}) end
@@ -222,5 +221,50 @@ function TestMusic_parseChord_Idempotence:test_interleaved_calls_do_not_interfer
   local a2 = pc("C")
   lu.assertEquals(a1, a2)
 end
+
+-- ISS-006: flat roots followed by a digit used to be read as natural root + flat
+-- extension, e.g. "Bb9" as B(b9)
+TestMusic_parseChord_FlatRoots = {}
+
+local FLAT_TO_SHARP = {
+  Db = "C#", Eb = "D#", Gb = "F#", Ab = "G#", Bb = "A#", Cb = "B", Fb = "E"
+}
+local DIGIT_SUFFIXES = { "6", "7", "9", "11", "13", "7b9", "7#9", "9sus4", "13sus4", "6add9" }
+
+function TestMusic_parseChord_FlatRoots:test_flat_roots_match_sharp_spelling()
+  for flat, sharp in pairs(FLAT_TO_SHARP) do
+    for _, suffix in ipairs(DIGIT_SUFFIXES) do
+      local expected = pc(sharp .. suffix)
+      lu.assertNotNil(expected, sharp .. suffix)
+      lu.assertEquals(pc(flat .. suffix), expected, flat .. suffix)
+    end
+  end
+end
+
+function TestMusic_parseChord_FlatRoots:test_Bb9()  lu.assertEquals(pc("Bb9"),  {70, 74, 77, 80, 84}) end
+function TestMusic_parseChord_FlatRoots:test_Eb6()  lu.assertEquals(pc("Eb6"),  {63, 67, 70, 72}) end
+function TestMusic_parseChord_FlatRoots:test_Ab13() lu.assertEquals(pc("Ab13"), {68, 72, 75, 89}) end
+function TestMusic_parseChord_FlatRoots:test_Bb7()  lu.assertEquals(pc("Bb7"),  {70, 74, 77, 80}) end
+function TestMusic_parseChord_FlatRoots:test_Db9_slash() lu.assertEquals(pc("Db9/Ab"), {56, 61, 65, 71, 75}) end
+
+-- Tensions in parentheses or with "add" are added to the chord in front of them
+TestMusic_parseChord_Tensions = {}
+
+function TestMusic_parseChord_Tensions:test_paren_flat9()        lu.assertEquals(pc("B(b9)"),        {71, 75, 78, 84}) end
+function TestMusic_parseChord_Tensions:test_add_flat9()          lu.assertEquals(pc("Baddb9"),       {71, 75, 78, 84}) end
+function TestMusic_parseChord_Tensions:test_add_paren_flat9()    lu.assertEquals(pc("Badd(b9)"),     {71, 75, 78, 84}) end
+function TestMusic_parseChord_Tensions:test_flat_root_paren()    lu.assertEquals(pc("Bb(b9)"),       {70, 74, 77, 83}) end
+function TestMusic_parseChord_Tensions:test_paren_flat13()       lu.assertEquals(pc("C(b13)"),       {60, 64, 67, 80}) end
+function TestMusic_parseChord_Tensions:test_paren_after_quality() lu.assertEquals(pc("C7(b9)"),      {60, 64, 67, 70, 73}) end
+function TestMusic_parseChord_Tensions:test_paren_list_comma()   lu.assertEquals(pc("C7(b9,#11)"),   {60, 64, 67, 70, 73, 78}) end
+function TestMusic_parseChord_Tensions:test_paren_list_space()   lu.assertEquals(pc("C7(b9 #11)"),   {60, 64, 67, 70, 73, 78}) end
+function TestMusic_parseChord_Tensions:test_paren_with_space()   lu.assertEquals(pc("Cm7 (b13)"),    {60, 63, 67, 70, 80}) end
+function TestMusic_parseChord_Tensions:test_add_sharp11()        lu.assertEquals(pc("Cadd#11"),      {60, 64, 67, 78}) end
+function TestMusic_parseChord_Tensions:test_paren_add9()         lu.assertEquals(pc("Cm(add9)"),     {60, 63, 67, 74}) end
+function TestMusic_parseChord_Tensions:test_paren_slash()        lu.assertEquals(pc("C7(b9)/E"),     {52, 60, 67, 70, 73}) end
+function TestMusic_parseChord_Tensions:test_paren_unknown()      lu.assertNil(pc("C(x9)")) end
+function TestMusic_parseChord_Tensions:test_paren_empty()        lu.assertNil(pc("C()")) end
+function TestMusic_parseChord_Tensions:test_paren_unclosed()     lu.assertNil(pc("C7(b9")) end
+function TestMusic_parseChord_Tensions:test_add_unknown()        lu.assertNil(pc("Caddx")) end
 
 os.exit(lu.LuaUnit.run())

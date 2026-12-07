@@ -9,7 +9,7 @@ The repository ships three ReaPack metapackages (**ChordTrack**, **Tempo Mapping
 Even so, the analysis found **22 bugs** (`ISS-001` to `ISS-022`). The most serious are:
 
 - **Undefined globals in Tempo Mapping** (ISS-001 to ISS-005, **now fixed**, see the table below). Several functions call helpers such as `format_time`, `exit`, `confirm` and `abort` as globals, but they only exist as `Common.*` fields. *Mark measure* crashes as soon as the project already contains a tempo marker at a different position. The tests miss this because the fake REAPER never reports any markers.
-- **Flat-root chords are misparsed** (ISS-006). `Bb9`, `Eb6`, `Ab13` and similar chords are read as a *natural* root plus a flat extension. For example, `Bb9` renders as B + b9 instead of B♭ dominant 9.
+- **Flat-root chords are misparsed** (ISS-006, **now fixed**). `Bb9`, `Eb6`, `Ab13` and similar chords are read as a *natural* root plus a flat extension. For example, `Bb9` renders as B + b9 instead of B♭ dominant 9.
 
 Most of these would have been caught by a linter for undefined globals (`luacheck`) and by running the tests in CI. Today CI only runs `reapack-index --check`. See [§6](#6-recommendations).
 
@@ -41,12 +41,12 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-003](#iss-003-exit-is-an-undefined-global-in-parse_user_integer-and-mark_measure_action)~~ | ~~High~~ | ~~`Tempo Mapping/lib/common.lua:218, 300`~~ | ~~`exit` undefined in `parse_user_integer` / `mark_measure_action`~~ | Fixed |
 | ~~[ISS-004](#iss-004-mark-measure-passes-undefined-validators)~~ | ~~High~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34`~~ | ~~*Mark measure* passes undefined validators~~ | Fixed |
 | ~~[ISS-005](#iss-005-set-timebases-calls-undefined-abort)~~ | ~~Medium~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`~~ | ~~*Set timebases* calls undefined `abort`~~ | Fixed |
-| [ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension) | High | `ChordTrack/lib/music.lua:255-259` | Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed | Open |
+| ~~[ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension)~~ | ~~High~~ | ~~`ChordTrack/lib/music.lua:255-259`~~ | ~~Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed~~ | Fixed |
 | [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:44-50` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
 | [ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:32-33` | *Add chords* asserts on an empty trailing field | Open |
 | [ISS-009](#iss-009-add-chords-creates-empty-chord-items-for-repeated-spaces) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:36` | Repeated spaces create empty chord items | Open |
 | [ISS-010](#iss-010-c11-and-c13-lack-the-flat-seventh) | Low | `ChordTrack/lib/music.lua:12-37` | `C11` / `C13` lack the ♭7 | Open |
-| [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 218-222` | `allowFallback` turns `C/H` into C major | Open |
+| [ISS-011](#iss-011-allowfallback-silently-drops-an-invalid-slash-bass) | Low | `ChordTrack/lib/music.lua:116, 242-247` | `allowFallback` turns `C/H` into C major | Open |
 | [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:288` | Time signature parsed from the full script path | Open |
 | [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:184, 189` | `get_user_inputs` cannot handle empty fields | Open |
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:111-119` | `IGNTEMPO` detection is loose | Open |
@@ -100,8 +100,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** If `SNM_SetIntConfigVarEx` fails, the script raises "attempt to call a nil value (global 'abort')" instead of the intended message.
 - **Fix:** Use `Common.abort`.
 
-### ISS-006: Flat-root chords misparsed as natural root + flat extension
+### ~~ISS-006: Flat-root chords misparsed as natural root + flat extension~~
 
+- **Status:** Fixed (2026-12-07). A `b` straight after the root letter is now always the root's flat, so `Bb9` is B♭9 and `Cb6` is C♭6. A triad plus a flat tension is written with parentheses or `add`: `B(b9)`, `Baddb9`, `Badd(b9)`, and lists such as `C7(b9,#11)` work too. Regression tests are in `tests/chordtrack/test_lib_music.lua` (`TestMusic_parseChord_FlatRoots`, `TestMusic_parseChord_Tensions`).
 - **Location:** `ChordTrack/lib/music.lua:250-259`.
 - **Problem:** The "Cb6" disambiguation works like this: when a root of the form `Xb` is followed by a digit, the parser first tries `X` + `b<digits>`, and it prefers that reading whenever it parses cleanly. `b9`, `b6`, `b13` and `b11` are all valid extensions. So this kicks in for some of the most common chords in flat keys:
 
@@ -147,7 +148,7 @@ The design notes below matter for the findings that follow:
 
 ### ISS-011: `allowFallback` silently drops an invalid slash bass
 
-- **Location:** `ChordTrack/lib/music.lua:116` and `:218-222`.
+- **Location:** `ChordTrack/lib/music.lua:116` and `:242-247`.
 - **Problem:** `splitSlashChord` only recognises `/[A-G][#b]?`. With an invalid bass such as `C/H`, the whole string goes to the suffix parser, and `allowFallback` then reduces it to plain C major (`60 64 67`).
 - **Impact:** This is minor, since no production caller passes `allowFallback`. But it is a trap for anyone who turns it on later.
 - **Fix:** Reject any remaining `/` before falling back.
@@ -274,7 +275,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | ~~No invalid-input tests for *Mark* (bad numerator/denominator, non-integer, cancel)~~ | ~~ISS-003, ISS-004~~ | Closed |
 | No empty-field input test for *Mark* | ISS-013 | Open (test comes with the fix) |
 | ~~`SNM_SetIntConfigVarEx` failure path is untested~~ | ~~ISS-005~~ | Closed |
-| No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…) | ISS-006 | Open |
+| ~~No flat-root chord tests (`Bb9`, `Eb6`, `Ab13`, `Db7`…)~~ | ~~ISS-006~~ | Closed |
 | Tests assert that dependency-check errors propagate | ISS-007 | Open |
 | ~~The fake's `GetUserInputs` can never return *cancel*~~ | ~~(cancel paths)~~ | Closed |
 | No edge-case CSV inputs for Add/Render | ISS-008, ISS-009 | Open |

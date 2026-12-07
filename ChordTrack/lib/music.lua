@@ -153,7 +153,7 @@ local function parseCoreAndExtensions(suffix_str)
 end
 
 -- Tokenize extension strings left-to-right, longest-match at each step
--- (e.g. "maj7b9add13" -> b9, add13). Returns nil if any residue is unknown.
+-- (e.g. "maj7b9add13" -> b9, add13; "addb9" -> b9). Returns nil if any residue is unknown.
 local function parseExtensions(ext_str)
   if not ext_str or ext_str == "" then return {} end
 
@@ -173,10 +173,32 @@ local function parseExtensions(ext_str)
       end
     end
 
+    -- "add" followed by any other tension, e.g. "addb9", "add#11"
+    if not matched and s:sub(1, 3) == "add" then
+      local rest = s:sub(4)
+      for _, tok in ipairs(EXT_TOKENS) do
+        if tok:sub(1, 3) ~= "add" and rest:sub(1, #tok) == tok then
+          for _, v in ipairs(EXT_OFFSETS[tok]) do table.insert(offs, v) end
+          s = rest:sub(#tok + 1)
+          matched = true
+          break
+        end
+      end
+    end
+
     if not matched then return nil end
   end
 
   return offs
+end
+
+-- Split off trailing parenthesised tensions: "7(b9,#11)" -> "7", "b9,#11".
+-- "add(b9)" means the same as "(b9)". Returns nil tensions if there are no parentheses.
+local function splitTensions(suffix_str)
+  local outer, inner = suffix_str:match("^(.-)%s*%((.*)%)$")
+  if not outer then return suffix_str, nil end
+  outer = outer:gsub("add$", "")
+  return outer, inner
 end
 
 -- Deduplicate intervals
@@ -199,7 +221,8 @@ local function tryInterpretation(root_name, suffix_str, allowFallback)
   local root_pc = parseRoot(root_name)
   if root_pc == nil then return nil end
 
-  local core_suffix, extensions_part = parseCoreAndExtensions(suffix_str)
+  local outer_suffix, tensions_part = splitTensions(suffix_str)
+  local core_suffix, extensions_part = parseCoreAndExtensions(outer_suffix)
 
   local formula = CHORD_FORMULAS[core_suffix]
   if not formula then
@@ -226,6 +249,22 @@ local function tryInterpretation(root_name, suffix_str, allowFallback)
     end
   end
 
+  if tensions_part ~= nil then
+    local count = 0
+    for tok in tensions_part:gmatch("[^,%s]+") do
+      count = count + 1
+      local ext_intervals = parseExtensions(tok)
+      if ext_intervals == nil then
+        if not allowFallback then return nil end
+      else
+        for _, v in ipairs(ext_intervals) do
+          table.insert(intervals, v)
+        end
+      end
+    end
+    if count == 0 and not allowFallback then return nil end
+  end
+
   return uniq(intervals), root_pc
 end
 
@@ -247,20 +286,9 @@ function Music.parseChord(chord_str, default_octave, opts)
   suffix_str = suffix_str or ""
   suffix_str = trim(suffix_str)
 
-  -- Disambiguate "Cb6" (Cb + 6) vs "C" + "b6": if the accidental-including
-  -- root is followed by a digit, try the natural-root + b-prefixed suffix
-  -- first, and prefer it only when that alternative parses cleanly (no
-  -- fallback needed).
-  local intervals, root_pc
-  if #root_name == 2 and root_name:sub(2, 2) == "b" and suffix_str:sub(1, 1):match("%d") then
-    local alt_root = root_name:sub(1, 1)
-    local alt_suffix = "b" .. suffix_str
-    intervals, root_pc = tryInterpretation(alt_root, alt_suffix, false)
-  end
-
-  if not intervals then
-    intervals, root_pc = tryInterpretation(root_name, suffix_str, allowFallback)
-  end
+  -- A "b" straight after the root letter is always the root's flat ("Bb9" is
+  -- B-flat 9). Write a triad plus a flat tension as "B(b9)" or "Baddb9".
+  local intervals, root_pc = tryInterpretation(root_name, suffix_str, allowFallback)
   if not intervals then return nil end
 
   local root_midi = (default_octave + 1) * 12 + root_pc
