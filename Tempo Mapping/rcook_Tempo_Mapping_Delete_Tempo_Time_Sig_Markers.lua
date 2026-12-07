@@ -15,4 +15,4 @@ local function main(ctx)
   message("All project tempo and time signature markers successfully deleted")
 end
 
-run("Delete All Project Tempo and Time Signature Markers", main)
+Common.run("Delete All Project Tempo and Time Signature Markers", main)

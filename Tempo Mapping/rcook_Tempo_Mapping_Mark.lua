@@ -36,4 +36,4 @@ local function main(ctx)
   mark_measure_action(ctx, time_sig_num, time_sig_denom)
 end
 
-run("Mark Measure", main)
+Common.run("Mark Measure", main)

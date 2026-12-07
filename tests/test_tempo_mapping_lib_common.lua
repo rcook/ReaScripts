@@ -29,7 +29,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_no_tracks()
   project.sws_config["itemtimelock"] = 0
   project.sws_config["tempoenvtimelock"] = 0
 
-  check_project_configured_for_tempo_mapping(0)
+  Common.check_project_configured_for_tempo_mapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
@@ -46,7 +46,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
     { items = {} }
   }
 
-  check_project_configured_for_tempo_mapping(0)
+  Common.check_project_configured_for_tempo_mapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
@@ -93,7 +93,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items(
   lu.assertEquals(#reaper.GetMediaItem(0, 5).takes, 2)
   lu.assertEquals(#reaper.GetMediaItem(0, 6).takes, 1)
 
-  check_project_configured_for_tempo_mapping(0)
+  Common.check_project_configured_for_tempo_mapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
@@ -104,10 +104,10 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
   local state = reaper._getState()
 
   local ok, e = pcall(function()
-    check_project_configured_for_tempo_mapping(0)
+    Common.check_project_configured_for_tempo_mapping(0)
   end)
 
-  lu.assertFalse(ok)
+  lu.assertFalse(ok, string.format("Failed: %s", e))
   lu.assertStrContains(e, "Timebase for items/envelopes/markers must be set to \"Time\"")
   lu.assertEquals(#state.alert_messages, 1)
   lu.assertStrContains(state.alert_messages[1], "Timebase for items/envelopes/markers must be set to \"Time\"")
@@ -133,10 +133,10 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
   }
 
   local ok, e = pcall(function()
-    check_project_configured_for_tempo_mapping(0)
+    Common.check_project_configured_for_tempo_mapping(0)
   end)
 
-  lu.assertFalse(ok)
+  lu.assertFalse(ok, string.format("Failed: %s", e))
   lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
   lu.assertEquals(#state.alert_messages, 1)
   lu.assertStrContains(state.alert_messages[1], "One or more MIDI media items does not ignore project tempo.")

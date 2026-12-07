@@ -30,9 +30,9 @@ function TestBasics:testModulesLoad()
   local e
   for _, p in ipairs(MODULES) do
     ok, e = pcall(function() module = require(string.format("../%s", p)) end)
-    lu.assertNotIsNil(module, string.format("Failed to load module %s", p))
-    lu.assertTrue(ok, string.format("Failed to load module %s", p))
-    lu.assertNil(e)
+    lu.assertNotIsNil(module, string.format("Failed to load module %s (%s)", p, e))
+    lu.assertTrue(ok, string.format("Failed to load module %s (%s)", p, e))
+    lu.assertNil(e, string.format("Failed to load module %s (%s)", p, e))
   end
 end
 

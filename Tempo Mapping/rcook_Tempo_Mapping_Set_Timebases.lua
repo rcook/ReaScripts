@@ -25,4 +25,4 @@ local function main(ctx)
   message("Project and media item timebases successfully set")
 end
 
-run("Set Project and Media Item Timebases", main)
+Common.run("Set Project and Media Item Timebases", main)
