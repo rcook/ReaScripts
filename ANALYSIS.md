@@ -36,11 +36,11 @@ The design notes below matter for the findings that follow:
 
 | ID | Severity | Location | Title | Status |
 |---|---|---|---|---|
-| [ISS-001](#iss-001-format_time-is-an-undefined-global) | High | `Tempo Mapping/lib/common.lua:247` | `format_time` is an undefined global | Fixed |
-| [ISS-002](#iss-002-confirm-and-exit-are-undefined-globals-in-create_measure_tempo_time_sig_marker) | High | `Tempo Mapping/lib/common.lua:273-274` | `confirm`/`exit` undefined in `create_measure_tempo_time_sig_marker` | Fixed |
-| [ISS-003](#iss-003-exit-is-an-undefined-global-in-parse_user_integer-and-mark_measure_action) | High | `Tempo Mapping/lib/common.lua:218, 300` | `exit` undefined in `parse_user_integer` / `mark_measure_action` | Fixed |
-| [ISS-004](#iss-004-mark-measure-passes-undefined-validators) | High | `Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34` | *Mark measure* passes undefined validators | Fixed |
-| [ISS-005](#iss-005-set-timebases-calls-undefined-abort) | Medium | `Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17` | *Set timebases* calls undefined `abort` | Fixed |
+| ~~[ISS-001](#iss-001-format_time-is-an-undefined-global)~~ | ~~High~~ | ~~`Tempo Mapping/lib/common.lua:247`~~ | ~~`format_time` is an undefined global~~ | Fixed |
+| ~~[ISS-002](#iss-002-confirm-and-exit-are-undefined-globals-in-create_measure_tempo_time_sig_marker)~~ | ~~High~~ | ~~`Tempo Mapping/lib/common.lua:273-274`~~ | ~~`confirm`/`exit` undefined in `create_measure_tempo_time_sig_marker`~~ | Fixed |
+| ~~[ISS-003](#iss-003-exit-is-an-undefined-global-in-parse_user_integer-and-mark_measure_action)~~ | ~~High~~ | ~~`Tempo Mapping/lib/common.lua:218, 300`~~ | ~~`exit` undefined in `parse_user_integer` / `mark_measure_action`~~ | Fixed |
+| ~~[ISS-004](#iss-004-mark-measure-passes-undefined-validators)~~ | ~~High~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34`~~ | ~~*Mark measure* passes undefined validators~~ | Fixed |
+| ~~[ISS-005](#iss-005-set-timebases-calls-undefined-abort)~~ | ~~Medium~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`~~ | ~~*Set timebases* calls undefined `abort`~~ | Fixed |
 | [ISS-006](#iss-006-flat-root-chords-misparsed-as-natural-root--flat-extension) | High | `ChordTrack/lib/music.lua:255-259` | Flat-root chords (`Bb9`, `Eb6`, `Ab13`) misparsed | Open |
 | [ISS-007](#iss-007-commonexit-called-outside-xpcall) | Medium | `Tempo Mapping/lib/common.lua:42-48` | `Common.exit` called outside `xpcall` gives a raw `[EXIT]` script error | Open |
 | [ISS-008](#iss-008-add-chords-asserts-on-an-empty-trailing-field) | Medium | `ChordTrack/rcook_ChordTrack_Add.lua:32-33` | *Add chords* asserts on an empty trailing field | Open |
@@ -58,7 +58,7 @@ The design notes below matter for the findings that follow:
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
 | [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message | Open |
 
-### ISS-001: `format_time` is an undefined global
+### ~~ISS-001: `format_time` is an undefined global~~
 
 - **Status:** Fixed (2026-12-07). The call now goes through `Common.*`, and luacheck (W113) in CI guards against regressions.
 - **Location:** `Tempo Mapping/lib/common.lua:247` in `Common.get_tempo_time_sig_marker`.
@@ -67,7 +67,7 @@ The design notes below matter for the findings that follow:
 - **Why tests miss it:** `fake_reaper.lua:65-68` always returns 0 from `CountTempoTimeSigMarkers`.
 - **Fix:** Call `Common.format_time`, or add a `local format_time = Common.format_time` after its definition.
 
-### ISS-002: `confirm` and `exit` are undefined globals in `create_measure_tempo_time_sig_marker`
+### ~~ISS-002: `confirm` and `exit` are undefined globals in `create_measure_tempo_time_sig_marker`~~
 
 - **Status:** Fixed (2026-12-07). The call now goes through `Common.*`, and luacheck (W113) in CI guards against regressions.
 - **Location:** `Tempo Mapping/lib/common.lua:273-274`.
@@ -75,7 +75,7 @@ The design notes below matter for the findings that follow:
 - **Impact:** This is masked by ISS-001 today. Once ISS-001 is fixed, the "marker nearby" prompt crashes instead of asking the user.
 - **Fix:** Use `Common.confirm` and `Common.exit`.
 
-### ISS-003: `exit` is an undefined global in `parse_user_integer` and `mark_measure_action`
+### ~~ISS-003: `exit` is an undefined global in `parse_user_integer` and `mark_measure_action`~~
 
 - **Status:** Fixed (2026-12-07). The call now goes through `Common.*`, and luacheck (W113) in CI guards against regressions.
 - **Location:** `Tempo Mapping/lib/common.lua:218` (`exit(label .. " ... is not valid")`) and `:300` (`exit("Selected time range is empty")`).
@@ -84,7 +84,7 @@ The design notes below matter for the findings that follow:
   - A value that fails the validator (once ISS-004 is fixed) also crashes.
 - **Fix:** Use `Common.exit`.
 
-### ISS-004: *Mark measure* passes undefined validators
+### ~~ISS-004: *Mark measure* passes undefined validators~~
 
 - **Status:** Fixed (2026-12-07). The call now goes through `Common.*`, and luacheck (W113) in CI guards against regressions.
 - **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Mark.lua:29, 34`.
@@ -92,7 +92,7 @@ The design notes below matter for the findings that follow:
 - **Impact:** Entering a denominator of `3` gets past input parsing and then trips `assert(Common.is_time_sig_denom(...))` inside `mark_measure_action` (`common.lua:286`). The user sees an assertion failure instead of "Time signature denominator "3" is not valid".
 - **Fix:** Pass `Common.is_time_sig_num` and `Common.is_time_sig_denom`.
 
-### ISS-005: *Set timebases* calls undefined `abort`
+### ~~ISS-005: *Set timebases* calls undefined `abort`~~
 
 - **Status:** Fixed (2026-12-07). The call now goes through `Common.*`, and luacheck (W113) in CI guards against regressions.
 - **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua:14, 17`.
