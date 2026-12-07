@@ -1,13 +1,13 @@
 -- @metapackage
 -- @description Experimental
 -- @author Richard Cook
--- @version 0.00
+-- @version 0.01
 -- @about
 --  Experimental stuff
 -- @links
 --  Guide https://rcook.github.io/ReaScripts/experimental.html
 -- @changelog
---  Demonstrate use of a shared library
+--  Rename scripts and use shared libraries
 -- @provides
 --  [main] rcook_Experimental_Demo.lua
 --  [nomain] ../shared/lib/config.lua > lib/config.lua
