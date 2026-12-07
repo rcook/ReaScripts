@@ -90,9 +90,10 @@ function Ui.promptForProjectSettings(init_settings, on_done)
         window_open = false
         result = {status = Ui.Status.CLEAR}
       end
-    end
 
-    reaper.ImGui_End(ctx)
+      -- ReaImGui >= 0.9: only call End when Begin returned true
+      reaper.ImGui_End(ctx)
+    end
 
     if window_open then
       reaper.defer(loop)

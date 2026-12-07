@@ -109,4 +109,24 @@ function TestProject:testCloseWindowCancels()
   lu.assertEquals(state.projects[1].ext_state, savedProps())
 end
 
+-- ISS-015: ImGui_End used to be called even when ImGui_Begin returned false (collapsed window),
+-- which ReaImGui >= 0.9 rejects
+function TestProject:testCollapsedWindow()
+  local state = makeReaper({
+    { collapsed = true },
+    { inputs = { ["##chord-track-name"] = "MyChords" } },
+    { collapsed = true },
+    { clicks = { "OK" } }
+  })
+
+  local ok, e = pcall(function()
+    require(MODULE)
+    reaper._runDeferred(10)
+  end)
+
+  lu.assertTrue(ok, tostring(e))
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME]["ChordTrackName"], "MyChords")
+  lu.assertEquals(#state.deferred, 0)
+end
+
 os.exit(lu.LuaUnit.run())

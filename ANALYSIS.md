@@ -50,7 +50,7 @@ The design notes below matter for the findings that follow:
 | [ISS-012](#iss-012-time-signature-parsed-from-the-full-script-path) | Low | `Tempo Mapping/lib/common.lua:293` | Time signature parsed from the full script path | Open |
 | [ISS-013](#iss-013-get_user_inputs-cannot-handle-empty-fields) | Low | `Tempo Mapping/lib/common.lua:189, 194` | `get_user_inputs` cannot handle empty fields | Open |
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:116-124` | `IGNTEMPO` detection is loose | Open |
-| [ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false) | Medium (verify) | `ChordTrack/lib/ui.lua:45-95` | `ImGui_End` called when `ImGui_Begin` returned false | Open |
+| ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
 | [ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter) | Low | `shared/lib/str_util.lua:12-27` | `StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields | Open |
 | [ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys) | Low | `shared/lib/prelude.lua:42-68` | `Prelude.dump` crashes on non-string/number keys; no cycle guard | Open |
@@ -179,8 +179,9 @@ The design notes below matter for the findings that follow:
   - The `IGNTEMPO` line has extra fields (`IGNTEMPO 1 120 4 4`), which is fine for the current pattern, but nothing tests it.
 - **Fix:** Use `[01]`, and track whether any `IGNTEMPO` token was seen.
 
-### ISS-015: `ImGui_End` called when `ImGui_Begin` returned false
+### ~~ISS-015: `ImGui_End` called when `ImGui_Begin` returned false~~
 
+- **Status:** Fixed (2026-12-07). `ImGui_End` is now called only when `ImGui_Begin` returns true. The fake enforces the ReaImGui ≥0.9 rule, and `tests/chordtrack/test_project.lua` has a collapsed-window test. Still worth a manual check in REAPER: collapse the *Project settings* window, expand it again, and click OK.
 - **Location:** `ChordTrack/lib/ui.lua:45-95`.
 - **Problem:** `reaper.ImGui_End(ctx)` is called every frame, whatever `visible` is. In ReaImGui 0.9 and later, `End` must only be called when `Begin` returns true. Calling it otherwise raises an error, for example when the window is collapsed.
 - **Verify:** Check this against the ReaImGui version installed in REAPER. It is not reproducible with the current fake.
@@ -285,7 +286,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | No dominant-11/13 or slash-chord-with-fallback cases | ISS-010, ISS-011 | Open |
 | No tests of script-path parsing with odd directories | ISS-012 | Open |
 | No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |
-| ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; the ISS-015 test comes with the fix |
+| ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |
 | ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |
 | `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 | Open |
 | ~~`tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8`~~ | ~~(regression risk)~~ | Closed |
