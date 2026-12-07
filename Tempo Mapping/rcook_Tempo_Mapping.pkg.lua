@@ -1,13 +1,13 @@
 -- @metapackage
 -- @description Tempo Mapping
 -- @author Richard Cook
--- @version 0.05
+-- @version 0.06
 -- @about
 --  Actions for mapping tempo and time signatures for songs recorded without click track etc.
 -- @links
 --  Guide https://rcook.github.io/ReaScripts/tempo-mapping.html
 -- @changelog
---  Rename scripts and use shared libraries
+--  Add scripts to mark measures as 7/8 and 9/8
 -- @provides
 --  [main] rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua
 --  [main] rcook_Tempo_Mapping_Mark_1_4.lua
@@ -16,6 +16,8 @@
 --  [main] rcook_Tempo_Mapping_Mark_4_4.lua
 --  [main] rcook_Tempo_Mapping_Mark_5_4.lua
 --  [main] rcook_Tempo_Mapping_Mark_6_8.lua
+--  [main] rcook_Tempo_Mapping_Mark_7_8.lua
+--  [main] rcook_Tempo_Mapping_Mark_9_8.lua
 --  [main] rcook_Tempo_Mapping_Mark.lua
 --  [main] rcook_Tempo_Mapping_Set_Timebases.lua
 --  [nomain] lib/common.lua

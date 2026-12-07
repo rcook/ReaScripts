@@ -6,26 +6,26 @@ local FakeReaper = require("test_lib/fake_reaper")
 local Project = require("test_lib/project")
 local lu = require("luaunit")
 
-TestBasics = {}
+TestTempoMappingMarkOther = {}
 
 local MODULES = {
-  "Experimental/rcook_Experimental_Demo",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_1_4",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_2_4",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_3_4",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_4_4",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_5_4",
   "Tempo Mapping/rcook_Tempo_Mapping_Mark_6_8",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_9_8",
   "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases"
 }
 
-function TestBasics:setUp()
+function TestTempoMappingMarkOther:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
   Project.unloadPackages()
 end
 
-function TestBasics:tearDown()
+function TestTempoMappingMarkOther:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -33,7 +33,7 @@ function TestBasics:tearDown()
   end
 end
 
-function TestBasics:testModulesLoad()
+function TestTempoMappingMarkOther:testModulesLoad()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true, js_reascript_api_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
