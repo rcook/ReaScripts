@@ -14,6 +14,14 @@
 --  commodo magna ac est fringilla, tempus ullamcorper eros mollis. Etiam sit amet mi arcu. Fusce
 --  nec convallis metus. Nulla at tempus nisi, non varius mauris.
 
+local SRC = debug.getinfo(1, "S").source
+package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
+package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+
+local Maths = require("lib/maths")
+
+local is_integer = Maths.is_integer
+
 local EXIT_MARKER = "[EXIT]"
 local SCRIPT_TITLE = nil
 local VALID_TIME_SIG_DENOMS = {
@@ -86,40 +94,6 @@ end
 
 function abort(obj)
   error(tostring(obj))
-end
-
-function to_integer(obj)
-  local value = math.tointeger(obj)
-  assert(is_integer(value))
-  return value
-end
-
-function is_number(obj)
-  return type(obj) == "number"
-end
-
-function is_integer(obj)
-  return is_number(obj) and math.tointeger(obj) == obj
-end
-
-function dump(obj)
-  local t = type(obj)
-  if t == "userdata" then
-    return "[userdata]"
-  elseif t == "table" then
-    local s = "{ "
-    local i = 0
-    for k, v in pairs(obj) do
-      if i > 0 then s = s .. ", " end
-      s = s .. "[" .. dump(k) .. "] = " .. dump(v)
-      i = i + 1
-    end
-    return s .. "} "
-  elseif t == "string" then
-    return "\"" .. obj .. "\""
-  else
-    return tostring(obj)
-  end
 end
 
 function check_project_configured_for_tempo_mapping(project_id)
