@@ -62,4 +62,40 @@ function TestPrelude:testDebugLog()
   lu.assertEquals(#state.console_messages, 0)
 end
 
+function TestPrelude:testDumpScalars()
+  lu.assertEquals(Prelude.dump(nil), "nil")
+  lu.assertEquals(Prelude.dump(42), "42")
+  lu.assertEquals(Prelude.dump(true), "true")
+  lu.assertEquals(Prelude.dump("hi"), "\"hi\"")
+  lu.assertEquals(Prelude.dump({}), "{  }")
+end
+
+function TestPrelude:testDumpSortsKeys()
+  lu.assertEquals(Prelude.dump({ 60, 64, 67 }), "{ [1] = 60, [2] = 64, [3] = 67 }")
+  lu.assertEquals(Prelude.dump({ b = 2, a = 1, c = 3 }), "{ [\"a\"] = 1, [\"b\"] = 2, [\"c\"] = 3 }")
+  lu.assertEquals(Prelude.dump({ [2] = "y", x = 1, [1] = "z" }), "{ [1] = \"z\", [2] = \"y\", [\"x\"] = 1 }")
+end
+
+function TestPrelude:testDumpNonStringNumberKeys()
+  lu.assertEquals(Prelude.dump({ [true] = 1, [false] = 0 }), "{ [false] = 0, [true] = 1 }")
+  local s = Prelude.dump({ [{}] = 1 })
+  lu.assertStrMatches(s, "{ %[table: .+%] = 1 }")
+end
+
+function TestPrelude:testDumpEscapesStrings()
+  lu.assertEquals(Prelude.dump("say \"hi\""), "\"say \\\"hi\\\"\"")
+  lu.assertEquals(Prelude.dump({ ["a\"b"] = "c" }), "{ [\"a\\\"b\"] = \"c\" }")
+end
+
+function TestPrelude:testDumpCycle()
+  local t = { name = "t" }
+  t.self = t
+  lu.assertEquals(Prelude.dump(t), "{ [\"name\"] = \"t\", [\"self\"] = [cycle] }")
+end
+
+function TestPrelude:testDumpSharedSubtableIsNotACycle()
+  local shared = { 1 }
+  lu.assertEquals(Prelude.dump({ shared, shared }), "{ [1] = { [1] = 1 }, [2] = { [1] = 1 } }")
+end
+
 os.exit(lu.LuaUnit.run())

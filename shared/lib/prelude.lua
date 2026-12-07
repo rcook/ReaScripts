@@ -39,32 +39,66 @@ function Prelude.debugLog(message)
   end
 end
 
-function Prelude.dump(obj)
-  local t = type(obj)
-  if t == "userdata" then
-    return "[userdata]"
-  elseif t == "table" then
-    local s = "{ "
-    local i = 0
-    for k, v in pairs(obj) do
-      local key
-      if type(k) ~= "number" then
-        key = "\"" .. k .. "\""
-      else
-        key = k
-      end
-      if i > 0 then
-        s = s .. ", "
-      end
-      s = s .. "[" .. key .. "] = " .. Prelude.dump(v)
-      i = i + 1
+-- Numbers first, then strings, then everything else
+local KEY_TYPE_RANK = { number = 1, string = 2 }
+
+local function compareKeys(a, b)
+  local ta, tb = type(a), type(b)
+  if ta ~= tb then
+    local ra, rb = KEY_TYPE_RANK[ta] or 3, KEY_TYPE_RANK[tb] or 3
+    if ra ~= rb then
+      return ra < rb
     end
-    return s .. " }"
-  elseif t == "string" then
-    return "\"" .. obj .. "\""
-  else
-    return tostring(obj)
+    return ta < tb
   end
+  if ta == "number" or ta == "string" then
+    return a < b
+  end
+  return tostring(a) < tostring(b)
+end
+
+local function dumpKey(k)
+  if type(k) == "string" then
+    return string.format("%q", k)
+  end
+  return tostring(k)
+end
+
+-- Formats obj as a string for debugging, with keys sorted so that the output is stable
+function Prelude.dump(obj)
+  local ancestors = {}
+
+  local function dumpValue(value)
+    local t = type(value)
+    if t == "userdata" then
+      return "[userdata]"
+    elseif t == "string" then
+      return string.format("%q", value)
+    elseif t ~= "table" then
+      return tostring(value)
+    end
+
+    if ancestors[value] then
+      return "[cycle]"
+    end
+    ancestors[value] = true
+
+    local keys = {}
+    for k in pairs(value) do
+      keys[#keys + 1] = k
+    end
+    table.sort(keys, compareKeys)
+
+    local parts = {}
+    for i, k in ipairs(keys) do
+      parts[i] = "[" .. dumpKey(k) .. "] = " .. dumpValue(value[k])
+    end
+
+    ancestors[value] = nil
+    return "{ " .. table.concat(parts, ", ") .. " }"
+  end
+
+  return dumpValue(obj)
 end
 
 return Prelude
