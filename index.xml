@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="rcook-reascripts" commit="43a340993585f32abab539b81c46a49ac862dbee">
+<index version="1" name="rcook-reascripts" commit="30ebc81f19b08888bcc8140e9eb8704cbf33da15">
   <category name="ChordTrack">
     <reapack name="rcook_ChordTrack.pkg.lua" type="script" desc="ChordTrack">
       <metadata>
@@ -202,7 +202,7 @@
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
-{\pard \ql \f0 \sa180 \li0 \fi0 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam enim ante, condimentum in maximus sed, pellentesque non est. Suspendisse sagittis justo eu tortor dignissim, non laoreet lacus dictum. Aenean sodales ligula ante, id dapibus diam dapibus ac. Donec at dui consequat, congue neque et, viverra ex. Integer eu massa quis sapien laoreet consequat ultrices quis tortor. Fusce vel semper felis, at maximus mi. Nunc tellus elit, congue sed rhoncus vitae, vestibulum vel sapien. Proin sapien est, commodo at commodo in, volutpat vitae leo. Maecenas facilisis, quam sagittis pretium fringilla, mauris ex interdum dolor, sit amet ultrices dolor odio vel tortor. Curabitur vestibulum lectus tincidunt felis fermentum malesuada. Aenean commodo magna ac est fringilla, tempus ullamcorper eros mollis. Etiam sit amet mi arcu. Fusce nec convallis metus. Nulla at tempus nisi, non varius mauris.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Actions for mapping tempo and time signatures for songs recorded without click track etc.\par}
 }
 ]]></description>
         <link rel="website" href="https://rcook.github.io/ReaScripts/tempo-mapping.html">Guide</link>
@@ -222,6 +222,23 @@
         <source file="lib/config.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/config.lua</source>
         <source file="lib/prelude.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/prelude.lua</source>
         <source file="lib/str_util.lua">https://github.com/rcook/ReaScripts/raw/a8d41b169f70784feb56bba9e3cad6a230341a26/shared/lib/str_util.lua</source>
+      </version>
+      <version name="0.05" author="Richard Cook" time="2026-12-07T07:05:46Z">
+        <changelog><![CDATA[Rename scripts and use shared libraries]]></changelog>
+        <source main="main" file="rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_1_4.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_1_4.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_2_4.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_2_4.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_3_4.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_3_4.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_4_4.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_4_4.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_5_4.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_5_4.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark_6_8.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark_6_8.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Mark.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Mark.lua</source>
+        <source main="main" file="rcook_Tempo_Mapping_Set_Timebases.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/rcook_Tempo_Mapping_Set_Timebases.lua</source>
+        <source file="lib/common.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/Tempo%20Mapping/lib/common.lua</source>
+        <source file="lib/config.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/shared/lib/config.lua</source>
+        <source file="lib/maths.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/shared/lib/maths.lua</source>
+        <source file="lib/prelude.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/shared/lib/prelude.lua</source>
+        <source file="lib/str_util.lua">https://github.com/rcook/ReaScripts/raw/30ebc81f19b08888bcc8140e9eb8704cbf33da15/shared/lib/str_util.lua</source>
       </version>
     </reapack>
   </category>
