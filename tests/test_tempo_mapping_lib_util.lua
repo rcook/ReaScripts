@@ -2,18 +2,18 @@ local SRC = debug.getinfo(1, "S").source
 package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
+local Common = require("../Tempo Mapping/lib/common")
 local FakeReaper = require("test_lib/fake_reaper")
-local TempoMapping = require("../Tempo Mapping/rcook_Tempo_Mapping")
 local lu = require("luaunit")
 
-TestTempoMapping = {}
+TestCommon = {}
 
-function TestTempoMapping:setUp()
+function TestCommon:setUp()
   self.had_reaper = rawget(_G, "reaper") ~= nil
   self.saved_reaper = rawget(_G, "reaper")
 end
 
-function TestTempoMapping:tearDown()
+function TestCommon:tearDown()
   if self.had_reaper then
     rawset(_G, "reaper", self.saved_reaper)
   else
@@ -21,7 +21,7 @@ function TestTempoMapping:tearDown()
   end
 end
 
-function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_tracks()
+function TestCommon:test_check_project_configured_for_tempo_mapping_no_tracks()
   reaper = FakeReaper.make()
 
   local state = reaper._getState()
@@ -35,7 +35,7 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_tra
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_items()
+function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
   reaper = FakeReaper.make()
 
   local state = reaper._getState()
@@ -52,7 +52,7 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_no_ite
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestTempoMapping:test_check_project_configured_for_tempo_mapping_valid_items()
+function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items()
   reaper = FakeReaper.make()
 
   local state = reaper._getState()
@@ -99,7 +99,7 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_valid_
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_1()
+function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
   reaper = FakeReaper.make()
   local state = reaper._getState()
 
@@ -114,7 +114,7 @@ function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestTempoMapping:test_check_project_configured_for_tempo_mapping_fails_2()
+function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
   reaper = FakeReaper.make()
 
   local state = reaper._getState()

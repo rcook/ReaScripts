@@ -18,16 +18,16 @@
 -- @changelog
 --  Check all takes for IGNTEMPO=1 before allowing tempo mapping operations
 -- @provides
---  [main] rcook_Delete_All_Project_Tempo_Time_Sig_Markers.lua
---  [main] rcook_Mark_Measure.lua
---  [main] rcook_Mark_Measure_1_4.lua
---  [main] rcook_Mark_Measure_2_4.lua
---  [main] rcook_Mark_Measure_3_4.lua
---  [main] rcook_Mark_Measure_4_4.lua
---  [main] rcook_Mark_Measure_5_4.lua
---  [main] rcook_Mark_Measure_6_8.lua
---  [main] rcook_Set_Project_Media_Item_Timebases.lua
---  [nomain] rcook_Tempo_Mapping.lua
+--  [main] rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua
+--  [main] rcook_Tempo_Mapping_Mark_1_4.lua
+--  [main] rcook_Tempo_Mapping_Mark_2_4.lua
+--  [main] rcook_Tempo_Mapping_Mark_3_4.lua
+--  [main] rcook_Tempo_Mapping_Mark_4_4.lua
+--  [main] rcook_Tempo_Mapping_Mark_5_4.lua
+--  [main] rcook_Tempo_Mapping_Mark_6_8.lua
+--  [main] rcook_Tempo_Mapping_Mark.lua
+--  [main] rcook_Tempo_Mapping_Set_Timebases.lua
+--  [nomain] lib/util.lua
 --  [nomain] ../shared/lib/config.lua > lib/config.lua
 --  [nomain] ../shared/lib/maths.lua > lib/maths.lua
 --  [nomain] ../shared/lib/prelude.lua > lib/prelude.lua

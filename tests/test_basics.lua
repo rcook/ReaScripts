@@ -10,16 +10,15 @@ local MODULES = {
   --"ChordTrack/rcook_ChordTrack_Project",
   --"ChordTrack/rcook_ChordTrack_Render",
   "Experimental/rcook_Experimental_Demo",
-  "Tempo Mapping/rcook_Delete_All_Project_Tempo_Time_Sig_Markers",
-  "Tempo Mapping/rcook_Mark_Measure_1_4",
-  "Tempo Mapping/rcook_Mark_Measure_2_4",
-  "Tempo Mapping/rcook_Mark_Measure_3_4",
-  "Tempo Mapping/rcook_Mark_Measure_4_4",
-  "Tempo Mapping/rcook_Mark_Measure_5_4",
-  "Tempo Mapping/rcook_Mark_Measure_6_8",
-  "Tempo Mapping/rcook_Mark_Measure",
-  "Tempo Mapping/rcook_Set_Project_Media_Item_Timebases",
-  "Tempo Mapping/rcook_Tempo_Mapping",
+  "Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_1_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_2_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_3_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_4_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_5_4",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark_6_8",
+  "Tempo Mapping/rcook_Tempo_Mapping_Mark",
+  "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases"
 }
 
 TestBasics = {}
@@ -27,9 +26,13 @@ TestBasics = {}
 function TestBasics:testModulesLoad()
   -- Do nothing: just check that module loads properly
   local module
+  local ok
+  local e
   for _, p in ipairs(MODULES) do
-    module = require(string.format("../%s", p))
-    lu.assertNotIsNil(module)
+    ok, e = pcall(function() module = require(string.format("../%s", p)) end)
+    lu.assertNotIsNil(module, string.format("Failed to load module %s", p))
+    lu.assertTrue(ok, string.format("Failed to load module %s", p))
+    lu.assertNil(e)
   end
 end
 
