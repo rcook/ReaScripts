@@ -15,6 +15,22 @@ function TestStrUtil:testSplitDelim()
   lu.assertEquals(StrUtil.split("hello,world", ","), {"hello", "world"})
 end
 
+function TestStrUtil:testSplitKeepsEmptyFields()
+  lu.assertEquals(StrUtil.split(",a", ","), {"", "a"})
+  lu.assertEquals(StrUtil.split("a,,b", ","), {"a", "", "b"})
+  lu.assertEquals(StrUtil.split("a,", ","), {"a", ""})
+  lu.assertEquals(StrUtil.split(",", ","), {"", ""})
+  lu.assertEquals(StrUtil.split("", ","), {""})
+end
+
+function TestStrUtil:testSplitMultiCharDelim()
+  lu.assertEquals(StrUtil.split("a::b::", "::"), {"a", "b", ""})
+end
+
+function TestStrUtil:testSplitRejectsEmptyDelim()
+  lu.assertErrorMsgContains("delimiter must not be empty", StrUtil.split, "abc", "")
+end
+
 function TestStrUtil:testStartsWith()
   lu.assertTrue(StrUtil.startsWith("hello", "he"))
   lu.assertFalse(StrUtil.startsWith("hello", "x"))

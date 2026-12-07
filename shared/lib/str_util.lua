@@ -9,20 +9,20 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 
 local StrUtil = {}
 
+-- Splits s on every occurrence of delim, keeping empty fields: split("a,", ",") returns {"a", ""}
 function StrUtil.split(s, delim)
   delim = delim or " "
+  assert(#delim > 0, "delimiter must not be empty")
   local parts = {}
   local last_idx = 1
   while true do
     local start_idx, end_idx = s:find(delim, last_idx, true)
     if not start_idx then
-      if last_idx <= #s then
-        parts[#parts + 1] = s:sub(last_idx)
-      end
+      parts[#parts + 1] = s:sub(last_idx)
       return parts
     end
-    parts[#parts + 1] = s:sub(last_idx, end_idx - 1)
-    last_idx = end_idx + #delim
+    parts[#parts + 1] = s:sub(last_idx, start_idx - 1)
+    last_idx = end_idx + 1
   end
 end
 

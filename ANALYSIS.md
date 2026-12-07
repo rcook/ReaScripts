@@ -52,7 +52,7 @@ The design notes below matter for the findings that follow:
 | [ISS-014](#iss-014-igntempo-detection-is-loose) | Low | `Tempo Mapping/lib/common.lua:116-124` | `IGNTEMPO` detection is loose | Open |
 | ~~[ISS-015](#iss-015-imgui_end-called-when-imgui_begin-returned-false)~~ | ~~Medium (verify)~~ | ~~`ChordTrack/lib/ui.lua:45-95`~~ | ~~`ImGui_End` called when `ImGui_Begin` returned false~~ | Fixed |
 | [ISS-016](#iss-016-render-undo-block-can-be-left-open-midi-track-inserted-at-a-fixed-index) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:112-113, 137-168` | Render: undo block can be left open; MIDI track at fixed index | Open |
-| [ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter) | Low | `shared/lib/str_util.lua:12-27` | `StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields | Open |
+| ~~[ISS-017](#iss-017-strutilsplit-loops-forever-on-an-empty-delimiter)~~ | ~~Low~~ | ~~`shared/lib/str_util.lua:12-27`~~ | ~~`StrUtil.split` loops forever on an empty delimiter; inconsistent empty fields~~ | Fixed |
 | [ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys) | Low | `shared/lib/prelude.lua:42-68` | `Prelude.dump` crashes on non-string/number keys; no cycle guard | Open |
 | [ISS-019](#iss-019-stale-script-name-in-instructions-message) | Low | `Tempo Mapping/lib/common.lua:138` | Stale script name in user-facing instructions | Open |
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
@@ -195,8 +195,9 @@ The design notes below matter for the findings that follow:
   - When the MIDI track doesn't exist, it is always inserted at index 1, wherever the chord track is.
 - **Fix:** Validate and collect everything before `Undo_BeginBlock`, and use `pcall` with a guaranteed `Undo_EndBlock`. Insert the MIDI track at `GetMediaTrackInfo_Value(chord_track, "IP_TRACKNUMBER")`.
 
-### ISS-017: `StrUtil.split` loops forever on an empty delimiter
+### ~~ISS-017: `StrUtil.split` loops forever on an empty delimiter~~
 
+- **Status:** Fixed (2026-12-07). `StrUtil.split` asserts that the delimiter is non-empty and always emits the trailing field, so `"a,"` gives `{"a", ""}`. Tests are in `tests/shared_lib/test_str_util.lua`.
 - **Location:** `shared/lib/str_util.lua:12-27`.
 - **Problems:**
   - `split(s, "")` never terminates. `find("", i, true)` returns `i, i-1`, so `last_idx` never advances.
@@ -288,7 +289,7 @@ The current suite has solid unit tests for `music.lua` (90 cases) and a reasonab
 | No chunk-parsing tests with a missing or odd `IGNTEMPO` line | ISS-014 | Open |
 | ~~The fake ImGui `Begin` returns nothing (falsy); no checks of Begin/End pairing~~ | ~~ISS-015~~ | Closed: the fake enforces the ReaImGui ≥0.9 rule; `testCollapsedWindow` covers ISS-015 |
 | ~~The fake doesn't check that undo blocks are balanced (`Undo_BeginBlock` is a no-op)~~ | ~~ISS-016~~ | Closed: `FakeReaper.assertUndoBalanced`; the ISS-016 failure test comes with the fix |
-| `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 | Open |
+| `str_util` and `prelude.dump` have only happy-path tests | ISS-017, ISS-018 | Open: `str_util` edge cases are covered by the ISS-017 fix |
 | ~~`tests/tempo_mapping/test_other.lua:11-20` omits `rcook_Tempo_Mapping_Mark_7_8`~~ | ~~(regression risk)~~ | Closed |
 | ~~No test of the tempo formula `240 * num / (denom * len)`~~ | ~~(regression risk)~~ | Closed |
 
