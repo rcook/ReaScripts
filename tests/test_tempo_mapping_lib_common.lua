@@ -22,8 +22,7 @@ function TestCommon:tearDown()
 end
 
 function TestCommon:test_check_project_configured_for_tempo_mapping_no_tracks()
-  reaper = FakeReaper.make()
-
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0
@@ -36,8 +35,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_no_tracks()
 end
 
 function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
-  reaper = FakeReaper.make()
-
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0
@@ -53,8 +51,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
 end
 
 function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items()
-  reaper = FakeReaper.make()
-
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0
@@ -100,9 +97,8 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items(
 end
 
 function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
-  reaper = FakeReaper.make()
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
-
   local ok, e = pcall(function()
     Common.check_project_configured_for_tempo_mapping(0)
   end)
@@ -115,8 +111,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
 end
 
 function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
-  reaper = FakeReaper.make()
-
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0

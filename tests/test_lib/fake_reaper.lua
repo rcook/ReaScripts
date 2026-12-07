@@ -4,19 +4,25 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 
 local Prelude = require("lib/prelude")
 local Maths = require("maths")
+local StrUtil = require("lib/str_util")
 
 -- https://www.reaper.fm/sdk/reascript/reascripthelp.html
 -- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
+-- https://mespotin.uber.space/Ultraschall/Reaper_Api_Documentation.html#JS_Dialog_BrowseForOpenFiles
 local FakeReaper = {}
+
+local startsWith = StrUtil.startsWith
 
 local MB_STATUS_OK = Prelude.MB_STATUS_OK
 local PPQ = 1920
 
-function FakeReaper.make(reaimgui_installed)
+function FakeReaper.make(opts)
   local me = {
+    obj = nil,
     state = {
       alert_messages = {},
       console_messages = {},
+      error_messages = {},
       projects = {
         {
             -- Project 0
@@ -39,6 +45,10 @@ function FakeReaper.make(reaimgui_installed)
       table.insert(tr.items, item)
       return item
     end,
+    APIExists = function(function_name, ...)
+      assert(select("#", ...) == 0)
+      return me.obj[function_name] ~= nil
+    end,
     CountMediaItems = function(proj, ...)
       assert(select("#", ...) == 0)
       local project = assert(me.state.projects[proj + 1])
@@ -51,6 +61,10 @@ function FakeReaper.make(reaimgui_installed)
     CountTakes = function(item, ...)
       assert(select("#", ...) == 0)
       return #item.takes
+    end,
+    CountTempoTimeSigMarkers = function(proj, ...)
+      assert(select("#", ...) == 0)
+      return 0
     end,
     CountTrackMediaItems = function(track, ...)
       assert(select("#", ...) == 0)
@@ -117,6 +131,10 @@ function FakeReaper.make(reaimgui_installed)
         return true, value
       end
     end,
+    GetSet_LoopTimeRange2 = function(proj, isSet, isLoop, start, end_, allowautoseek, ...)
+      assert(select("#", ...) == 0)
+      return 100.0, 200.0
+    end,
     GetProjExtState = function(proj, extname, key, ...)
       assert(select("#", ...) == 0)
       local project = me.state.projects[proj + 1]
@@ -173,6 +191,10 @@ function FakeReaper.make(reaimgui_installed)
       local response = assert(user_input.responses[user_input.called])
       return true, response
     end,
+    get_action_context = function(filename, sectionID, cmdID, mode, resolution, val, contextstr, ...)
+      assert(select("#", ...) == 0)
+      return true
+    end,
     -- Deprecated: should use InsertTrackInProject instead
     InsertTrackAtIndex = function(idx, wantDefaults, ...)
       assert(select("#", ...) == 0)
@@ -195,6 +217,10 @@ function FakeReaper.make(reaimgui_installed)
         items = {},
         params = {}
       })
+    end,
+    Main_OnCommandEx = function(command, flag, proj, ...)
+      assert(select("#", ...) == 0)
+      -- TBD
     end,
     MIDI_GetPPQPosFromProjTime = function(take, projtime, ...)
       assert(select("#", ...) == 0)
@@ -222,9 +248,33 @@ function FakeReaper.make(reaimgui_installed)
         return true
       end)
     end,
+    -- Are tbd0, tbd1 used for anything?
+    -- Documentation says this function takes one argument only
+    -- https://www.reaper.fm/sdk/reascript/reascripthelp.html#NamedCommandLookup
+    NamedCommandLookup = function(command_name, tbd0, tbd1, ...)
+      assert(select("#", ...) == 0)
+      -- TBD
+      return 12345678
+    end,
+    ReaScriptError = function(errmsg, ...)
+      assert(select("#", ...) == 0)
+      table.insert(me.state.error_messages, errmsg)
+      if startsWith(errmsg, "!") then
+        error(errmsg)
+      end
+    end,
+    SelectAllMediaItems = function(proj, selected, ...)
+      assert(select("#", ...) == 0)
+      -- TBD
+    end,
     SetMediaItemInfo_Value = function(item, parmname, newvalue, ...)
       assert(select("#", ...) == 0)
       item.params[parmname] = newvalue
+      return true
+    end,
+    SetTempoTimeSigMarker = function(proj, ptidx, timepos, measurepos, beatpos, bpm, timesig_num, timesig_denom, lineartempo, ...)
+      assert(select("#", ...) == 0)
+      -- TBD
       return true
     end,
     ShowConsoleMsg = function(msg, ...)
@@ -236,21 +286,17 @@ function FakeReaper.make(reaimgui_installed)
       table.insert(me.state.alert_messages, string.format("%s|%s|%s", msg, title, type))
       return MB_STATUS_OK
     end,
-    SNM_GetIntConfigVarEx = function(proj, varName, errValue, ...)
-      assert(select("#", ...) == 0)
-      local project = me.state.projects[proj + 1]
-      if not project then
-        return errValue
-      end
-      local value = project.sws_config[varName]
-      if not Maths.is_integer(value) then
-        return errValue
-      end
-      return value
-    end,
     TakeIsMIDI = function(take, ...)
       assert(select("#", ...) == 0)
       return take.type == "midi"
+    end,
+    TimeMap2_timeToQN = function(proj, tpos, ...)
+      assert(select("#", ...) == 0)
+      return tpos * PPQ
+    end,
+    time_precise = function(...)
+      assert(select("#", ...) == 0)
+      return os.time()
     end,
     Undo_BeginBlock = function(...)
       assert(select("#", ...) == 0)
@@ -270,7 +316,9 @@ function FakeReaper.make(reaimgui_installed)
     end
   }
 
-  if reaimgui_installed then
+  opts = opts or {}
+
+  if opts["reaimgui_installed"] then
     obj["ImGui_Begin"] = function(ctx, title, open, ...)
       assert(select("#", ...) == 0)
     end
@@ -286,6 +334,39 @@ function FakeReaper.make(reaimgui_installed)
       return "REAIMGUI_VERSION"
     end
   end
+
+  if opts["sws_installed"] then
+    obj["SNM_GetIntConfigVarEx"] = function(proj, varName, errValue, ...)
+      assert(select("#", ...) == 0)
+      local project = me.state.projects[proj + 1]
+      if not project then
+        return errValue
+      end
+      local value = project.sws_config[varName]
+      if not Maths.is_integer(value) then
+        return errValue
+      end
+      return value
+    end
+    obj["SNM_SetIntConfigVarEx"] = function(proj, varName, newValue, ...)
+      assert(select("#", ...) == 0)
+      local project = me.state.projects[proj + 1]
+      if not project then
+        return false
+      end
+      project.sws_config[varName] = newValue
+      return true
+    end
+  end
+
+  if opts["js_reascript_api_installed"] then
+    obj["JS_Dialog_BrowseForSaveFile"] = function(windowTitle, initialFolder, initialFile, extensionList, ...)
+      assert(select("#", ...) == 0)
+      error("notimpl")
+    end
+  end
+
+  me.obj = obj
 
   return obj
 end

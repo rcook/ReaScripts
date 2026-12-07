@@ -10,9 +10,9 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 local Common = require("lib/common")
 
 local function main(ctx)
-  delete_all_tempo_time_sig_markers(ctx.project_id)
+  Common.delete_all_tempo_time_sig_markers(ctx.project_id)
   reaper.UpdateTimeline()
-  message("All project tempo and time signature markers successfully deleted")
+  Common.message("All project tempo and time signature markers successfully deleted")
 end
 
 Common.run("Delete All Project Tempo and Time Signature Markers", main)

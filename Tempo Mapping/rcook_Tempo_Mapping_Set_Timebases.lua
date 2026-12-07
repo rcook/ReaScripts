@@ -18,11 +18,11 @@ local function main(ctx)
   end
 
   reaper.SelectAllMediaItems(ctx.project_id, true)
-  run_action_command(ctx.project_id, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  Common.run_action_command(ctx.project_id, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
 
   reaper.UpdateTimeline()
 
-  message("Project and media item timebases successfully set")
+  Common.message("Project and media item timebases successfully set")
 end
 
 Common.run("Set Project and Media Item Timebases", main)

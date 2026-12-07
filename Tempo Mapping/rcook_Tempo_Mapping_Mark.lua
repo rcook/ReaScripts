@@ -15,7 +15,7 @@ local TIME_SIG_DENOM_LABEL = "Time signature denominator"
 local function main(ctx)
   local status,
     time_sig_num_str,
-    time_sig_denom_str = get_user_inputs({
+    time_sig_denom_str = Common.get_user_inputs({
     {TIME_SIG_NUM_LABEL, 4},
     {TIME_SIG_DENOM_LABEL, 4}
   })
@@ -23,17 +23,17 @@ local function main(ctx)
     return
   end
 
-  local time_sig_num = parse_user_integer(
+  local time_sig_num = Common.parse_user_integer(
     time_sig_num_str,
     TIME_SIG_NUM_LABEL,
     is_time_sig_num)
 
-  local time_sig_denom = parse_user_integer(
+  local time_sig_denom = Common.parse_user_integer(
     time_sig_denom_str,
     TIME_SIG_DENOM_LABEL,
     is_time_sig_denom)
 
-  mark_measure_action(ctx, time_sig_num, time_sig_denom)
+  Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
 end
 
 Common.run("Mark Measure", main)

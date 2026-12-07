@@ -8,10 +8,13 @@ package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lu
 package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
 
 local Maths = require("lib/maths")
+local Prelude = require("lib/prelude")
 
 local Common = {}
 
 local is_integer = Maths.is_integer
+local is_number = Maths.is_number
+local to_integer = Maths.to_integer
 
 local EXIT_MARKER = "[EXIT]"
 local SCRIPT_TITLE = nil
@@ -26,10 +29,6 @@ local VALID_TIME_SIG_DENOMS = {
 }
 
 function Common.run(title, main)
-  if not reaper then
-    return
-  end
-
   local function on_terminated(e)
     local s = tostring(e)
     if s:sub(-#EXIT_MARKER) == EXIT_MARKER then
@@ -42,23 +41,23 @@ function Common.run(title, main)
   SCRIPT_TITLE = title
 
   if not reaper.APIExists("SNM_GetIntConfigVarEx") then
-    exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
+    Common.exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
   end
 
   if not reaper.APIExists("JS_Dialog_BrowseForSaveFile") then
-    exit("Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
+    Common.exit("Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
   end
 
   local ctx = {
     project_id = 0,
-    script_path = (({reaper.get_action_context()})[2]),
+    script_path = (({reaper.get_action_context()})[2]) or reaper.__SCRIPT_PATH,
     script_title = SCRIPT_TITLE
   }
 
   local status, result = xpcall(main, on_terminated, ctx)
   if not status and result ~= nil then
     local s = tostring(result)
-    trace("[ERROR] " .. s)
+    Common.trace("[ERROR] " .. s)
     reaper.ReaScriptError("!" .. s)
   else
     return result
@@ -158,13 +157,13 @@ end
 
 function Common.to_time_sig_num(obj)
   local value = to_integer(obj)
-  assert(is_time_sig_num(value))
+  assert(Common.is_time_sig_num(value))
   return value
 end
 
 function Common.to_time_sig_denom(obj)
   local value = to_integer(obj)
-  assert(is_time_sig_denom(value))
+  assert(Common.is_time_sig_denom(value))
   return value
 end
 
@@ -194,7 +193,7 @@ end
 function Common.run_action_command(project_id, command_name)
   local command_id = reaper.NamedCommandLookup(command_name, 0, project_id)
   if command_id == 0 then
-    abort("NamedCommandLookup failed for command " .. command_name)
+    Common.abort("NamedCommandLookup failed for command " .. command_name)
   end
 
   reaper.Main_OnCommandEx(command_id, 0, project_id)
@@ -205,7 +204,7 @@ function Common.parse_user_integer(s, label, validator)
 
   local value = math.tointeger(s)
   if value == nil then
-    exit(label .. " \"" .. s .. "\" must be an integer")
+    Common.exit(label .. " \"" .. s .. "\" must be an integer")
   end
 
   if validator == nil then
@@ -257,18 +256,18 @@ function Common.create_measure_tempo_time_sig_marker(project_id, start_time, end
   assert(is_integer(project_id))
   assert(is_number(start_time))
   assert(is_number(end_time))
-  assert(is_time_sig_num(time_sig_num))
-  assert(is_time_sig_denom(time_sig_denom))
+  assert(Common.is_time_sig_num(time_sig_num))
+  assert(Common.is_time_sig_denom(time_sig_denom))
   assert(end_time > start_time)
 
-  check_project_configured_for_tempo_mapping(project_id)
+  Common.check_project_configured_for_tempo_mapping(project_id)
 
   local len = end_time - start_time
   local start_qn = reaper.TimeMap2_timeToQN(project_id, start_time)
   local end_qn  = reaper.TimeMap2_timeToQN(project_id, end_time)
   local tempo = 240.0 / len / (time_sig_denom / time_sig_num)
 
-  local result = get_tempo_time_sig_marker(project_id, start_time)
+  local result = Common.get_tempo_time_sig_marker(project_id, start_time)
   if result ~= nil then
     if result.is_fuzzy then
       if not confirm("There is a tempo/time signature marker nearby: continue?") then
@@ -283,16 +282,16 @@ function Common.create_measure_tempo_time_sig_marker(project_id, start_time, end
 end
 
 function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
-  assert(time_sig_num == nil or is_time_sig_num(time_sig_num))
-  assert(time_sig_denom == nil or is_time_sig_denom(time_sig_denom))
+  assert(time_sig_num == nil or Common.is_time_sig_num(time_sig_num))
+  assert(time_sig_denom == nil or Common.is_time_sig_denom(time_sig_denom))
 
   local time_sig_num_str, time_sig_denom_str = ctx.script_path:match("_(%d+)_(%d+)")
 
   if time_sig_num == nil then
-    time_sig_num = to_time_sig_num(time_sig_num_str)
+    time_sig_num = Common.to_time_sig_num(time_sig_num_str)
   end
   if time_sig_denom == nil then
-    time_sig_denom = to_time_sig_denom(time_sig_denom_str)
+    time_sig_denom = Common.to_time_sig_denom(time_sig_denom_str)
   end
 
   local start_time, end_time = reaper.GetSet_LoopTimeRange2(ctx.project_id, false, false, 0, 0, false)
@@ -301,7 +300,7 @@ function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
     exit("Selected time range is empty")
   end
 
-  create_measure_tempo_time_sig_marker(
+  Common.create_measure_tempo_time_sig_marker(
     ctx.project_id,
     start_time,
     end_time,
