@@ -56,7 +56,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-018](#iss-018-preludedump-crashes-on-non-stringnumber-keys)~~ | ~~Low~~ | ~~`shared/lib/prelude.lua:42-68`~~ | ~~`Prelude.dump` crashes on non-string/number keys; no cycle guard~~ | Fixed |
 | ~~[ISS-019](#iss-019-stale-script-name-in-instructions-message)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:138`~~ | ~~Stale script name in user-facing instructions~~ | Fixed |
 | [ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given) | Low | `run-tests.ps1:10-15` | `$testDir` undefined when `-Path` is given | Open |
-| [ISS-021](#iss-021-run-testssh-glob-and-summary-message) | Low | `run-tests.sh:17, 37` | `**` without `globstar`; misleading failure count message | Open |
+| ~~[ISS-021](#iss-021-run-testssh-glob-and-summary-message)~~ | ~~Low~~ | ~~`run-tests.sh:17, 37`~~ | ~~`**` without `globstar`; misleading failure count message~~ | Fixed |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
@@ -234,8 +234,9 @@ The design notes below matter for the findings that follow:
 - **Problem:** `$testDir` is only assigned in the `if` branch. `Get-ChildItem -Path $null -Filter $Path` then searches the current directory, not `tests/`, and does not recurse.
 - **Fix:** Assign `$testDir` before the `if`, and add `-Recurse` in both branches.
 
-### ISS-021: `run-tests.sh` glob and summary message
+### ~~ISS-021: `run-tests.sh` glob and summary message~~
 
+- **Status:** Fixed (2026-12-07). `run-tests.sh` finds test files with `find`, so nested directories work on bash 3.2, and the summary counts failed files. `tests/tooling/test_run_tests.lua` runs a copy of the script against a fixture with a nested failing test.
 - **Location:** `run-tests.sh:17, 37`.
 - **Problems:**
   - Without `shopt -s globstar`, `tests/**/test_*.lua` matches only one directory level. The current layout happens to fit, but a nested test directory would be skipped silently. (`globstar` also requires bash 4+, and macOS ships bash 3.2, so `find` is the portable option.)

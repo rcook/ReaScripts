@@ -13,12 +13,14 @@ esac
 this_dir="$(cd "$(dirname "$0")" && pwd)"
 cd "$this_dir"
 
-shopt -s nullglob
-files=(tests/**/test_*.lua)
-shopt -u nullglob
+# find rather than tests/**/test_*.lua: ** needs globstar, which needs bash 4, and macOS ships bash 3.2
+files=()
+while IFS= read -r file; do
+  files+=("$file")
+done < <(find tests -type f -name 'test_*.lua' | sort)
 
 if [ ${#files[@]} -eq 0 ]; then
-  echo "No test files matching tests/test_*.lua"
+  echo "No test files named test_*.lua under tests/"
   exit 0
 fi
 
@@ -34,7 +36,7 @@ done
 if [ "$failed" -eq 0 ]; then
   echo -e "\033[32m${#files[@]} file(s), all tests passed\033[0m"
 else
-  echo -e "\033[31m${#files[@]} file(s), $failed tests failed\033[0m"
+  echo -e "\033[31m${#files[@]} file(s), $failed file(s) failed\033[0m"
 fi
 
 [ "$failed" -eq 0 ]
