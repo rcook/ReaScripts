@@ -1,7 +1,7 @@
 -- @metapackage
 -- @description Tempo Mapping
 -- @author Richard Cook
--- @version 0.09
+-- @version 0.10
 -- @about
 --  Actions for mapping tempo and time signatures for songs recorded without click track etc.
 -- @links
