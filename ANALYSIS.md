@@ -64,7 +64,7 @@ The design notes below matter for the findings that follow:
 | [ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match) | Medium | `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183` | Render deletes the chords when the chord and MIDI track names match | Open |
 | [ISS-025](#iss-025-per-item-timebase-is-not-checked) | Medium | `Tempo Mapping/lib/common.lua:107-123` | Per-item timebase is not checked | Open |
 | [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
-| [ISS-027](#iss-027-an-empty-track-name-resets-all-settings) | Low | `ChordTrack/lib/project_props.lua:33-55, 105-126` | An empty track name resets all settings | Open |
+| ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
 | [ISS-029](#iss-029-debuginfo-never-lists-loaded-packages) | Low | `Experimental/rcook_Experimental_DebugInfo.lua:62-65` | DebugInfo never lists loaded packages | Open |
 | [ISS-030](#iss-030-js_reascriptapi-required-but-never-used) | Low | `Tempo Mapping/lib/common.lua:44` | js_ReaScriptAPI required but never used | Open |
@@ -305,9 +305,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The user has confirmed the settings, but `getProps()` still returns nil, so *Render* asks for the track names again.
 - **Fix:** Save on `ACCEPTED_UNCHANGED` when nothing is saved yet, or compare against the saved props instead of the dialog's initial values.
 
-### ISS-027: An empty track name resets all settings
+### ~~ISS-027: An empty track name resets all settings~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-08). The Project settings dialog now trims both names. If either is empty, OK shows a message and the dialog stays open, so nothing is saved. The fake `ImGui_Text` now records its text. Regression tests are in `tests/chordtrack/test_project.lua` (`testEmptyChordTrackNameIsRejected`, `testBlankMidiTrackNameIsRejected`, `testEmptyNameCanBeCorrected`).
 - **Location:** `ChordTrack/lib/project_props.lua:33-55` (`setProp`) and `:105-126` (`getProps`).
 - **Problem:** The Project settings dialog accepts an empty chord or MIDI track name. `SetProjExtState` with an empty value deletes the key. `getProps()` returns nil whenever any key is missing.
 - **Impact:** Clearing one name throws away all three settings without telling the user. The actions then fall back to the defaults.

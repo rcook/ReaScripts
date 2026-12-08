@@ -3,7 +3,11 @@
 -- @author Richard Cook
 -- @version 0.0
 
+local StrUtil = require("lib.str_util")
+
 local Ui = {}
+
+local trim = StrUtil.trim
 
 if not reaper.ImGui_GetVersion then
   error("Missing dependency (ReaTeam Extensions | ReaImGui: ReaScript binding for Dear ImGui) - install using ReaPack")
@@ -13,6 +17,7 @@ local TITLE = "ChordTrack Project Settings"
 local CHORD_TRACK_NAME_LABEL = "Chord track"
 local MIDI_TRACK_NAME_LABEL = "MIDI track"
 local ALWAYS_PROMPT_TO_OVERWRITE_LABEL = "Always prompt to overwrite"
+local EMPTY_NAME_MESSAGE = "Please enter both a chord track name and a MIDI track name."
 local LABELS = {
   CHORD_TRACK_NAME_LABEL,
   MIDI_TRACK_NAME_LABEL,
@@ -35,6 +40,7 @@ function Ui.promptForProjectSettings(init_settings, on_done)
   local midi_track_name = init_settings.midi_track_name
   local always_prompt_to_overwrite = init_settings.always_prompt_to_overwrite
   local input_width = 220
+  local error_message = nil
 
   local function loop()
     local visible
@@ -66,20 +72,31 @@ function Ui.promptForProjectSettings(init_settings, on_done)
       reaper.ImGui_SameLine(ctx, label_x)
       _, always_prompt_to_overwrite = reaper.ImGui_Checkbox(ctx, "##always-prompt-to-overwrite", always_prompt_to_overwrite)
 
+      if error_message then
+        reaper.ImGui_Text(ctx, error_message)
+      end
+
       if reaper.ImGui_Button(ctx, "OK") then
-        window_open = false
-        local status
-        if chord_track_name == init_settings.chord_track_name and midi_track_name == init_settings.midi_track_name and always_prompt_to_overwrite == init_settings.always_prompt_to_overwrite then
-          status = Ui.Status.ACCEPTED_UNCHANGED
+        local new_chord_track_name = trim(chord_track_name)
+        local new_midi_track_name = trim(midi_track_name)
+        -- Saving an empty name would delete its key, and then all the settings would be lost
+        if new_chord_track_name == "" or new_midi_track_name == "" then
+          error_message = EMPTY_NAME_MESSAGE
         else
-          status = Ui.Status.ACCEPTED
+          window_open = false
+          local status
+          if new_chord_track_name == init_settings.chord_track_name and new_midi_track_name == init_settings.midi_track_name and always_prompt_to_overwrite == init_settings.always_prompt_to_overwrite then
+            status = Ui.Status.ACCEPTED_UNCHANGED
+          else
+            status = Ui.Status.ACCEPTED
+          end
+          result = {
+            status = status,
+            chord_track_name = new_chord_track_name,
+            midi_track_name = new_midi_track_name,
+            always_prompt_to_overwrite = always_prompt_to_overwrite
+          }
         end
-        result = {
-          status = status,
-          chord_track_name = chord_track_name,
-          midi_track_name = midi_track_name,
-          always_prompt_to_overwrite = always_prompt_to_overwrite
-        }
       end
 
       if reaper.ImGui_Button(ctx, "Clear") then

@@ -114,4 +114,60 @@ function TestProject:testCollapsedWindow()
   lu.assertEquals(#state.deferred, 0)
 end
 
+-- ISS-027: an empty name used to be saved, which deletes its key, so getProps() then discarded all the settings
+local EMPTY_NAME_MESSAGE = "Please enter both a chord track name and a MIDI track name."
+
+local function shownTexts(state)
+  local shown = {}
+  for _, text in ipairs(state.imgui.texts) do shown[text] = true end
+  return shown
+end
+
+function TestProject:testEmptyChordTrackNameIsRejected()
+  local state = makeReaper({
+    { inputs = { ["##chord-track-name"] = "" } },
+    { clicks = { "OK" } },
+    { close = true }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state, savedProps())
+  lu.assertTrue(shownTexts(state)[EMPTY_NAME_MESSAGE])
+end
+
+function TestProject:testBlankMidiTrackNameIsRejected()
+  local state = makeReaper({
+    { inputs = { ["##midi-track-name"] = "   " } },
+    { clicks = { "OK" } },
+    { close = true }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state, savedProps())
+  lu.assertTrue(shownTexts(state)[EMPTY_NAME_MESSAGE])
+end
+
+function TestProject:testEmptyNameCanBeCorrected()
+  local state = makeReaper({
+    { inputs = { ["##chord-track-name"] = "" } },
+    { clicks = { "OK" } },
+    { inputs = { ["##chord-track-name"] = " Fixed " } },
+    { clicks = { "OK" } }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
+    ["ChordTrackName"] = "Fixed",
+    ["MidiTrackName"] = "SavedMidi",
+    ["AlwaysPromptToOverwrite"] = "##false##"
+  })
+  lu.assertEquals(#state.deferred, 0)
+end
+
 os.exit(lu.LuaUnit.run())

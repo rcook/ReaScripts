@@ -41,7 +41,8 @@ function FakeReaper.make(opts)
       -- Functions queued by reaper.defer, run by _runDeferred
       deferred = {},
       -- ImGui script: frames[n] = { inputs = { [label] = value }, clicks = { label, ... }, close = bool, collapsed = bool }
-      imgui = { frames = {}, frame = 1, begin_stack = {} }
+      -- texts records every ImGui_Text call, in order
+      imgui = { frames = {}, frame = 1, begin_stack = {}, texts = {} }
     }
   }
 
@@ -547,6 +548,7 @@ function FakeReaper.make(opts)
     end
     obj["ImGui_Text"] = function(ctx, text, ...)
       assert(select("#", ...) == 0)
+      table.insert(me.state.imgui.texts, text)
     end
     obj["ImGui_GetVersion"] = function(...)
       assert(select("#", ...) == 0)
