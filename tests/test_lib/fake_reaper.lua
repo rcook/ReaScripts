@@ -554,7 +554,7 @@ function FakeReaper.make(opts)
         return errValue
       end
       local value = getProject(proj).sws_config[varName]
-      if not Maths.is_integer(value) then
+      if not Maths.isInteger(value) then
         return errValue
       end
       return value

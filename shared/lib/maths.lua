@@ -9,18 +9,18 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 
 local Maths = {}
 
-function Maths.to_integer(obj)
+function Maths.toInteger(obj)
   local value = math.tointeger(obj)
-  assert(Maths.is_integer(value))
+  assert(Maths.isInteger(value))
   return value
 end
 
-function Maths.is_number(obj)
+function Maths.isNumber(obj)
   return type(obj) == "number"
 end
 
-function Maths.is_integer(obj)
-  return Maths.is_number(obj) and math.tointeger(obj) == obj
+function Maths.isInteger(obj)
+  return Maths.isNumber(obj) and math.tointeger(obj) == obj
 end
 
 return Maths

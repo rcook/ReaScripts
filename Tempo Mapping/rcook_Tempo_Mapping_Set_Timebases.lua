@@ -18,7 +18,7 @@ local function main(ctx)
   end
 
   reaper.SelectAllMediaItems(ctx.project_id, true)
-  Common.run_action_command(ctx.project_id, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  Common.runActionCommand(ctx.project_id, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
 
   reaper.UpdateTimeline()
 

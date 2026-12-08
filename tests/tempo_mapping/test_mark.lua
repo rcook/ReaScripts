@@ -78,7 +78,7 @@ function TestMark:testTempoFormulaCompoundMeter()
   lu.assertEquals(summary(self.project.tempo_markers[1]), { 100.0, 105.0, 7, 8 })
 end
 
--- ISS-001: an existing marker elsewhere used to crash with "attempt to call a nil value (global 'format_time')"
+-- ISS-001: an existing marker elsewhere used to crash with "attempt to call a nil value (global 'formatTime')"
 function TestMark:testExistingMarkerElsewhere()
   self.project.tempo_markers = { marker(50.0, 90, 3, 4) }
   self:respond("4,4")

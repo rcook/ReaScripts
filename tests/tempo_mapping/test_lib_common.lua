@@ -21,20 +21,20 @@ function TestCommon:tearDown()
   end
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_no_tracks()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_no_tracks()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0
   project.sws_config["tempoenvtimelock"] = 0
 
-  Common.check_project_configured_for_tempo_mapping(0)
+  Common.checkProjectConfiguredForTempoMapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_no_items()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
@@ -44,13 +44,13 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_no_items()
     { items = {} }
   }
 
-  Common.check_project_configured_for_tempo_mapping(0)
+  Common.checkProjectConfiguredForTempoMapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_valid_items()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
@@ -80,17 +80,17 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_valid_items(
     }
   }
 
-  Common.check_project_configured_for_tempo_mapping(0)
+  Common.checkProjectConfiguredForTempoMapping(0)
 
   lu.assertEquals(#state.alert_messages, 0)
   lu.assertEquals(#state.console_messages, 0)
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_fails_1()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local ok, e = pcall(function()
-    Common.check_project_configured_for_tempo_mapping(0)
+    Common.checkProjectConfiguredForTempoMapping(0)
   end)
 
   lu.assertFalse(ok, string.format("Failed: %s", e))
@@ -101,7 +101,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_1()
 end
 
 -- ISS-019: the instructions used to name a script that no longer exists
-function TestCommon:test_check_project_configured_for_tempo_mapping_names_set_timebases_action()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_names_set_timebases_action()
   local f = assert(io.open(BASE .. "../../Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua"))
   local description = f:read("a"):match("%-%- @description ([^\r\n]+)")
   f:close()
@@ -109,13 +109,13 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_names_set_ti
 
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
-  pcall(Common.check_project_configured_for_tempo_mapping, 0)
+  pcall(Common.checkProjectConfiguredForTempoMapping, 0)
 
   lu.assertEquals(#state.alert_messages, 1)
   lu.assertStrContains(state.alert_messages[1], "\"" .. description .. "\"")
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_fails_2()
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
@@ -133,7 +133,7 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_fails_2()
   }
 
   local ok, e = pcall(function()
-    Common.check_project_configured_for_tempo_mapping(0)
+    Common.checkProjectConfiguredForTempoMapping(0)
   end)
 
   lu.assertFalse(ok, string.format("Failed: %s", e))
@@ -152,12 +152,12 @@ local function checkMidiItemChunk(chunk)
   project.tracks = {
     { items = { { rppxml_state = chunk, takes = { { type = "midi" }, { type = "midi" } } } } }
   }
-  local ok, e = pcall(Common.check_project_configured_for_tempo_mapping, 0)
+  local ok, e = pcall(Common.checkProjectConfiguredForTempoMapping, 0)
   return ok, tostring(e), state
 end
 
 -- ISS-014: a MIDI item without an IGNTEMPO line used to count as ignoring project tempo
-function TestCommon:test_check_project_configured_for_tempo_mapping_missing_igntempo()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_missing_igntempo()
   local ok, e, state = checkMidiItemChunk("<SOURCE MIDI\nHASDATA 1 960 QN\n>")
   lu.assertFalse(ok)
   lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
@@ -165,13 +165,13 @@ function TestCommon:test_check_project_configured_for_tempo_mapping_missing_ignt
 end
 
 -- ISS-014: "[0|1]" also matched "|", which then failed an assert instead of reporting the problem
-function TestCommon:test_check_project_configured_for_tempo_mapping_odd_igntempo()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_odd_igntempo()
   local ok, e = checkMidiItemChunk("IGNTEMPO |")
   lu.assertFalse(ok)
   lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
 end
 
-function TestCommon:test_check_project_configured_for_tempo_mapping_igntempo_per_take()
+function TestCommon:testCheckProjectConfiguredForTempoMapping_igntempo_per_take()
   lu.assertTrue((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 1 90 3 4")))
   lu.assertFalse((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 0 90 3 4")))
 end

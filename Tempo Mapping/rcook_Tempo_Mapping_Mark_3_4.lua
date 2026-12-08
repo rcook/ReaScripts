@@ -9,4 +9,4 @@ package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]
 
 local Common = require("lib/common")
 
-Common.run("Mark Measure", Common.mark_measure_action)
+Common.run("Mark Measure", Common.markMeasureAction)

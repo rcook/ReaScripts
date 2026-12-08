@@ -11,9 +11,9 @@ local Maths = require("lib/maths")
 
 local Common = {}
 
-local is_integer = Maths.is_integer
-local is_number = Maths.is_number
-local to_integer = Maths.to_integer
+local isInteger = Maths.isInteger
+local isNumber = Maths.isNumber
+local toInteger = Maths.toInteger
 
 local EXIT_MARKER = "[EXIT]"
 -- Returned by the xpcall handler for Common.exit. Not nil: Lua 5.5 replaces a nil error object with "<no error object>"
@@ -30,7 +30,7 @@ local VALID_TIME_SIG_DENOMS = {
 }
 
 function Common.run(title, main)
-  local function on_terminated(e)
+  local function onTerminated(e)
     local s = tostring(e)
     if s:sub(-#EXIT_MARKER) == EXIT_MARKER then
       return EXIT_SENTINEL
@@ -40,7 +40,7 @@ function Common.run(title, main)
   end
 
   -- Dependency checks run inside xpcall so that Common.exit is handled like any other exit
-  local function checked_main(ctx)
+  local function checkedMain(ctx)
     if not reaper.APIExists("SNM_GetIntConfigVarEx") then
       Common.exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
     end
@@ -60,7 +60,7 @@ function Common.run(title, main)
     script_title = SCRIPT_TITLE
   }
 
-  local status, result = xpcall(checked_main, on_terminated, ctx)
+  local status, result = xpcall(checkedMain, onTerminated, ctx)
   if status then
     return result
   end
@@ -93,10 +93,10 @@ function Common.abort(obj)
   error(tostring(obj))
 end
 
-function Common.check_project_configured_for_tempo_mapping(project_id)
-  assert(is_integer(project_id))
+function Common.checkProjectConfiguredForTempoMapping(project_id)
+  assert(isInteger(project_id))
 
-  local function is_midi_media_item(media_item)
+  local function isMidiMediaItem(media_item)
     local take_count = reaper.CountTakes(media_item)
     for i = 0, take_count - 1 do
       -- reaper.GetMediaItemTake will return nil if take is empty
@@ -108,8 +108,8 @@ function Common.check_project_configured_for_tempo_mapping(project_id)
     return false
   end
 
-  local function media_item_ignores_project_tempo(media_item)
-    if not is_midi_media_item(media_item) then
+  local function mediaItemIgnoresProjectTempo(media_item)
+    if not isMidiMediaItem(media_item) then
       return true
     end
 
@@ -126,11 +126,11 @@ function Common.check_project_configured_for_tempo_mapping(project_id)
     return found
   end
 
-  local function all_media_items_ignore_project_tempo(proj)
+  local function allMediaItemsIgnoreProjectTempo(proj)
     local media_item_count = reaper.CountMediaItems(proj)
     for i = 0, media_item_count - 1 do
       local media_item = reaper.GetMediaItem(proj, i)
-      if not media_item_ignores_project_tempo(media_item) then
+      if not mediaItemIgnoresProjectTempo(media_item) then
         return false
       end
     end
@@ -147,36 +147,36 @@ function Common.check_project_configured_for_tempo_mapping(project_id)
     Common.exit("Timebase for tempo/time signature envelope must be set to \"Time\". " .. INSTRUCTIONS)
   end
 
-  if not all_media_items_ignore_project_tempo(project_id) then
+  if not allMediaItemsIgnoreProjectTempo(project_id) then
     Common.exit("One or more MIDI media items does not ignore project tempo. " .. INSTRUCTIONS)
   end
 end
 
-function Common.format_time(pos)
+function Common.formatTime(pos)
   return reaper.format_timestr_pos(pos, "", -1)
 end
 
-function Common.is_time_sig_num(value)
-  return is_integer(value) and value >= 1
+function Common.isTimeSigNum(value)
+  return isInteger(value) and value >= 1
 end
 
-function Common.is_time_sig_denom(value)
-  return is_integer(value) and VALID_TIME_SIG_DENOMS[value] ~= nil
+function Common.isTimeSigDenom(value)
+  return isInteger(value) and VALID_TIME_SIG_DENOMS[value] ~= nil
 end
 
-function Common.to_time_sig_num(obj)
-  local value = to_integer(obj)
-  assert(Common.is_time_sig_num(value))
+function Common.toTimeSigNum(obj)
+  local value = toInteger(obj)
+  assert(Common.isTimeSigNum(value))
   return value
 end
 
-function Common.to_time_sig_denom(obj)
-  local value = to_integer(obj)
-  assert(Common.is_time_sig_denom(value))
+function Common.toTimeSigDenom(obj)
+  local value = toInteger(obj)
+  assert(Common.isTimeSigDenom(value))
   return value
 end
 
-function Common.get_user_inputs(inputs)
+function Common.getUserInputs(inputs)
   local captions_csv = ""
   local values_csv = ""
   local results_regex = "^"
@@ -205,7 +205,7 @@ function Common.get_user_inputs(inputs)
   end
 end
 
-function Common.run_action_command(project_id, command_name)
+function Common.runActionCommand(project_id, command_name)
   local command_id = reaper.NamedCommandLookup(command_name, 0, project_id)
   if command_id == 0 then
     Common.abort("NamedCommandLookup failed for command " .. command_name)
@@ -214,7 +214,7 @@ function Common.run_action_command(project_id, command_name)
   reaper.Main_OnCommandEx(command_id, 0, project_id)
 end
 
-function Common.parse_user_integer(s, label, validator)
+function Common.parseUserInteger(s, label, validator)
   label = label or "Value"
 
   if s == "" then
@@ -241,8 +241,8 @@ function Common.confirm(s)
   return reaper.ShowMessageBox(s, SCRIPT_TITLE, 1) == 1
 end
 
-function Common.delete_all_tempo_time_sig_markers(project_id)
-  assert(is_integer(project_id))
+function Common.deleteTempoTimeSigMarkers(project_id)
+  assert(isInteger(project_id))
 
   for i = reaper.CountTempoTimeSigMarkers(project_id) - 1, 0, -1 do
     local status, _, _, _, _, _, _, _ = reaper.GetTempoTimeSigMarker(project_id, i)
@@ -251,9 +251,9 @@ function Common.delete_all_tempo_time_sig_markers(project_id)
   end
 end
 
-function Common.get_tempo_time_sig_marker(project_id, time)
-  assert(is_integer(project_id))
-  assert(is_number(time))
+function Common.getTempoTimeSigMarker(project_id, time)
+  assert(isInteger(project_id))
+  assert(isNumber(time))
 
   for i = 0, reaper.CountTempoTimeSigMarkers(project_id) - 1 do
     local status, marker_time, _, _, _, _, _, _ = reaper.GetTempoTimeSigMarker(project_id, i)
@@ -263,7 +263,7 @@ function Common.get_tempo_time_sig_marker(project_id, time)
       return { marker_id = i, is_fuzzy = false }
     end
 
-    if Common.format_time(marker_time) == Common.format_time(time) then
+    if Common.formatTime(marker_time) == Common.formatTime(time) then
       return { marker_id = i, is_fuzzy = true }
     end
 
@@ -271,20 +271,20 @@ function Common.get_tempo_time_sig_marker(project_id, time)
   return nil
 end
 
-function Common.create_measure_tempo_time_sig_marker(project_id, start_time, end_time, time_sig_num, time_sig_denom)
-  assert(is_integer(project_id))
-  assert(is_number(start_time))
-  assert(is_number(end_time))
-  assert(Common.is_time_sig_num(time_sig_num))
-  assert(Common.is_time_sig_denom(time_sig_denom))
+function Common.createMeasureTempoTimeSigMarker(project_id, start_time, end_time, time_sig_num, time_sig_denom)
+  assert(isInteger(project_id))
+  assert(isNumber(start_time))
+  assert(isNumber(end_time))
+  assert(Common.isTimeSigNum(time_sig_num))
+  assert(Common.isTimeSigDenom(time_sig_denom))
   assert(end_time > start_time)
 
-  Common.check_project_configured_for_tempo_mapping(project_id)
+  Common.checkProjectConfiguredForTempoMapping(project_id)
 
   local len = end_time - start_time
   local tempo = 240.0 / len / (time_sig_denom / time_sig_num)
 
-  local result = Common.get_tempo_time_sig_marker(project_id, start_time)
+  local result = Common.getTempoTimeSigMarker(project_id, start_time)
   if result ~= nil then
     if result.is_fuzzy then
       if not Common.confirm("There is a tempo/time signature marker nearby: continue?") then
@@ -298,18 +298,18 @@ function Common.create_measure_tempo_time_sig_marker(project_id, start_time, end
   assert(reaper.SetTempoTimeSigMarker(project_id, -1, start_time, -1, -1, tempo, time_sig_num, time_sig_denom, 0))
 end
 
-function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
-  assert(time_sig_num == nil or Common.is_time_sig_num(time_sig_num))
-  assert(time_sig_denom == nil or Common.is_time_sig_denom(time_sig_denom))
+function Common.markMeasureAction(ctx, time_sig_num, time_sig_denom)
+  assert(time_sig_num == nil or Common.isTimeSigNum(time_sig_num))
+  assert(time_sig_denom == nil or Common.isTimeSigDenom(time_sig_denom))
 
   -- Only the filename suffix counts, e.g. "rcook_Tempo_Mapping_Mark_6_8.lua", not digits in directory names
   local time_sig_num_str, time_sig_denom_str = ctx.script_path:match("_(%d+)_(%d+)%.lua$")
 
   if time_sig_num == nil then
-    time_sig_num = Common.to_time_sig_num(time_sig_num_str)
+    time_sig_num = Common.toTimeSigNum(time_sig_num_str)
   end
   if time_sig_denom == nil then
-    time_sig_denom = Common.to_time_sig_denom(time_sig_denom_str)
+    time_sig_denom = Common.toTimeSigDenom(time_sig_denom_str)
   end
 
   local start_time, end_time = reaper.GetSet_LoopTimeRange2(ctx.project_id, false, false, 0, 0, false)
@@ -318,7 +318,7 @@ function Common.mark_measure_action(ctx, time_sig_num, time_sig_denom)
     Common.exit("Selected time range is empty")
   end
 
-  Common.create_measure_tempo_time_sig_marker(
+  Common.createMeasureTempoTimeSigMarker(
     ctx.project_id,
     start_time,
     end_time,
