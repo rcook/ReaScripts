@@ -1,6 +1,6 @@
 # Code Analysis: rcook ReaScripts
 
-Analysis date: 2026-12-07 (branch `dev`, commit `48a53ba`). Line numbers for open issues are updated to the working tree after the luacheck change; fixed issues keep their original line numbers.
+Analysis date: 2026-12-07 (branch `dev`, commit `48a53ba`). Line numbers for open issues are updated to the working tree after the luacheck change; fixed issues keep their original line numbers. A second pass on 2026-12-08 (branch `dev`, commit `1735ebc`) added ISS-023 to ISS-031.
 
 ## 1. Summary
 
@@ -10,6 +10,8 @@ Even so, the analysis found **22 bugs** (`ISS-001` to `ISS-022`). The most serio
 
 - **Undefined globals in Tempo Mapping** (ISS-001 to ISS-005, **now fixed**, see the table below). Several functions call helpers such as `format_time`, `exit`, `confirm` and `abort` as globals, but they only exist as `Common.*` fields. *Mark measure* crashes as soon as the project already contains a tempo marker at a different position. The tests miss this because the fake REAPER never reports any markers.
 - **Flat-root chords are misparsed** (ISS-006, **now fixed**). `Bb9`, `Eb6`, `Ab13` and similar chords are read as a *natural* root plus a flat extension. For example, `Bb9` renders as B + b9 instead of B♭ dominant 9.
+
+The second pass found **9 more bugs** (`ISS-023` to `ISS-031`). The most serious are wrong notes for `min`/`maj` extended chords (ISS-023), *Render* deleting the chord items when the chord and MIDI track names match (ISS-024), and the timebase check ignoring per-item timebases (ISS-025).
 
 Most of these would have been caught by a linter for undefined globals (`luacheck`) and by running the tests in CI. Today CI only runs `reapack-index --check`. See [§6](#6-recommendations).
 
@@ -58,6 +60,15 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given)~~ | ~~Low~~ | ~~`run-tests.ps1:10-15`~~ | ~~`$testDir` undefined when `-Path` is given~~ | Fixed |
 | ~~[ISS-021](#iss-021-run-testssh-glob-and-summary-message)~~ | ~~Low~~ | ~~`run-tests.sh:17, 37`~~ | ~~`**` without `globstar`; misleading failure count message~~ | Fixed |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
+| [ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads) | Medium | `ChordTrack/lib/music.lua:12-44` | `min`/`maj` aliases only work for triads | Open |
+| [ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match) | Medium | `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183` | Render deletes the chords when the chord and MIDI track names match | Open |
+| [ISS-025](#iss-025-per-item-timebase-is-not-checked) | Medium | `Tempo Mapping/lib/common.lua:107-123` | Per-item timebase is not checked | Open |
+| [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
+| [ISS-027](#iss-027-an-empty-track-name-resets-all-settings) | Low | `ChordTrack/lib/project_props.lua:33-55, 105-126` | An empty track name resets all settings | Open |
+| [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
+| [ISS-029](#iss-029-debuginfo-never-lists-loaded-packages) | Low | `Experimental/rcook_Experimental_DebugInfo.lua:62-65` | DebugInfo never lists loaded packages | Open |
+| [ISS-030](#iss-030-js_reascriptapi-required-but-never-used) | Low | `Tempo Mapping/lib/common.lua:44` | js_ReaScriptAPI required but never used | Open |
+| [ISS-031](#iss-031-delete-markers-does-not-confirm) | Low | `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11` | *Delete markers* does not confirm | Open |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
 
@@ -252,6 +263,87 @@ The design notes below matter for the findings that follow:
 - **Impact:** None on REAPER today, because REAPER embeds Lua 5.4. Under Lua 5.5, every silent-exit path shows a `<no error object>` script error, including cancel, invalid input, empty selection and the "nearby marker" prompt. That's why 5 tests in `tests/tempo_mapping/test_mark.lua` fail when run on 5.5. It would also break the scripts if REAPER ever moves to 5.5.
 - **Repro:** `lua5.5 -e 'print(xpcall(function() error("x") end, function() return nil end))'` prints `false <no error object>`. On 5.4 it prints `false nil`.
 - **Fix:** Don't rely on a `nil` error value. Have the handler return a unique sentinel table for exits, and compare against it with `result ~= EXIT_SENTINEL`.
+
+### ISS-023: `min` and `maj` aliases only work for triads
+
+- **Status:** Open.
+- **Location:** `ChordTrack/lib/music.lua:12-44` (`CHORD_FORMULAS`).
+- **Problem:** `min` and `maj` are core entries, but only as triads. The longest-prefix match takes `min` or `maj` and hands the rest to the extension parser. Extensions are add-tones, so the 7th is lost, and `7` is not an extension token at all:
+
+  | Input | Expected | Actual (MIDI) | Interpreted as |
+  |---|---|---|---|
+  | `Cmin7` | C E♭ G B♭ | `nil` | rejected |
+  | `Cmin9` | C E♭ G B♭ D | `60 63 67 74` | Cm add9 |
+  | `Cmin11` | C E♭ G B♭ D F | `60 63 67 77` | Cm add11 |
+  | `Cmaj11` | C E G B D F | `60 64 67 77` | C add11 |
+
+  `Cm9` and `Cmaj9` are correct, so `Cmin9` and `Cm9` give different chords.
+- **Impact:** *Render* writes wrong notes for common spellings, with no error.
+- **Fix:** Treat `min` as an alias of `m` before the core lookup, so every `m*` formula also works as `min*`. Add a `maj11` formula.
+
+### ISS-024: Render deletes the chords when the chord and MIDI track names match
+
+- **Status:** Open.
+- **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183`.
+- **Problem:** `getTrackByName(props.midi_track_name)` returns the chord track when both names are the same. *Render* then collects the chord items as the "old items" to replace, and deletes them after it creates the MIDI item.
+- **Impact:** The chord track loses all its chord items. Undo restores them. When *Always prompt to overwrite* is off, there is no prompt first.
+- **Fix:** Reject equal names in *Render*, in the Project settings dialog, and in Render's prompt.
+
+### ISS-025: Per-item timebase is not checked
+
+- **Status:** Open.
+- **Location:** `Tempo Mapping/lib/common.lua:107-123` (`mediaItemIgnoresProjectTempo`), and `rcook_Tempo_Mapping_Set_Timebases.lua`.
+- **Problem:** Any item that is not MIDI passes the check, on the assumption that the project timebase (`itemtimelock`) controls it. But an item can override the project timebase (`C_BEATATTACHMODE` 1 or 2 means Beats). *Set timebases* does not reset it either.
+- **Impact:** Audio items with a Beats timebase move or stretch when *Mark* adds tempo markers. That is the outcome the check exists to prevent.
+- **Fix:** Have the check also fail on items whose `C_BEATATTACHMODE` is not -1 (project default) or 0 (time). Have *Set timebases* set it to -1 or 0.
+
+### ISS-026: OK on the default settings saves nothing
+
+- **Status:** Open.
+- **Location:** `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72`.
+- **Problem:** With no saved settings, the dialog opens on `Constants.DEFAULT_PROJECT_PROPS`. Clicking OK without changes returns `ACCEPTED_UNCHANGED`, which only logs.
+- **Impact:** The user has confirmed the settings, but `getProps()` still returns nil, so *Render* asks for the track names again.
+- **Fix:** Save on `ACCEPTED_UNCHANGED` when nothing is saved yet, or compare against the saved props instead of the dialog's initial values.
+
+### ISS-027: An empty track name resets all settings
+
+- **Status:** Open.
+- **Location:** `ChordTrack/lib/project_props.lua:33-55` (`setProp`) and `:105-126` (`getProps`).
+- **Problem:** The Project settings dialog accepts an empty chord or MIDI track name. `SetProjExtState` with an empty value deletes the key. `getProps()` returns nil whenever any key is missing.
+- **Impact:** Clearing one name throws away all three settings without telling the user. The actions then fall back to the defaults.
+- **Fix:** Reject empty names (after trimming) before saving.
+
+### ISS-028: Invalid chord names are reported only in debug mode
+
+- **Status:** Open.
+- **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:105` (`readChords`).
+- **Problem:** A chord item whose name doesn't parse is skipped, with only a `debugLog`.
+- **Impact:** A typo leaves a silent gap in the rendered MIDI.
+- **Fix:** Collect the invalid names and report them to the user, for example in a message box after rendering or as a prompt before it.
+
+### ISS-029: DebugInfo never lists loaded packages
+
+- **Status:** Open.
+- **Location:** `Experimental/rcook_Experimental_DebugInfo.lua:62-65`.
+- **Problem:** `package.loaded` is keyed by module name, so `#package.loaded` is always 0 and the loop never runs.
+- **Impact:** The output always shows `#package.loaded=0`, which is the line that should help diagnose module-loading problems.
+- **Fix:** Collect the keys with `pairs`, sort them, and print them.
+
+### ISS-030: js_ReaScriptAPI required but never used
+
+- **Status:** Open.
+- **Location:** `Tempo Mapping/lib/common.lua:44`.
+- **Problem:** `Common.run` exits unless `JS_Dialog_BrowseForSaveFile` exists, but no script calls any `JS_*` function.
+- **Impact:** Users without js_ReaScriptAPI can't run any Tempo Mapping action, for no reason.
+- **Fix:** Remove the check.
+
+### ISS-031: *Delete markers* does not confirm
+
+- **Status:** Open.
+- **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11`.
+- **Problem:** The action deletes every tempo and time signature marker straight away. It has no undo block either (see §4).
+- **Impact:** One misclick in the action list wipes a whole tempo map.
+- **Fix:** Show the marker count and ask for confirmation first. Wrap the deletion in an undo block.
 
 ## 4. Code quality issues
 
