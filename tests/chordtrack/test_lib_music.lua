@@ -91,6 +91,15 @@ function TestMusic_parseChord_Qualities:test_m11()           lu.assertEquals(pc(
 function TestMusic_parseChord_Qualities:test_m13()           lu.assertEquals(pc("Cm13"),   {60, 63, 67, 70, 74, 81}) end
 function TestMusic_parseChord_Qualities:test_maj13()         lu.assertEquals(pc("Cmaj13"), {60, 64, 67, 71, 74, 81}) end
 function TestMusic_parseChord_Qualities:test_13_with_tension() lu.assertEquals(pc("C13(b9)"), {60, 64, 67, 70, 73, 74, 81}) end
+-- ISS-023: "min" and "maj" used to be triads only, so "Cmin9" was Cm add9 and "Cmin7" was rejected
+function TestMusic_parseChord_Qualities:test_min_matches_m_for_every_quality()
+  for _, q in ipairs({"", "6", "7", "7b5", "9", "11", "13", "7b9", "(add9)"}) do
+    lu.assertEquals(pc("Cmin" .. q), pc("Cm" .. q), "Cmin" .. q)
+    lu.assertNotNil(pc("Cmin" .. q), "Cmin" .. q)
+  end
+end
+function TestMusic_parseChord_Qualities:test_min7_slash()    lu.assertEquals(pc("Amin7/G"), {55, 69, 72, 76}) end
+function TestMusic_parseChord_Qualities:test_maj11()         lu.assertEquals(pc("Cmaj11"), {60, 64, 67, 71, 74, 77}) end
 function TestMusic_parseChord_Qualities:test_add11_and_add13_stay_triads()
   lu.assertEquals(pc("Cadd11"), {60, 64, 67, 77})
   lu.assertEquals(pc("Cadd13"), {60, 64, 67, 81})

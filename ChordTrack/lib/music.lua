@@ -12,8 +12,7 @@ local trim = StrUtil.trim
 local CHORD_FORMULAS = {
   [""]        = {0, 4, 7},         -- Major Triad (default)
   ["maj"]     = {0, 4, 7},         -- Major Triad (default)
-  ["m"]       = {0, 3, 7},         -- Minor Triad
-  ["min"]     = {0, 3, 7},
+  ["m"]       = {0, 3, 7},         -- Minor Triad ("min" is read as "m")
   ["dim"]     = {0, 3, 6},         -- Diminished
   ["aug"]     = {0, 4, 8},         -- Augmented
   ["sus2"]    = {0, 2, 7},         -- Suspended 2nd
@@ -35,6 +34,7 @@ local CHORD_FORMULAS = {
 
   ["11"]      = {0, 4, 7, 10, 14, 17}, -- Dominant 11th
   ["m11"]     = {0, 3, 7, 10, 14, 17}, -- Minor 11th
+  ["maj11"]   = {0, 4, 7, 11, 14, 17}, -- Major 11th
 
   -- 13th chords omit the 11th, which clashes with the 3rd
   ["13"]      = {0, 4, 7, 10, 14, 21}, -- Dominant 13th
@@ -136,6 +136,11 @@ end
 local function parseCoreAndExtensions(suffix_str)
   suffix_str = suffix_str or ""
   suffix_str = trim(suffix_str)
+
+  -- "min" is an alias of "m", so that every minor quality also accepts it: "Cmin9" is "Cm9"
+  if suffix_str:sub(1, 3) == "min" then
+    suffix_str = "m" .. suffix_str:sub(4)
+  end
 
   -- Find the longest key that matches at the start of suffix_str.
   -- CORE_KEYS is sorted longest-first, so the first hit wins.

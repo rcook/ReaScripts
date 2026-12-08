@@ -60,7 +60,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-020](#iss-020-run-testsps1-testdir-undefined-when--path-is-given)~~ | ~~Low~~ | ~~`run-tests.ps1:10-15`~~ | ~~`$testDir` undefined when `-Path` is given~~ | Fixed |
 | ~~[ISS-021](#iss-021-run-testssh-glob-and-summary-message)~~ | ~~Low~~ | ~~`run-tests.sh:17, 37`~~ | ~~`**` without `globstar`; misleading failure count message~~ | Fixed |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
-| [ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads) | Medium | `ChordTrack/lib/music.lua:12-44` | `min`/`maj` aliases only work for triads | Open |
+| ~~[ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads)~~ | ~~Medium~~ | ~~`ChordTrack/lib/music.lua:12-44`~~ | ~~`min`/`maj` aliases only work for triads~~ | Fixed |
 | [ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match) | Medium | `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183` | Render deletes the chords when the chord and MIDI track names match | Open |
 | [ISS-025](#iss-025-per-item-timebase-is-not-checked) | Medium | `Tempo Mapping/lib/common.lua:107-123` | Per-item timebase is not checked | Open |
 | [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
@@ -264,9 +264,9 @@ The design notes below matter for the findings that follow:
 - **Repro:** `lua5.5 -e 'print(xpcall(function() error("x") end, function() return nil end))'` prints `false <no error object>`. On 5.4 it prints `false nil`.
 - **Fix:** Don't rely on a `nil` error value. Have the handler return a unique sentinel table for exits, and compare against it with `result ~= EXIT_SENTINEL`.
 
-### ISS-023: `min` and `maj` aliases only work for triads
+### ~~ISS-023: `min` and `maj` aliases only work for triads~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-08). A `min` prefix is now read as `m`, so every minor quality also accepts `min` (`Cmin7`, `Cmin9`, `Cmin7b5`, ...), and a `maj11` formula was added. `docs/chordtrack.md` no longer lists `Cmin7` as unsupported. Regression tests are in `tests/chordtrack/test_lib_music.lua` (`test_min_matches_m_for_every_quality`, `test_min7_slash`, `test_maj11`).
 - **Location:** `ChordTrack/lib/music.lua:12-44` (`CHORD_FORMULAS`).
 - **Problem:** `min` and `maj` are core entries, but only as triads. The longest-prefix match takes `min` or `maj` and hands the rest to the extension parser. Extensions are add-tones, so the 7th is lost, and `7` is not an extension token at all:
 

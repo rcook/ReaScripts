@@ -25,9 +25,9 @@ A chord name is made up of:
 
    | Quality | Examples |
    |---|---|
-   | Triads | `C` or `Cmaj` (major), `Cm` or `Cmin` (minor), `Cdim`, `Caug`, `Csus2`, `Csus4` |
+   | Triads | `C` or `Cmaj` (major), `Cm` or `Cmin` (minor; `min` can replace `m` in every quality, e.g. `Cmin7`), `Cdim`, `Caug`, `Csus2`, `Csus4` |
    | Sevenths | `C7`, `Cm7`, `Cmaj7` or `CM7`, `Cdim7`, `Cm7b5`, `C7sus2`, `C7sus4` |
-   | Ninths and beyond | `C9`, `Cmaj9`, `Cm9`, `C9sus4`, `C11`, `Cm11`, `C13`, `Cmaj13`, `Cm13`, `C13sus4` |
+   | Ninths and beyond | `C9`, `Cmaj9`, `Cm9`, `C9sus4`, `C11`, `Cm11`, `Cmaj11`, `C13`, `Cmaj13`, `Cm13`, `C13sus4` |
 
 3. **Extensions** (optional): one or more of `2`, `6`, `b6`, `9`, `b9`, `#9`, `11`, `b11`, `#11`, `13`, `b13`, `#13`, or an `add` form: `add2`, `add4`, `add6`, `add9`, `add11`, `add13`. Extensions follow the quality directly, e.g. `C6`, `Cmaj7b9`, `C7#9`, `Cm7b9add13`, `C6add9`.
 4. **Tensions in parentheses** (optional): extensions listed in brackets and added to the chord in front of them, separated by commas or spaces, e.g. `C7(b9)`, `C7(b9,#11)`, `C7(b9 #11)`, `Cm(add9)`.
@@ -44,7 +44,7 @@ The same applies to sharps when that reads more clearly, e.g. `Cadd#11` or `C(#1
 
 ### Known limitations
 
-* Not supported: power chords (`C5`), bare `sus` (`Csus`; write `Csus4`), altered fifths (`C7#5`, `C7b5`), `min` with a seventh (`Cmin7`; write `Cm7`), six-nine chords written with a slash (`C6/9`; write `C6add9`), and minor-major sevenths (`Cm(maj7)`).
+* Not supported: power chords (`C5`), bare `sus` (`Csus`; write `Csus4`), altered fifths (`C7#5`, `C7b5`), six-nine chords written with a slash (`C6/9`; write `C6add9`), and minor-major sevenths (`Cm(maj7)`).
 
 [reaimgui]: https://github.com/cfillion/reaimgui
 [reapack]: https://reapack.com/
