@@ -27,6 +27,7 @@ function FakeReaper.make(opts)
             tracks = {},
         }
       },
+      resource_path = "/path/to/reaper",
       undo_blocks = {},
       undo_depth = 0,
       user_inputs = {},
@@ -94,6 +95,13 @@ function FakeReaper.make(opts)
       assert(select("#", ...) == 0)
       return me.obj[function_name] ~= nil
     end,
+    ClearConsole = function(...)
+      assert(select("#", ...) == 0)
+      for k, _ in pairs(me.state.console_messages) do
+        me.state.console_messages[k] = nil
+      end
+      assert(#me.state.console_messages == 0)
+    end,
     CountMediaItems = function(proj, ...)
       assert(select("#", ...) == 0)
       local project = getProject(proj)
@@ -154,6 +162,10 @@ function FakeReaper.make(opts)
     GetMediaItemTake = function(item, tk, ...)
       assert(select("#", ...) == 0)
       return assert(item.takes[tk + 1])
+    end,
+    GetResourcePath = function(...)
+      assert(select("#", ...) == 0)
+      return me.state.resource_path
     end,
     GetSetMediaItemInfo_String = function(item, parmname, stringNeedBig, setNewValue, ...)
       assert(select("#", ...) == 0)

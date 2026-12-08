@@ -9,6 +9,7 @@
 -- @changelog
 --  Miscellaneous bug fixes
 -- @provides
+--  [main] rcook_Experimental_DebugInfo.lua
 --  [main] rcook_Experimental_Demo.lua
 --  [nomain] ../shared/lib/config.lua > lib/config.lua
 --  [nomain] ../shared/lib/maths.lua > lib/maths.lua
