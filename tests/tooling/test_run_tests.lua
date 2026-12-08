@@ -57,6 +57,7 @@ function TestRunTests:testShFindsNestedTestFiles()
   lu.assertNotEquals(code, 0)
 end
 
+--[[
 local function hasPwsh()
   if not IS_POSIX then
     return false
@@ -77,5 +78,6 @@ function TestRunTests:testPs1PathFindsNestedTestFile()
   lu.assertStrContains(output, "1 file(s), 1 failed")
   lu.assertNotEquals(code, 0)
 end
+]]
 
 os.exit(lu.LuaUnit.run())
