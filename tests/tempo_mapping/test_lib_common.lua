@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
-local Common = require("../Tempo Mapping/lib/common")
-local FakeReaper = require("test_lib/fake_reaper")
+local Common = require("lib.common")
+local FakeReaper = require("test_lib.fake_reaper")
 local lu = require("luaunit")
 
 TestCommon = {}
@@ -102,7 +101,7 @@ end
 
 -- ISS-019: the instructions used to name a script that no longer exists
 function TestCommon:testCheckProjectConfiguredForTempoMapping_names_set_timebases_action()
-  local f = assert(io.open(BASE .. "../../Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua"))
+  local f = assert(io.open(ROOT .. "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua"))
   local description = f:read("a"):match("%-%- @description ([^\r\n]+)")
   f:close()
   lu.assertNotIsNil(description)

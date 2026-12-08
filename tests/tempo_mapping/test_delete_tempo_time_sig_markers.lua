@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestDeleteTempoTimeSigMarkers = {}
@@ -24,7 +23,7 @@ end
 
 function TestDeleteTempoTimeSigMarkers:testOk()
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
-  local module = require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
+  local module = require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
   lu.assertNotIsNil(module)
 
   local state = reaper._getState()
@@ -42,14 +41,14 @@ function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
   end
   lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 3)
 
-  require("../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
+  require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
 
   lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
   lu.assertEquals(#state.alert_messages, 1)
   lu.assertEquals(#state.error_messages, 0)
 end
 
-local MODULE = "../Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers"
+local MODULE = "rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers"
 local TITLE = "Delete All Project Tempo and Time Signature Markers"
 
 -- ISS-007: a missing extension used to raise a second "[EXIT]" script error after the message

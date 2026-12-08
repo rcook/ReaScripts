@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestOther = {}
@@ -51,7 +50,7 @@ function TestOther:testMarkScriptsUseTimeSignatureFromFilename()
     local script, num, denom = m[1], m[2], m[3]
     local state, project = makeReaper(script)
 
-    local ok, e = pcall(function() require(string.format("../%s", script)) end)
+    local ok, e = pcall(function() require(script:match("[^/]+$")) end)
     lu.assertTrue(ok, string.format("Failed to run %s (%s)", script, e))
 
     lu.assertEquals(#state.alert_messages, 0, script)
@@ -71,7 +70,7 @@ function TestOther:testMarkScriptIgnoresNumbersInDirectoryNames()
   for _, dir in ipairs({ "/Users/me/REAPER_7_0/Scripts", [[C:\REAPER_3_4\Scripts]] }) do
     local state, project = makeReaper(script, dir)
 
-    local ok, e = pcall(function() require(string.format("../%s", script)) end)
+    local ok, e = pcall(function() require(script:match("[^/]+$")) end)
     lu.assertTrue(ok, string.format("Failed to run %s in %s (%s)", script, dir, e))
 
     lu.assertEquals(#state.error_messages, 0, dir)
@@ -86,7 +85,7 @@ function TestOther:testSetTimebases()
   project.sws_config["itemtimelock"] = 1
   project.sws_config["tempoenvtimelock"] = 1
 
-  require(string.format("../%s", SET_TIMEBASES))
+  require(SET_TIMEBASES:match("[^/]+$"))
 
   lu.assertEquals(project.sws_config["itemtimelock"], 0)
   lu.assertEquals(project.sws_config["tempoenvtimelock"], 0)
@@ -101,7 +100,7 @@ function TestOther:testSetTimebasesFailure()
   local state = makeReaper(SET_TIMEBASES)
   state.failures["SNM_SetIntConfigVarEx"] = true
 
-  local ok, e = pcall(function() require(string.format("../%s", SET_TIMEBASES)) end)
+  local ok, e = pcall(function() require(SET_TIMEBASES:match("[^/]+$")) end)
 
   lu.assertFalse(ok)
   lu.assertStrContains(tostring(e), "SNM_SetIntConfigVarEx failed")

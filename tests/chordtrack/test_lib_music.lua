@@ -1,8 +1,7 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
-local Music = require("../ChordTrack/lib/music")
+local Music = require("lib.music")
 local lu = require("luaunit")
 
 local function pc(str, octave, opts)

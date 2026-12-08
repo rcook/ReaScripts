@@ -3,10 +3,6 @@
 -- @author Richard Cook
 -- @version 0.0
 
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
-
 local StrUtil = {}
 
 -- Splits s on every occurrence of delim, keeping empty fields: split("a,", ",") returns {"a", ""}

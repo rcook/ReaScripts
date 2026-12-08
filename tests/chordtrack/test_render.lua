@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestRender = {}
@@ -51,7 +50,7 @@ function TestRender:testBasics()
     }
   }
 
-  local module = require("../ChordTrack/rcook_ChordTrack_Render")
+  local module = require("rcook_ChordTrack_Render")
 
   lu.assertNotIsNil(module)
   lu.assertEquals(#state.projects[1].tracks, 2)
@@ -107,7 +106,7 @@ function TestRender:testBasics()
   FakeReaper.assertUndoBalanced(state)
 end
 
-local MODULE = "../ChordTrack/rcook_ChordTrack_Render"
+local MODULE = "rcook_ChordTrack_Render"
 local PROMPT_KEY = "Render Chords to MIDI Track|2|Chord track,MIDI track|Chords,ChordMidi"
 local MB_CANCEL = 2
 

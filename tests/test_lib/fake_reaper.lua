@@ -1,10 +1,6 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
-
-local Prelude = require("lib/prelude")
-local Maths = require("maths")
-local StrUtil = require("lib/str_util")
+local Prelude = require("lib.prelude")
+local Maths = require("lib.maths")
+local StrUtil = require("lib.str_util")
 
 -- https://www.reaper.fm/sdk/reascript/reascripthelp.html
 -- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions

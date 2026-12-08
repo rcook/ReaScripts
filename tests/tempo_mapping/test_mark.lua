@@ -1,14 +1,13 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestMark = {}
 
-local MODULE = "../Tempo Mapping/rcook_Tempo_Mapping_Mark"
+local MODULE = "rcook_Tempo_Mapping_Mark"
 local INPUT_KEY = "Mark Measure|2|Time signature numerator,Time signature denominator|4,4"
 local MB_CANCEL = 2
 

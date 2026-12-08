@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Experimental/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestBasics = {}
@@ -38,7 +37,7 @@ function TestBasics:testModulesLoad()
   local e
   for _, p in ipairs(MODULES) do
     reaper.__SCRIPT_PATH = string.format("/path/to/%s", p)
-    ok, e = pcall(function() module = require(string.format("../%s", p)) end)
+    ok, e = pcall(function() module = require(p:match("[^/]+$")) end)
     lu.assertNotIsNil(module, string.format("Failed to load module %s (%s)", p, e))
     lu.assertTrue(ok, string.format("Failed to load module %s (%s)", p, e))
     lu.assertNil(e, string.format("Failed to load module %s (%s)", p, e))

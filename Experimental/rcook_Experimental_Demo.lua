@@ -4,10 +4,10 @@
 -- @version 0.0
 
 local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local DIR = SRC:match("^@?(.*[/\\])")
+package.path = DIR .. "?.lua;" .. DIR .. "../shared/?.lua;" .. package.path
 
-local Prelude = require("lib/prelude")
+local Prelude = require("lib.prelude")
 
 local alert = Prelude.alert
 

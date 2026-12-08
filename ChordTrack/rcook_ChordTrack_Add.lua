@@ -3,14 +3,13 @@
 -- @author Richard Cook
 -- @version 0.0
 
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
+local DIR = debug.getinfo(1, "S").source:match("^@?(.*[/\\])")
+package.path = DIR .. "?.lua;" .. DIR .. "../shared/?.lua;" .. package.path
 
-local Constants = require("lib/constants")
-local ProjectProps = require("lib/project_props")
-local ReaperUtil = require("lib/reaper_util")
-local StrUtil = require("lib/str_util")
+local Constants = require("lib.constants")
+local ProjectProps = require("lib.project_props")
+local ReaperUtil = require("lib.reaper_util")
+local StrUtil = require("lib.str_util")
 
 local appendEmptyItems = ReaperUtil.appendEmptyItems
 local getTrackByName = ReaperUtil.getTrackByName

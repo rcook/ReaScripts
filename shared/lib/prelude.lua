@@ -3,11 +3,7 @@
 -- @author Richard Cook
 -- @version 0.0
 
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
-
-local Config = require("config")
+local Config = require("lib.config")
 
 local Prelude = {}
 

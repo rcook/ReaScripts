@@ -1,11 +1,11 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. package.path
 
 local lu = require("luaunit")
 
 TestRunTests = {}
 
-local REPO_DIR = BASE .. "../../"
+local REPO_DIR = ROOT
 local IS_POSIX = package.config:sub(1, 1) == "/"
 
 local function sh(cmd)

@@ -3,11 +3,7 @@
 -- @author Richard Cook
 -- @version 0.0
 
-local SRC = debug.getinfo(1, "S").source
-package.path = package.path .. ";" .. SRC:match([[^@?(.*[/\])[^/\]+$]]) .. "?.lua"
-package.path = package.path .. ";" .. (SRC:match([[^@?(.*[/\])[^/\]+[/\][^/\]+$]]) or "") .. "shared/?.lua"
-
-local Constants = require("constants")
+local Constants = require("lib.constants")
 
 local PROJECT = Constants.DEFAULT_PROJECT
 

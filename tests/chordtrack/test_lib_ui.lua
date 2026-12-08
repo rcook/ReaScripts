@@ -1,6 +1,5 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
 local lu = require("luaunit")
 
@@ -22,7 +21,7 @@ end
 function TestUi:testModuleLoad()
   -- Do nothing: just check that module loads properly
   reaper = { ImGui_GetVersion = {} }
-  local Ui = require("../ChordTrack/lib/ui")
+  local Ui = require("lib.ui")
   lu.assertNotIsNil(Ui)
 end
 

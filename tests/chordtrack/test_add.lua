@@ -1,9 +1,8 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
-local Project = require("test_lib/project")
+local FakeReaper = require("test_lib.fake_reaper")
+local Project = require("test_lib.project")
 local lu = require("luaunit")
 
 TestAdd = {}
@@ -45,7 +44,7 @@ function TestAdd:testBasics()
     ["Add Chords to Chord Track|2|Chords,Chord track|C Am F G,CHORD_TRACK"] = user_input
   }
 
-  local module = require("../ChordTrack/rcook_ChordTrack_Add")
+  local module = require("rcook_ChordTrack_Add")
 
   lu.assertNotIsNil(module)
   lu.assertEquals(user_input.called, 1)
@@ -86,7 +85,7 @@ function TestAdd:testCancel()
     ["Add Chords to Chord Track|2|Chords,Chord track|C Am F G,Chords"] = user_input
   }
 
-  require("../ChordTrack/rcook_ChordTrack_Add")
+  require("rcook_ChordTrack_Add")
 
   lu.assertEquals(user_input.called, 1)
   lu.assertEquals(#state.projects[1].tracks, 0)
@@ -100,7 +99,7 @@ local function runAdd(response)
   local state = reaper._getState()
   state.projects = { { tracks = {} } }
   state.user_inputs = { [ADD_KEY] = { called = 0, responses = { response } } }
-  local ok, e = pcall(require, "../ChordTrack/rcook_ChordTrack_Add")
+  local ok, e = pcall(require, "rcook_ChordTrack_Add")
   lu.assertTrue(ok, tostring(e))
   lu.assertEquals(#state.error_messages, 0)
   FakeReaper.assertUndoBalanced(state)

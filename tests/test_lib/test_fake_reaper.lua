@@ -1,8 +1,7 @@
-local BASE = debug.getinfo(1, "S").source:match([[^@?(.*[/\])[^/\]+$]])
-package.path = package.path .. ";" .. BASE .. "../?.lua"
-package.path = package.path .. ";" .. BASE .. "../../shared/?.lua"
+local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
+package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. package.path
 
-local FakeReaper = require("test_lib/fake_reaper")
+local FakeReaper = require("test_lib.fake_reaper")
 local lu = require("luaunit")
 
 TestFakeReaper = {}
