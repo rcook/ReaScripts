@@ -22,7 +22,7 @@ function TestBasics:testModulesLoad()
   local ok
   local e
   for _, p in ipairs(MODULES) do
-    reaper.__SCRIPT_PATH = string.format("/path/to/%s", p)
+    state.script_path = string.format("/path/to/%s", p)
     ok, e = pcall(function() module = require(p:match("[^/]+$")) end)
     lu.assertNotIsNil(module, string.format("Failed to load module %s (%s)", p, e))
     lu.assertTrue(ok, string.format("Failed to load module %s (%s)", p, e))

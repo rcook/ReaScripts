@@ -13,6 +13,8 @@ local MB_STATUS_OK = Prelude.MB_STATUS_OK
 local PPQ = 1920
 
 function FakeReaper.make(opts)
+  opts = opts or {}
+
   local me = {
     obj = nil,
     state = {
@@ -27,7 +29,8 @@ function FakeReaper.make(opts)
             tracks = {},
         }
       },
-      resource_path = "/path/to/reaper",
+      resource_path = opts["resource_path"] or "/path/to/reaper",
+      script_path = opts["script_path"] or "/path/to/script",
       undo_blocks = {},
       undo_depth = 0,
       user_inputs = {},
@@ -312,8 +315,7 @@ function FakeReaper.make(opts)
     end,
     get_action_context = function(...)
       assert(select("#", ...) == 0)
-      -- Second return value is the script's filename
-      return true, me.obj.__SCRIPT_PATH, 0, 0, -1, -1, -1, ""
+      return true, me.state.script_path, 0, 0, -1, -1, -1, ""
     end,
     -- Deprecated: should use InsertTrackInProject instead
     InsertTrackAtIndex = function(idx, wantDefaults, ...)
@@ -492,8 +494,6 @@ function FakeReaper.make(opts)
       end
     end
   }
-
-  opts = opts or {}
 
   if opts["reaimgui_installed"] then
     obj["ImGui_Begin"] = function(ctx, title, open, ...)

@@ -52,7 +52,7 @@ function Common.run(title, main)
 
   local ctx = {
     project_id = 0,
-    script_path = (({reaper.get_action_context()})[2]) or reaper.__SCRIPT_PATH,
+    script_path = ({reaper.get_action_context()})[2],
     script_title = SCRIPT_TITLE
   }
 
