@@ -18,6 +18,7 @@ local CHORD_TRACK_NAME_LABEL = "Chord track"
 local MIDI_TRACK_NAME_LABEL = "MIDI track"
 local ALWAYS_PROMPT_TO_OVERWRITE_LABEL = "Always prompt to overwrite"
 local EMPTY_NAME_MESSAGE = "Please enter both a chord track name and a MIDI track name."
+local SAME_NAME_MESSAGE = "The chord track and the MIDI track must have different names."
 local LABELS = {
   CHORD_TRACK_NAME_LABEL,
   MIDI_TRACK_NAME_LABEL,
@@ -82,6 +83,8 @@ function Ui.promptForProjectSettings(init_settings, on_done)
         -- Saving an empty name would delete its key, and then all the settings would be lost
         if new_chord_track_name == "" or new_midi_track_name == "" then
           error_message = EMPTY_NAME_MESSAGE
+        elseif new_chord_track_name == new_midi_track_name then
+          error_message = SAME_NAME_MESSAGE
         else
           window_open = false
           local status

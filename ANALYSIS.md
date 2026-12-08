@@ -61,7 +61,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-021](#iss-021-run-testssh-glob-and-summary-message)~~ | ~~Low~~ | ~~`run-tests.sh:17, 37`~~ | ~~`**` without `globstar`; misleading failure count message~~ | Fixed |
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
 | ~~[ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads)~~ | ~~Medium~~ | ~~`ChordTrack/lib/music.lua:12-44`~~ | ~~`min`/`maj` aliases only work for triads~~ | Fixed |
-| [ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match) | Medium | `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183` | Render deletes the chords when the chord and MIDI track names match | Open |
+| ~~[ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183`~~ | ~~Render deletes the chords when the chord and MIDI track names match~~ | Fixed |
 | [ISS-025](#iss-025-per-item-timebase-is-not-checked) | Medium | `Tempo Mapping/lib/common.lua:107-123` | Per-item timebase is not checked | Open |
 | [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
@@ -281,9 +281,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** *Render* writes wrong notes for common spellings, with no error.
 - **Fix:** Treat `min` as an alias of `m` before the core lookup, so every `m*` formula also works as `min*`. Add a `maj11` formula.
 
-### ISS-024: Render deletes the chords when the chord and MIDI track names match
+### ~~ISS-024: Render deletes the chords when the chord and MIDI track names match~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-08). *Render* now shows a message and stops before changing anything when the two names are the same, whether they come from the saved settings or from its prompt. The Project settings dialog also refuses to save equal names. Regression tests are in `tests/chordtrack/test_render.lua` (`testSameSavedTrackNamesKeepsChords`, `testPromptSameTrackNames`) and `tests/chordtrack/test_project.lua` (`testSameTrackNamesAreRejected`).
 - **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183`.
 - **Problem:** `getTrackByName(props.midi_track_name)` returns the chord track when both names are the same. *Render* then collects the chord items as the "old items" to replace, and deletes them after it creates the MIDI item.
 - **Impact:** The chord track loses all its chord items. Undo restores them. When *Always prompt to overwrite* is off, there is no prompt first.

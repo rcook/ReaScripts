@@ -160,6 +160,12 @@ local function renderReaperMain()
     return
   end
 
+  -- Otherwise the chord track is also found as the MIDI track, and its chord items are replaced
+  if props.chord_track_name == props.midi_track_name then
+    reaper.ShowMessageBox("The chord track and the MIDI track must have different names.", TITLE, 0)
+    return
+  end
+
   local chord_track = getTrackByName(props.chord_track_name)
   if not chord_track then
     reaper.ShowMessageBox(

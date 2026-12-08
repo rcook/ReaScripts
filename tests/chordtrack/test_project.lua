@@ -170,4 +170,19 @@ function TestProject:testEmptyNameCanBeCorrected()
   lu.assertEquals(#state.deferred, 0)
 end
 
+-- ISS-024: Render deletes the chord items when the chord track and MIDI track have the same name
+function TestProject:testSameTrackNamesAreRejected()
+  local state = makeReaper({
+    { inputs = { ["##midi-track-name"] = " SavedChords " } },
+    { clicks = { "OK" } },
+    { close = true }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state, savedProps())
+  lu.assertTrue(shownTexts(state)["The chord track and the MIDI track must have different names."])
+end
+
 os.exit(lu.LuaUnit.run())

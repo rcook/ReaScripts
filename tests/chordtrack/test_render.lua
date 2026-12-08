@@ -295,4 +295,42 @@ function TestRender:testEmptyChordTrackDoesNotCreateMidiTrack()
   lu.assertEquals(#state.undo_blocks, 0)
 end
 
+-- ISS-024: with the same name for both tracks, the chord track was found as the MIDI track, so its chord items were deleted
+local SAME_NAME_MESSAGE = "The chord track and the MIDI track must have different names.|Render Chords to MIDI Track|0"
+
+function TestRender:testSameSavedTrackNamesKeepsChords()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local chord_track = chordTrack("Chords")
+  local chord_item = chord_track.items[1]
+  state.projects = {
+    {
+      ext_state = {
+        ["rcook_ChordTrack"] = {
+          ["ChordTrackName"] = "Chords",
+          ["MidiTrackName"] = "Chords",
+          ["AlwaysPromptToOverwrite"] = "##false##"
+        }
+      },
+      tracks = { chord_track }
+    }
+  }
+
+  require(MODULE)
+
+  lu.assertEquals(state.alert_messages, { SAME_NAME_MESSAGE })
+  lu.assertEquals(#state.projects[1].tracks, 1)
+  lu.assertEquals(#chord_track.items, 1)
+  lu.assertIs(chord_track.items[1], chord_item)
+  lu.assertEquals(#state.undo_blocks, 0)
+end
+
+function TestRender:testPromptSameTrackNames()
+  local state = runRenderPrompt(" Chords ,Chords")
+  lu.assertEquals(state.alert_messages, { SAME_NAME_MESSAGE })
+  lu.assertEquals(#state.projects[1].tracks, 1)
+  lu.assertEquals(#state.projects[1].tracks[1].items, 1)
+  lu.assertEquals(#state.undo_blocks, 0)
+end
+
 os.exit(lu.LuaUnit.run())
