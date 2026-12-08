@@ -1,12 +1,15 @@
 local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
+local ReaperTest = require("test_lib.reaper_test")
 local ReaperUtil = require("lib.reaper_util")
 local lu = require("luaunit")
 
-TestReaperUtil_getTrackByName = {}
+TestReaperUtil_getTrackByName = ReaperTest.class()
 
 function TestReaperUtil_getTrackByName:setUp()
+  ReaperTest.setUp(self)
+
   local mock_reaper = {}
 
   mock_reaper.CountTracks = function(project)
@@ -27,7 +30,7 @@ function TestReaperUtil_getTrackByName:setUp()
     return true, track.name
   end
 
-  _G.reaper = mock_reaper
+  reaper = mock_reaper
 end
 
 function TestReaperUtil_getTrackByName:testFound()

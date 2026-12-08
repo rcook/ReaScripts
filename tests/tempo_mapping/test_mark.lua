@@ -2,19 +2,17 @@ local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
 local FakeReaper = require("test_lib.fake_reaper")
-local Project = require("test_lib.project")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestMark = {}
+TestMark = ReaperTest.class({ unload_packages = true })
 
 local MODULE = "rcook_Tempo_Mapping_Mark"
 local INPUT_KEY = "Mark Measure|2|Time signature numerator,Time signature denominator|4,4"
 local MB_CANCEL = 2
 
 function TestMark:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-  Project.unloadPackages()
+  ReaperTest.setUp(self)
 
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
   reaper.__SCRIPT_PATH = "/path/to/Tempo Mapping/rcook_Tempo_Mapping_Mark.lua"
@@ -24,14 +22,6 @@ function TestMark:setUp()
   self.project.sws_config["tempoenvtimelock"] = 0
   self.project.time_selection = { 100.0, 102.0 }
   self.project.tempo_markers = {}
-end
-
-function TestMark:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
 end
 
 function TestMark:respond(...)

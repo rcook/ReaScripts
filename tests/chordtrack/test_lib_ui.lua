@@ -1,22 +1,10 @@
 local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestUi = {}
-
-function TestUi:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-end
-
-function TestUi:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
+TestUi = ReaperTest.class()
 
 function TestUi:testModuleLoad()
   -- Do nothing: just check that module loads properly

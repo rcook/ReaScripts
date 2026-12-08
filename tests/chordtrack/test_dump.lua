@@ -2,22 +2,10 @@ local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "ChordTrack/?.lua;" .. package.path
 
 local FakeReaper = require("test_lib.fake_reaper")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestDump = {}
-
-function TestDump:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-end
-
-function TestDump:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
+TestDump = ReaperTest.class()
 
 function TestDump:testBasics()
   reaper = FakeReaper.make()

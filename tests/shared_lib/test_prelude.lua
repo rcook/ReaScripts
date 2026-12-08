@@ -3,24 +3,12 @@ package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. package.path
 
 local FakeReaper = require("test_lib.fake_reaper")
 local Prelude = require("lib.prelude")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestPrelude = {}
+TestPrelude = ReaperTest.class()
 
 local MB_STATUS_OK = Prelude.MB_STATUS_OK
-
-function TestPrelude:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-end
-
-function TestPrelude:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
 
 function TestPrelude:testAlert()
   reaper = FakeReaper.make()

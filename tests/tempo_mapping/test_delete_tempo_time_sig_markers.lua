@@ -2,24 +2,10 @@ local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tempo Mapping/?.lua;" .. package.path
 
 local FakeReaper = require("test_lib.fake_reaper")
-local Project = require("test_lib.project")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestDeleteTempoTimeSigMarkers = {}
-
-function TestDeleteTempoTimeSigMarkers:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-  Project.unloadPackages()
-end
-
-function TestDeleteTempoTimeSigMarkers:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
+TestDeleteTempoTimeSigMarkers = ReaperTest.class({ unload_packages = true })
 
 function TestDeleteTempoTimeSigMarkers:testOk()
   reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })

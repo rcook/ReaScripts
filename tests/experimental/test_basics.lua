@@ -2,28 +2,14 @@ local ROOT = debug.getinfo(1, "S").source:match("^@?(.*[/\\])") .. "../../"
 package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Experimental/?.lua;" .. package.path
 
 local FakeReaper = require("test_lib.fake_reaper")
-local Project = require("test_lib.project")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestBasics = {}
+TestBasics = ReaperTest.class({ unload_packages = true })
 
 local MODULES = {
   "Experimental/rcook_Experimental_Demo"
 }
-
-function TestBasics:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-  Project.unloadPackages()
-end
-
-function TestBasics:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
 
 function TestBasics:testModulesLoad()
   reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true, js_reascript_api_installed = true })

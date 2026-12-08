@@ -3,9 +3,10 @@ package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tem
 
 local FakeReaper = require("test_lib.fake_reaper")
 local Project = require("test_lib.project")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestOther = {}
+TestOther = ReaperTest.class()
 
 -- Script, time signature numerator, denominator
 local MARK_MODULES = {
@@ -19,19 +20,6 @@ local MARK_MODULES = {
   { "Tempo Mapping/rcook_Tempo_Mapping_Mark_9_8", 9, 8 }
 }
 local SET_TIMEBASES = "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases"
-
-function TestOther:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-end
-
-function TestOther:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
 
 local function makeReaper(script, dir)
   Project.unloadPackages()

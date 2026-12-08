@@ -3,22 +3,10 @@ package.path = ROOT .. "tests/?.lua;" .. ROOT .. "shared/?.lua;" .. ROOT .. "Tem
 
 local Common = require("lib.common")
 local FakeReaper = require("test_lib.fake_reaper")
+local ReaperTest = require("test_lib.reaper_test")
 local lu = require("luaunit")
 
-TestCommon = {}
-
-function TestCommon:setUp()
-  self.had_reaper = rawget(_G, "reaper") ~= nil
-  self.saved_reaper = rawget(_G, "reaper")
-end
-
-function TestCommon:tearDown()
-  if self.had_reaper then
-    rawset(_G, "reaper", self.saved_reaper)
-  else
-    rawset(_G, "reaper", nil)
-  end
-end
+TestCommon = ReaperTest.class()
 
 function TestCommon:testCheckProjectConfiguredForTempoMapping_no_tracks()
   reaper = FakeReaper.make({ sws_installed = true })
