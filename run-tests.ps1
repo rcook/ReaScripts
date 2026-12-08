@@ -5,7 +5,33 @@ param(
   [string[]] $ExtraArgs
 )
 
+function Get-LuaPath {
+  $cmd = Get-Command -Name lua54 -ErrorAction SilentlyContinue
+  if ($null -ne $cmd) {
+    return $cmd.Source
+  }
+
+  $cmd = Get-Command -Name lua -ErrorAction SilentlyContinue
+  if ($null -ne $cmd) {
+    return $cmd.Source
+  }
+
+  throw 'Cannot find lua'
+}
+
+function Get-LuacheckPath {
+  $cmd = Get-Command -Name luacheck -ErrorAction SilentlyContinue
+  if ($null -ne $cmd) {
+    return $cmd.Source
+  }
+
+  throw 'Cannot find luacheck'
+}
+
 $ErrorActionPreference = 'Stop'
+
+$lua = Get-LuaPath
+$luacheck = Get-LuacheckPath
 
 $testDir = Join-Path -Path $PSScriptRoot -ChildPath tests
 if ($null -eq $Path) {
@@ -19,10 +45,17 @@ if ($files.Count -eq 0) {
   exit 0
 }
 
+& $luacheck $PSScriptRoot
+$status = $LastExitCode
+if ($status -ne 0) {
+  Write-Output -InputObject "luacheck failed"
+  exit $status
+}
+
 $failed = 0
 foreach ($file in $files) {
   Write-Output -InputObject "=== $($file.Name) ==="
-  & lua $file @ExtraArgs
+  & $lua $file @ExtraArgs
   $status = $LastExitCode
   if ($status -ne 0) {
     ++$failed
