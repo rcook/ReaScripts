@@ -94,12 +94,14 @@ function ProjectProps.setProps(props)
   setProp(Constants.EXT_CHORD_TRACK_NAME, props.chord_track_name)
   setProp(Constants.EXT_MIDI_TRACK_NAME, props.midi_track_name)
   setProp(Constants.EXT_ALWAYS_PROMPT_TO_OVERWRITE, props.always_prompt_to_overwrite)
+  setProp(Constants.EXT_PIN_TRACKS, props.pin_tracks)
 end
 
 function ProjectProps.clearProps()
   clearProp(Constants.EXT_CHORD_TRACK_NAME)
   clearProp(Constants.EXT_MIDI_TRACK_NAME)
   clearProp(Constants.EXT_ALWAYS_PROMPT_TO_OVERWRITE)
+  clearProp(Constants.EXT_PIN_TRACKS)
 end
 
 function ProjectProps.getProps()
@@ -118,10 +120,17 @@ function ProjectProps.getProps()
     return
   end
 
+  -- Projects saved before this setting existed don't have it, so don't discard their other settings
+  local pin_tracks = getProp(Constants.EXT_PIN_TRACKS)
+  if pin_tracks == nil then
+    pin_tracks = Constants.DEFAULT_PROJECT_PROPS.pin_tracks
+  end
+
   return {
     chord_track_name = chord_track_name,
     midi_track_name = midi_track_name,
-    always_prompt_to_overwrite = always_prompt_to_overwrite
+    always_prompt_to_overwrite = always_prompt_to_overwrite,
+    pin_tracks = pin_tracks
   }
 end
 

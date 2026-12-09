@@ -43,7 +43,8 @@ local function promptForPropsImmediate()
   return {
     chord_track_name = chord_track_name,
     midi_track_name = midi_track_name,
-    always_prompt_to_overwrite = true
+    always_prompt_to_overwrite = true,
+    pin_tracks = Constants.DEFAULT_PROJECT_PROPS.pin_tracks
   }
 end
 
@@ -109,18 +110,20 @@ local function readChords(chord_track)
 end
 
 -- Inserts the MIDI track directly below the chord track
-local function insertMidiTrack(chord_track, name)
+local function insertMidiTrack(chord_track, name, pin_tracks)
   local idx = assert(math.tointeger(reaper.GetMediaTrackInfo_Value(chord_track, "IP_TRACKNUMBER")))
   reaper.InsertTrackInProject(PROJECT, idx, 1)
   local midi_track = assert(reaper.GetTrack(PROJECT, idx))
   reaper.GetSetMediaTrackInfo_String(midi_track, "P_NAME", name, 1)
-  --reaper.SetMediaTrackInfo_Value(midi_track, "B_TCPPIN", 1)
+  if pin_tracks then
+    reaper.SetMediaTrackInfo_Value(midi_track, "B_TCPPIN", 1)
+  end
   return midi_track
 end
 
-local function render(chord_track, midi_track, midi_track_name, midi_start_pos, midi_end_pos, chords)
+local function render(chord_track, midi_track, midi_track_name, pin_tracks, midi_start_pos, midi_end_pos, chords)
   if not midi_track then
-    midi_track = insertMidiTrack(chord_track, midi_track_name)
+    midi_track = insertMidiTrack(chord_track, midi_track_name, pin_tracks)
   end
 
   -- Create the new item before deleting the old ones, so that a failure doesn't lose them
@@ -199,12 +202,14 @@ local function renderReaperMain()
 
   -- Always close the undo block, even on failure, so that the user can undo any partial changes
   reaper.Undo_BeginBlock()
-  local is_ok, e = pcall(render, chord_track, midi_track, props.midi_track_name, midi_start_pos, midi_end_pos, chords)
+  local is_ok, e = pcall(render, chord_track, midi_track, props.midi_track_name, props.pin_tracks, midi_start_pos, midi_end_pos, chords)
   reaper.Undo_EndBlock("Render chords to MIDI track", -1)
   if not is_ok then
     error(e, 0)
   end
 
+  -- Without this, REAPER doesn't relayout pinned tracks and items on them may not be drawn
+  reaper.TrackList_AdjustWindows(false)
   reaper.UpdateArrange()
   reaper.UpdateTimeline()
 end

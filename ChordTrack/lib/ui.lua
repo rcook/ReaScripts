@@ -17,12 +17,14 @@ local TITLE = "ChordTrack Project Settings"
 local CHORD_TRACK_NAME_LABEL = "Chord track"
 local MIDI_TRACK_NAME_LABEL = "MIDI track"
 local ALWAYS_PROMPT_TO_OVERWRITE_LABEL = "Always prompt to overwrite"
+local PIN_TRACKS_LABEL = "Pin tracks"
 local EMPTY_NAME_MESSAGE = "Please enter both a chord track name and a MIDI track name."
 local SAME_NAME_MESSAGE = "The chord track and the MIDI track must have different names."
 local LABELS = {
   CHORD_TRACK_NAME_LABEL,
   MIDI_TRACK_NAME_LABEL,
-  ALWAYS_PROMPT_TO_OVERWRITE_LABEL
+  ALWAYS_PROMPT_TO_OVERWRITE_LABEL,
+  PIN_TRACKS_LABEL
 }
 
 Ui.Status = {
@@ -40,6 +42,7 @@ function Ui.promptForProjectSettings(init_settings, on_done)
   local chord_track_name = init_settings.chord_track_name
   local midi_track_name = init_settings.midi_track_name
   local always_prompt_to_overwrite = init_settings.always_prompt_to_overwrite
+  local pin_tracks = init_settings.pin_tracks
   local input_width = 220
   local error_message = nil
 
@@ -73,6 +76,10 @@ function Ui.promptForProjectSettings(init_settings, on_done)
       reaper.ImGui_SameLine(ctx, label_x)
       _, always_prompt_to_overwrite = reaper.ImGui_Checkbox(ctx, "##always-prompt-to-overwrite", always_prompt_to_overwrite)
 
+      reaper.ImGui_Text(ctx, PIN_TRACKS_LABEL)
+      reaper.ImGui_SameLine(ctx, label_x)
+      _, pin_tracks = reaper.ImGui_Checkbox(ctx, "##pin-tracks", pin_tracks)
+
       if error_message then
         reaper.ImGui_Text(ctx, error_message)
       end
@@ -88,7 +95,7 @@ function Ui.promptForProjectSettings(init_settings, on_done)
         else
           window_open = false
           local status
-          if new_chord_track_name == init_settings.chord_track_name and new_midi_track_name == init_settings.midi_track_name and always_prompt_to_overwrite == init_settings.always_prompt_to_overwrite then
+          if new_chord_track_name == init_settings.chord_track_name and new_midi_track_name == init_settings.midi_track_name and always_prompt_to_overwrite == init_settings.always_prompt_to_overwrite and pin_tracks == init_settings.pin_tracks then
             status = Ui.Status.ACCEPTED_UNCHANGED
           else
             status = Ui.Status.ACCEPTED
@@ -97,7 +104,8 @@ function Ui.promptForProjectSettings(init_settings, on_done)
             status = status,
             chord_track_name = new_chord_track_name,
             midi_track_name = new_midi_track_name,
-            always_prompt_to_overwrite = always_prompt_to_overwrite
+            always_prompt_to_overwrite = always_prompt_to_overwrite,
+            pin_tracks = pin_tracks
           }
         end
       end

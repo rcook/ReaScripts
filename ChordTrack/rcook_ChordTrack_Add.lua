@@ -49,7 +49,8 @@ local function prompt()
 
   return {
     chord_track_name = track_name,
-    chords = chords
+    chords = chords,
+    pin_tracks = props.pin_tracks
   }
 end
 
@@ -66,13 +67,17 @@ local function addReaperMain()
     reaper.InsertTrackInProject(Constants.DEFAULT_PROJECT, 0, 1)
     chord_track = reaper.GetTrack(0, 0)
     reaper.GetSetMediaTrackInfo_String(chord_track, "P_NAME", props.chord_track_name, 1)
-    --reaper.SetMediaTrackInfo_Value(chord_track, "B_TCPPIN", 1)
+    if props.pin_tracks then
+      reaper.SetMediaTrackInfo_Value(chord_track, "B_TCPPIN", 1)
+    end
   end
 
   appendEmptyItems(chord_track, props.chords)
 
   reaper.Undo_EndBlock("Add chords to chord track", -1)
 
+  -- Without this, REAPER doesn't relayout pinned tracks and items on them may not be drawn
+  reaper.TrackList_AdjustWindows(false)
   reaper.UpdateArrange()
   reaper.UpdateTimeline()
 end

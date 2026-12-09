@@ -23,7 +23,8 @@ local function savedProps()
     [EXT_NAME] = {
       ["ChordTrackName"] = "SavedChords",
       ["MidiTrackName"] = "SavedMidi",
-      ["AlwaysPromptToOverwrite"] = "##false##"
+      ["AlwaysPromptToOverwrite"] = "##false##",
+      ["PinTracks"] = "##false##"
     }
   }
 end
@@ -59,9 +60,55 @@ function TestProject:testEditAndAccept()
   lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
     ["ChordTrackName"] = "MyChords",
     ["MidiTrackName"] = "ChordMidi",
-    ["AlwaysPromptToOverwrite"] = "##false##"
+    ["AlwaysPromptToOverwrite"] = "##false##",
+    ["PinTracks"] = "##true##"
   })
   lu.assertEquals(#state.deferred, 0)
+end
+
+function TestProject:testUncheckPinTracks()
+  local state = makeReaper({
+    { inputs = { ["##pin-tracks"] = false } },
+    { clicks = { "OK" } }
+  })
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME]["PinTracks"], "##false##")
+end
+
+function TestProject:testCheckPinTracks()
+  local state = makeReaper({
+    { inputs = { ["##pin-tracks"] = true } },
+    { clicks = { "OK" } }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME]["PinTracks"], "##true##")
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME]["ChordTrackName"], "SavedChords")
+end
+
+-- Projects saved before the setting existed have no PinTracks key
+function TestProject:testLegacyPropsWithoutPinTracks()
+  local legacy = savedProps()
+  legacy[EXT_NAME]["PinTracks"] = nil
+  local state = makeReaper({
+    { inputs = { ["##chord-track-name"] = "MyChords" } },
+    { clicks = { "OK" } }
+  }, legacy)
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
+    ["ChordTrackName"] = "MyChords",
+    ["MidiTrackName"] = "SavedMidi",
+    ["AlwaysPromptToOverwrite"] = "##false##",
+    ["PinTracks"] = "##true##"
+  })
 end
 
 function TestProject:testAcceptUnchangedDoesNotWrite()
@@ -165,7 +212,8 @@ function TestProject:testEmptyNameCanBeCorrected()
   lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
     ["ChordTrackName"] = "Fixed",
     ["MidiTrackName"] = "SavedMidi",
-    ["AlwaysPromptToOverwrite"] = "##false##"
+    ["AlwaysPromptToOverwrite"] = "##false##",
+    ["PinTracks"] = "##false##"
   })
   lu.assertEquals(#state.deferred, 0)
 end

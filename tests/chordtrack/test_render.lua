@@ -202,12 +202,18 @@ function TestRender:testPromptNamesAreTrimmed()
   lu.assertEquals(state.projects[1].tracks[2].params["P_NAME"], "My Midi")
 end
 
-local function savedProps(always_prompt)
+-- pin_tracks = nil leaves PinTracks unset, as in projects saved before the setting existed
+local function savedProps(always_prompt, pin_tracks, midi_track_name)
+  local pin_value = nil
+  if pin_tracks ~= nil then
+    pin_value = pin_tracks and "##true##" or "##false##"
+  end
   return {
     ["rcook_ChordTrack"] = {
       ["ChordTrackName"] = "Chords",
-      ["MidiTrackName"] = "ChordMidi",
-      ["AlwaysPromptToOverwrite"] = always_prompt and "##true##" or "##false##"
+      ["MidiTrackName"] = midi_track_name or "ChordMidi",
+      ["AlwaysPromptToOverwrite"] = always_prompt and "##true##" or "##false##",
+      ["PinTracks"] = pin_value
     }
   }
 end
@@ -331,6 +337,88 @@ function TestRender:testPromptSameTrackNames()
   lu.assertEquals(#state.projects[1].tracks, 1)
   lu.assertEquals(#state.projects[1].tracks[1].items, 1)
   lu.assertEquals(#state.undo_blocks, 0)
+end
+
+local function renderNewMidiTrack(ext_state)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { ext_state = ext_state, tracks = { chordTrack("Chords") } } }
+  require(MODULE)
+  FakeReaper.assertUndoBalanced(state)
+  lu.assertEquals(#state.projects[1].tracks, 2)
+  return state, state.projects[1].tracks[2]
+end
+
+function TestRender:testPinTracksPinsNewMidiTrack()
+  local state, midi_track = renderNewMidiTrack(savedProps(false, true))
+  lu.assertEquals(midi_track.params["B_TCPPIN"], 1)
+  lu.assertEquals(state.adjust_windows_calls, { false })
+end
+
+function TestRender:testNoPinTracksDoesNotPinNewMidiTrack()
+  local state, midi_track = renderNewMidiTrack(savedProps(false, false))
+  lu.assertNil(midi_track.params["B_TCPPIN"])
+  lu.assertEquals(state.adjust_windows_calls, { false })
+end
+
+function TestRender:testMissingPinTracksPinsNewMidiTrack()
+  local _, midi_track = renderNewMidiTrack(savedProps(false, nil))
+  lu.assertEquals(midi_track.params["B_TCPPIN"], 1)
+end
+
+function TestRender:testPromptPinsNewMidiTrack()
+  local state = runRenderPrompt("Chords,ChordMidi")
+  lu.assertEquals(state.projects[1].tracks[2].params["B_TCPPIN"], 1)
+  lu.assertEquals(state.adjust_windows_calls, { false })
+end
+
+local function renderExistingMidiTrack(pin_tracks, initial_pin)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local midi_track = namedTrack("ChordMidi")
+  midi_track.params["B_TCPPIN"] = initial_pin
+  state.projects = { { ext_state = savedProps(false, pin_tracks), tracks = { chordTrack("Chords"), midi_track } } }
+  require(MODULE)
+  lu.assertEquals(#state.projects[1].tracks, 2)
+  lu.assertEquals(#midi_track.items, 1)
+  return midi_track
+end
+
+function TestRender:testPinTracksDoesNotPinExistingMidiTrack()
+  lu.assertEquals(renderExistingMidiTrack(true, 0).params["B_TCPPIN"], 0)
+end
+
+function TestRender:testNoPinTracksDoesNotUnpinExistingMidiTrack()
+  lu.assertEquals(renderExistingMidiTrack(false, 1).params["B_TCPPIN"], 1)
+end
+
+-- BUG-001: rendering to a second MIDI track below pinned tracks must leave the first MIDI track's item alone
+function TestRender:testSecondPinnedMidiTrackKeepsFirst()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local chord_track = chordTrack("Chords")
+  chord_track.params["B_TCPPIN"] = 1
+  local existing = { type = "midi", params = {}, takes = {} }
+  local first_midi_track = namedTrack("ChordMidi", { existing })
+  first_midi_track.params["B_TCPPIN"] = 1
+  state.projects = {
+    { ext_state = savedProps(false, true, "ChordMidi2"), tracks = { chord_track, first_midi_track } }
+  }
+
+  require(MODULE)
+
+  local tracks = state.projects[1].tracks
+  lu.assertEquals(#tracks, 3)
+  lu.assertIs(tracks[1], chord_track)
+  lu.assertEquals(tracks[2].params["P_NAME"], "ChordMidi2")
+  lu.assertEquals(tracks[2].params["B_TCPPIN"], 1)
+  lu.assertEquals(#tracks[2].items, 1)
+  lu.assertIs(tracks[3], first_midi_track)
+  lu.assertEquals(first_midi_track.params["P_NAME"], "ChordMidi")
+  lu.assertEquals(#first_midi_track.items, 1)
+  lu.assertIs(first_midi_track.items[1], existing)
+  lu.assertEquals(state.adjust_windows_calls, { false })
+  FakeReaper.assertUndoBalanced(state)
 end
 
 os.exit(lu.LuaUnit.run())

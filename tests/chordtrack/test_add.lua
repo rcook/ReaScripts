@@ -130,4 +130,56 @@ function TestAdd:testRepeatedWhitespaceBetweenChords()
   end
 end
 
+local function savedProps(pin_value)
+  return {
+    ["rcook_ChordTrack"] = {
+      ["ChordTrackName"] = "Chords",
+      ["MidiTrackName"] = "ChordMidi",
+      ["AlwaysPromptToOverwrite"] = "##false##",
+      ["PinTracks"] = pin_value
+    }
+  }
+end
+
+local function runAddWithProps(ext_state, tracks)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  state.projects = { { ext_state = ext_state, tracks = tracks or {} } }
+  state.user_inputs = { [ADD_KEY] = { called = 0, responses = { "C Am,Chords" } } }
+  require("rcook_ChordTrack_Add")
+  FakeReaper.assertUndoBalanced(state)
+  lu.assertEquals(#state.projects[1].tracks, 1)
+  return state, state.projects[1].tracks[1]
+end
+
+function TestAdd:testPinTracksPinsNewChordTrack()
+  local state, track = runAddWithProps(savedProps("##true##"))
+  lu.assertEquals(track.params["B_TCPPIN"], 1)
+  lu.assertEquals(state.adjust_windows_calls, { false })
+end
+
+function TestAdd:testNoPinTracksDoesNotPinNewChordTrack()
+  local state, track = runAddWithProps(savedProps("##false##"))
+  lu.assertNil(track.params["B_TCPPIN"])
+  lu.assertEquals(state.adjust_windows_calls, { false })
+end
+
+function TestAdd:testMissingPinTracksPinsNewChordTrack()
+  local _, track = runAddWithProps(savedProps(nil))
+  lu.assertEquals(track.params["B_TCPPIN"], 1)
+end
+
+function TestAdd:testNoSettingsPinsNewChordTrack()
+  local _, track = runAddWithProps({})
+  lu.assertEquals(track.params["B_TCPPIN"], 1)
+end
+
+function TestAdd:testPinTracksDoesNotPinExistingChordTrack()
+  local existing = { flags = 1, items = {}, params = { ["P_NAME"] = "Chords", ["B_TCPPIN"] = 0 } }
+  local _, track = runAddWithProps(savedProps("##true##"), { existing })
+  lu.assertIs(track, existing)
+  lu.assertEquals(track.params["B_TCPPIN"], 0)
+  lu.assertEquals(#track.items, 2)
+end
+
 os.exit(lu.LuaUnit.run())

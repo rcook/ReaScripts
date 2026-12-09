@@ -203,6 +203,20 @@ function TestFakeReaper:testTrackNumber()
   lu.assertEquals(r.GetMediaTrackInfo_Value(t2, "D_VOL"), 1.0)
 end
 
+function TestFakeReaper:testSetMediaTrackInfoValue()
+  local r = FakeReaper.make()
+  local track = { items = {}, params = {} }
+  lu.assertTrue(r.SetMediaTrackInfo_Value(track, "B_TCPPIN", 1))
+  lu.assertEquals(r.GetMediaTrackInfo_Value(track, "B_TCPPIN"), 1)
+end
+
+function TestFakeReaper:testTrackListAdjustWindows()
+  local r = FakeReaper.make()
+  r.TrackList_AdjustWindows(false)
+  r.TrackList_AdjustWindows(true)
+  lu.assertEquals(r._getState().adjust_windows_calls, { false, true })
+end
+
 function TestFakeReaper:testFailureInjection()
   local r = FakeReaper.make({ sws_installed = true })
   local state = r._getState()

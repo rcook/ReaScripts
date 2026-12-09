@@ -18,6 +18,8 @@ function FakeReaper.make(opts)
   local me = {
     obj = nil,
     state = {
+      -- isMinor argument of each TrackList_AdjustWindows call
+      adjust_windows_calls = {},
       alert_messages = {},
       console_messages = {},
       error_messages = {},
@@ -413,6 +415,11 @@ function FakeReaper.make(opts)
       item.params[parmname] = newvalue
       return true
     end,
+    SetMediaTrackInfo_Value = function(tr, parmname, newvalue, ...)
+      assert(select("#", ...) == 0)
+      tr.params[parmname] = newvalue
+      return true
+    end,
     SetTempoTimeSigMarker = function(proj, ptidx, timepos, measurepos, beatpos, bpm, timesig_num, timesig_denom, lineartempo, ...)
       assert(select("#", ...) == 0)
       local markers = getProject(proj).tempo_markers
@@ -460,6 +467,10 @@ function FakeReaper.make(opts)
     time_precise = function(...)
       assert(select("#", ...) == 0)
       return os.time()
+    end,
+    TrackList_AdjustWindows = function(isMinor, ...)
+      assert(select("#", ...) == 0)
+      table.insert(me.state.adjust_windows_calls, isMinor)
     end,
     Undo_BeginBlock = function(...)
       assert(select("#", ...) == 0)
