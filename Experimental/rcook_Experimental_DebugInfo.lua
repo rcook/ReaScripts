@@ -25,6 +25,31 @@ source=@/Users/USER/me/ReaScripts/Experimental/rcook_Experimental_DebugInfo.lua
   package.path[6]=./?/init.lua
 #package.loaded=0
 ===== END: EXAMPLE OUTPUT =====
+
+===== BEGIN: EXAMPLE OUTPUT =====
+lua_version=Lua 5.4
+resource_path=C:\Users\USER\AppData\Roaming\REAPER
+source=@C:\Users\USER\AppData\Roaming\REAPER\Scripts\rcook-reascripts\Experimental\rcook_Experimental_DebugInfo.lua
+#action_context=8
+  action_context[1]=true [boolean]
+  action_context[2]=C:\Users\USER\AppData\Roaming\REAPER\Scripts\rcook-reascripts\Experimental\rcook_Experimental_DebugInfo.lua [string]
+  action_context[3]=0 [number]
+  action_context[4]=56133 [number]
+  action_context[5]=0 [number]
+  action_context[6]=127 [number]
+  action_context[7]=63.0 [number]
+  action_context[8]=key::0 [string]
+#package_paths=8
+  package.path[1]=C:\Program Files\REAPER (x64)\lua\?.lua
+  package.path[2]=C:\Program Files\REAPER (x64)\lua\?\init.lua
+  package.path[3]=C:\Program Files\REAPER (x64)\?.lua
+  package.path[4]=C:\Program Files\REAPER (x64)\?\init.lua
+  package.path[5]=C:\Program Files\REAPER (x64)\..\share\lua\5.4\?.lua
+  package.path[6]=C:\Program Files\REAPER (x64)\..\share\lua\5.4\?\init.lua
+  package.path[7]=.\?.lua
+  package.path[8]=.\?\init.lua
+#package.loaded=0
+===== END: EXAMPLE OUTPUT =====
 ]]
 
 local clear = reaper.ClearConsole
