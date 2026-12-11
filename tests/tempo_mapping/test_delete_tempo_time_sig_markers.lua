@@ -7,16 +7,18 @@ local lu = require("luaunit")
 
 TestDeleteTempoTimeSigMarkers = ReaperTest.class({ unload_packages = true })
 
-function TestDeleteTempoTimeSigMarkers:testOk()
+function TestDeleteTempoTimeSigMarkers:testNoMarkers()
   reaper = FakeReaper.make({ sws_installed = true })
   local module = require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
   lu.assertNotIsNil(module)
 
   local state = reaper._getState()
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertEquals(state.alert_messages[1], "All project tempo and time signature markers successfully deleted|Delete All Project Tempo and Time Signature Markers|0")
+  lu.assertEquals(state.alert_messages, {
+    "There are no tempo or time signature markers to delete|Delete All Project Tempo and Time Signature Markers|0"
+  })
   lu.assertEquals(#state.console_messages, 0)
   lu.assertEquals(#state.error_messages, 0)
+  lu.assertEquals(#state.undo_blocks, 0)
 end
 
 function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
@@ -30,8 +32,47 @@ function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
   require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
 
   lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
-  lu.assertEquals(#state.alert_messages, 1)
+  lu.assertEquals(state.alert_messages, {
+    "Delete all 3 tempo and time signature marker(s)?|Delete All Project Tempo and Time Signature Markers|1",
+    "All project tempo and time signature markers successfully deleted|Delete All Project Tempo and Time Signature Markers|0"
+  })
   lu.assertEquals(#state.error_messages, 0)
+  lu.assertEquals(state.undo_blocks, { { descchange = "Delete all tempo and time signature markers", extraflags = -1 } })
+  FakeReaper.assertUndoBalanced(state)
+end
+
+-- ISS-031: the action used to delete every marker without asking
+function TestDeleteTempoTimeSigMarkers:testCancelKeepsMarkers()
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  for _, t in ipairs({ 0.0, 4.0 }) do
+    assert(reaper.SetTempoTimeSigMarker(0, -1, t, -1, -1, 120, 4, 4, false))
+  end
+  state.message_box_responses = { 2 }
+
+  local ok, e = pcall(function() require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)
+
+  lu.assertTrue(ok, tostring(e))
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 2)
+  lu.assertEquals(state.alert_messages, {
+    "Delete all 2 tempo and time signature marker(s)?|Delete All Project Tempo and Time Signature Markers|1"
+  })
+  lu.assertEquals(#state.error_messages, 0)
+  lu.assertEquals(#state.undo_blocks, 0)
+end
+
+-- ISS-031: a failure part-way through must still close the undo block
+function TestDeleteTempoTimeSigMarkers:testFailureClosesUndoBlock()
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  assert(reaper.SetTempoTimeSigMarker(0, -1, 0.0, -1, -1, 120, 4, 4, false))
+  state.failures["DeleteTempoTimeSigMarker"] = true
+
+  pcall(function() require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers") end)
+
+  lu.assertEquals(#state.error_messages, 1)
+  lu.assertEquals(#state.undo_blocks, 1)
+  FakeReaper.assertUndoBalanced(state)
 end
 
 local MODULE = "rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers"
@@ -70,6 +111,7 @@ function TestDeleteTempoTimeSigMarkers:testRunsWithoutJsReaScriptApi()
   lu.assertTrue(ok, tostring(e))
   lu.assertEquals(#state.error_messages, 0)
   lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
+  FakeReaper.assertUndoBalanced(state)
 end
 
 os.exit(lu.LuaUnit.run())

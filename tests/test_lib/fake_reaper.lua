@@ -219,6 +219,7 @@ function FakeReaper.make(opts)
     DeleteTempoTimeSigMarker = function(proj, markerindex, ...)
       assert(select("#", ...) == 0)
       local markers = getProject(proj).tempo_markers
+      if failing("DeleteTempoTimeSigMarker") then return false end
       if not markers[markerindex + 1] then
         return false
       end

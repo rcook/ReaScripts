@@ -68,7 +68,7 @@ The design notes below matter for the findings that follow:
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
 | ~~[ISS-029](#iss-029-debuginfo-never-lists-loaded-packages)~~ | ~~Low~~ | ~~`Experimental/rcook_Experimental_DebugInfo.lua:62-65`~~ | ~~DebugInfo never lists loaded packages~~ | Fixed |
 | ~~[ISS-030](#iss-030-js_reascriptapi-required-but-never-used)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:44`~~ | ~~js_ReaScriptAPI required but never used~~ | Fixed |
-| [ISS-031](#iss-031-delete-markers-does-not-confirm) | Low | `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11` | *Delete markers* does not confirm | Open |
+| ~~[ISS-031](#iss-031-delete-markers-does-not-confirm)~~ | ~~Low~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11`~~ | ~~*Delete markers* does not confirm~~ | Fixed |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
 
@@ -337,9 +337,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** Users without js_ReaScriptAPI can't run any Tempo Mapping action, for no reason.
 - **Fix:** Remove the check.
 
-### ISS-031: *Delete markers* does not confirm
+### ~~ISS-031: *Delete markers* does not confirm~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). *Delete markers* now says so and stops when there are no markers. Otherwise it shows the marker count and asks for confirmation, and Cancel leaves the markers alone. The deletion runs under `pcall` inside an undo block, which is always closed. The fake `DeleteTempoTimeSigMarker` now supports failure injection. Regression tests are in `tests/tempo_mapping/test_delete_tempo_time_sig_markers.lua` (`testNoMarkers`, `testDeletesAllMarkers`, `testCancelKeepsMarkers`, `testFailureClosesUndoBlock`).
 - **Location:** `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11`.
 - **Problem:** The action deletes every tempo and time signature marker straight away. It has no undo block either (see §4).
 - **Impact:** One misclick in the action list wipes a whole tempo map.
@@ -361,7 +361,7 @@ The design notes below matter for the findings that follow:
   - `start_qn` and `end_qn` in `create_measure_tempo_time_sig_marker`.
   - `root_name` in `parseCoreAndExtensions`, and `changed` in `ui.lua`.
 - **Shadowed local** *(fixed 2026-12-07; renamed to `chord_item`)*. In Render, the loop variable `item` (line 145) shadows the newly created MIDI `item` (line 134).
-- **Missing undo blocks.** *Mark*, *Delete markers* and *Set timebases* change the project with no `Undo_BeginBlock`/`Undo_EndBlock`, so their undo history entries are missing or badly named.
+- **Missing undo blocks.** *Mark* and *Set timebases* change the project with no `Undo_BeginBlock`/`Undo_EndBlock`, so their undo history entries are missing or badly named. (*Delete markers* got one with ISS-031.)
 - **Selection side effect.** *Set timebases* calls `SelectAllMediaItems(…, true)` and never restores the user's selection.
 - **Error context lost.** `Common.run`'s `xpcall` handler returns the bare message with no `debug.traceback`, which makes field bug reports hard to act on.
 - **Asserts used for runtime validation.** The scripts often `assert` on REAPER return values and user input. That is fine for programmer errors, but users get unfriendly dialogs. `assert(reaper.GetProjExtState(...))` is also a no-op, because it returns an integer and `0` is truthy in Lua.
