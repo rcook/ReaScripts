@@ -84,7 +84,13 @@ for i = 1, #package_paths do
   print(string.format("  package.path[%d]=%s", i, package_paths[i]))
 end
 
-print(string.format("#package.loaded=%d", #package.loaded))
-for i = 1, #package.loaded do
-  print(string.format("  package.loaded[%d]=%s", i, package.loaded[i]))
+-- package.loaded is keyed by module name, so # does not count it
+local loaded_names = {}
+for name, _ in pairs(package.loaded) do
+  loaded_names[#loaded_names + 1] = tostring(name)
+end
+table.sort(loaded_names)
+print(string.format("#package.loaded=%d", #loaded_names))
+for _, name in ipairs(loaded_names) do
+  print(string.format("  package.loaded[%s] [%s]", name, type(package.loaded[name])))
 end

@@ -66,7 +66,7 @@ The design notes below matter for the findings that follow:
 | [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
-| [ISS-029](#iss-029-debuginfo-never-lists-loaded-packages) | Low | `Experimental/rcook_Experimental_DebugInfo.lua:62-65` | DebugInfo never lists loaded packages | Open |
+| ~~[ISS-029](#iss-029-debuginfo-never-lists-loaded-packages)~~ | ~~Low~~ | ~~`Experimental/rcook_Experimental_DebugInfo.lua:62-65`~~ | ~~DebugInfo never lists loaded packages~~ | Fixed |
 | ~~[ISS-030](#iss-030-js_reascriptapi-required-but-never-used)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:44`~~ | ~~js_ReaScriptAPI required but never used~~ | Fixed |
 | [ISS-031](#iss-031-delete-markers-does-not-confirm) | Low | `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11` | *Delete markers* does not confirm | Open |
 
@@ -321,9 +321,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** A typo leaves a silent gap in the rendered MIDI.
 - **Fix:** Collect the invalid names and report them to the user, for example in a message box after rendering or as a prompt before it.
 
-### ISS-029: DebugInfo never lists loaded packages
+### ~~ISS-029: DebugInfo never lists loaded packages~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). DebugInfo now collects the `package.loaded` keys with `pairs`, sorts them, and prints each name with the type of its value. A regression test is in `tests/experimental/test_debug_info.lua` (`testListsLoadedPackages`).
 - **Location:** `Experimental/rcook_Experimental_DebugInfo.lua:62-65`.
 - **Problem:** `package.loaded` is keyed by module name, so `#package.loaded` is always 0 and the loop never runs.
 - **Impact:** The output always shows `#package.loaded=0`, which is the line that should help diagnose module-loading problems.
