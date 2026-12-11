@@ -218,7 +218,7 @@ local function withLua55Xpcall(fn)
 end
 
 local function makeRunReaper()
-  reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
+  reaper = FakeReaper.make({ sws_installed = true })
   return reaper._getState()
 end
 

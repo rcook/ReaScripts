@@ -25,8 +25,7 @@ local function makeReaper(script, dir)
   Project.unloadPackages()
   reaper = FakeReaper.make({
     script_path = string.format("%s/%s.lua", dir or "/path/to", script),
-    sws_installed = true,
-    js_reascript_api_installed = true
+    sws_installed = true
   })
   local state = reaper._getState()
   local project = state.projects[1]

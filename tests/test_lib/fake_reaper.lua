@@ -4,7 +4,6 @@ local StrUtil = require("lib.str_util")
 
 -- https://www.reaper.fm/sdk/reascript/reascripthelp.html
 -- https://deepwiki.com/reaper-oss/sws/3.2-snm_-functions
--- https://mespotin.uber.space/Ultraschall/Reaper_Api_Documentation.html#JS_Dialog_BrowseForOpenFiles
 local FakeReaper = {}
 
 local startsWith = StrUtil.startsWith
@@ -598,13 +597,6 @@ function FakeReaper.make(opts)
       end
       getProject(proj).sws_config[varName] = newValue
       return true
-    end
-  end
-
-  if opts["js_reascript_api_installed"] then
-    obj["JS_Dialog_BrowseForSaveFile"] = function(windowTitle, initialFolder, initialFile, extensionList, ...)
-      assert(select("#", ...) == 0)
-      error("notimpl")
     end
   end
 

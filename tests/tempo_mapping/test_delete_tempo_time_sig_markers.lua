@@ -8,7 +8,7 @@ local lu = require("luaunit")
 TestDeleteTempoTimeSigMarkers = ReaperTest.class({ unload_packages = true })
 
 function TestDeleteTempoTimeSigMarkers:testOk()
-  reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
+  reaper = FakeReaper.make({ sws_installed = true })
   local module = require("rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers")
   lu.assertNotIsNil(module)
 
@@ -20,7 +20,7 @@ function TestDeleteTempoTimeSigMarkers:testOk()
 end
 
 function TestDeleteTempoTimeSigMarkers:testDeletesAllMarkers()
-  reaper = FakeReaper.make({ sws_installed = true, js_reascript_api_installed = true })
+  reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   for _, t in ipairs({ 0.0, 4.0, 8.0 }) do
     assert(reaper.SetTempoTimeSigMarker(0, -1, t, -1, -1, 120, 4, 4, false))
@@ -55,14 +55,21 @@ end
 
 function TestDeleteTempoTimeSigMarkers:testNoSws()
   assertCleanDependencyExit(
-    { sws_installed = false, js_reascript_api_installed = true },
+    { sws_installed = false },
     "Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
 end
 
-function TestDeleteTempoTimeSigMarkers:testNoJsReaScriptApi()
-  assertCleanDependencyExit(
-    { sws_installed = true, js_reascript_api_installed = false },
-    "Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
+-- ISS-030: every action used to require js_ReaScriptAPI, which nothing uses
+function TestDeleteTempoTimeSigMarkers:testRunsWithoutJsReaScriptApi()
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  assert(reaper.SetTempoTimeSigMarker(0, -1, 0.0, -1, -1, 120, 4, 4, false))
+
+  local ok, e = pcall(function() require(MODULE) end)
+
+  lu.assertTrue(ok, tostring(e))
+  lu.assertEquals(#state.error_messages, 0)
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
 end
 
 os.exit(lu.LuaUnit.run())

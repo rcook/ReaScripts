@@ -3,10 +3,9 @@
 ## Required dependencies
 
 You are strongly encouraged to manage REAPER packages using [ReaPack][reapack]. This
-package requires the following REAPER packages or extensions:
+package requires the following REAPER extension:
 
 * [SWS/S&M][sws-snm]
-* [js_ReaScriptAPI][js-reaperscript-api]
 
 ## Recommended keyboard shortcuts
 
@@ -46,6 +45,5 @@ _Default_ shortcuts are factory-default REAPER keyboard bindings. You'll have to
 * Set the start of a measure using _{_ and the end using _}_
 * Use `rcook_Mark_Measure.lua` et al to create tempo/time signature markers to turn this into a measure in the song's timeline
 
-[js-reaperscript-api]: https://github.com/ReaTeam/Extensions/raw/master/index.xml
 [reapack]: https://reapack.com/
 [sws-snm]: https://www.sws-extension.org

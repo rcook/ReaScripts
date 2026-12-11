@@ -67,7 +67,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
 | [ISS-029](#iss-029-debuginfo-never-lists-loaded-packages) | Low | `Experimental/rcook_Experimental_DebugInfo.lua:62-65` | DebugInfo never lists loaded packages | Open |
-| [ISS-030](#iss-030-js_reascriptapi-required-but-never-used) | Low | `Tempo Mapping/lib/common.lua:44` | js_ReaScriptAPI required but never used | Open |
+| ~~[ISS-030](#iss-030-js_reascriptapi-required-but-never-used)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:44`~~ | ~~js_ReaScriptAPI required but never used~~ | Fixed |
 | [ISS-031](#iss-031-delete-markers-does-not-confirm) | Low | `Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11` | *Delete markers* does not confirm | Open |
 
 ### ~~ISS-001: `format_time` is an undefined global~~
@@ -329,9 +329,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The output always shows `#package.loaded=0`, which is the line that should help diagnose module-loading problems.
 - **Fix:** Collect the keys with `pairs`, sort them, and print them.
 
-### ISS-030: js_ReaScriptAPI required but never used
+### ~~ISS-030: js_ReaScriptAPI required but never used~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). `Common.run` no longer checks for js_ReaScriptAPI, and `docs/tempo-mapping.md` no longer lists it. The fake REAPER no longer offers `JS_Dialog_BrowseForSaveFile`, so every Tempo Mapping test now runs without it. A regression test is in `tests/tempo_mapping/test_delete_tempo_time_sig_markers.lua` (`testRunsWithoutJsReaScriptApi`).
 - **Location:** `Tempo Mapping/lib/common.lua:44`.
 - **Problem:** `Common.run` exits unless `JS_Dialog_BrowseForSaveFile` exists, but no script calls any `JS_*` function.
 - **Impact:** Users without js_ReaScriptAPI can't run any Tempo Mapping action, for no reason.

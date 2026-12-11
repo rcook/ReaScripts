@@ -12,7 +12,7 @@ local MODULES = {
 }
 
 function TestBasics:testModulesLoad()
-  reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true, js_reascript_api_installed = true })
+  reaper = FakeReaper.make({ reaimgui_installed = true, sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
   project.sws_config["itemtimelock"] = 0

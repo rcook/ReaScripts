@@ -16,8 +16,7 @@ function TestMark:setUp()
 
   reaper = FakeReaper.make({
     script_path = "/path/to/Tempo Mapping/rcook_Tempo_Mapping_Mark.lua",
-    sws_installed = true,
-    js_reascript_api_installed = true
+    sws_installed = true
   })
   self.state = reaper._getState()
   self.project = self.state.projects[1]

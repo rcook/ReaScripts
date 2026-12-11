@@ -41,10 +41,6 @@ function Common.run(title, main)
       Common.exit("Please install a recent version of SWS/S&M (https://www.sws-extension.org)")
     end
 
-    if not reaper.APIExists("JS_Dialog_BrowseForSaveFile") then
-      Common.exit("Please install a recent version of js_ReaScriptAPI (https://github.com/ReaTeam/Extensions/raw/master/index.xml)")
-    end
-
     return main(ctx)
   end
 
