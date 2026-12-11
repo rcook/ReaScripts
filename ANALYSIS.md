@@ -63,7 +63,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads)~~ | ~~Medium~~ | ~~`ChordTrack/lib/music.lua:12-44`~~ | ~~`min`/`maj` aliases only work for triads~~ | Fixed |
 | ~~[ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183`~~ | ~~Render deletes the chords when the chord and MIDI track names match~~ | Fixed |
 | ~~[ISS-025](#iss-025-per-item-timebase-is-not-checked)~~ | ~~Medium~~ | ~~`Tempo Mapping/lib/common.lua:107-123`~~ | ~~Per-item timebase is not checked~~ | Fixed |
-| [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
+| ~~[ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing)~~ | ~~Low~~ | ~~`ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72`~~ | ~~OK on the default settings saves nothing~~ | Fixed |
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
 | ~~[ISS-029](#iss-029-debuginfo-never-lists-loaded-packages)~~ | ~~Low~~ | ~~`Experimental/rcook_Experimental_DebugInfo.lua:62-65`~~ | ~~DebugInfo never lists loaded packages~~ | Fixed |
@@ -297,9 +297,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** Audio items with a Beats timebase move or stretch when *Mark* adds tempo markers. That is the outcome the check exists to prevent.
 - **Fix:** Have the check also fail on items whose `C_BEATATTACHMODE` is not -1 (project default) or 0 (time). Have *Set timebases* set it to -1 or 0.
 
-### ISS-026: OK on the default settings saves nothing
+### ~~ISS-026: OK on the default settings saves nothing~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). The Project settings dialog now saves on `ACCEPTED_UNCHANGED` too. `setProps` skips values that are already saved, so OK on saved settings writes nothing, while OK on the defaults saves them. `testAcceptUnchangedDoesNotWrite` asserted the bug and was removed. Regression tests are in `tests/chordtrack/test_project.lua` (`testAcceptDefaultsSavesThem`, `testAcceptSavedPropsUnchanged`).
 - **Location:** `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72`.
 - **Problem:** With no saved settings, the dialog opens on `Constants.DEFAULT_PROJECT_PROPS`. Clicking OK without changes returns `ACCEPTED_UNCHANGED`, which only logs.
 - **Impact:** The user has confirmed the settings, but `getProps()` still returns nil, so *Render* asks for the track names again.

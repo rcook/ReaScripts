@@ -66,6 +66,34 @@ function TestProject:testEditAndAccept()
   lu.assertEquals(#state.deferred, 0)
 end
 
+-- ISS-026: OK on the defaults used to save nothing, so Render asked for the track names again
+function TestProject:testAcceptDefaultsSavesThem()
+  local state = makeReaper({
+    { clicks = { "OK" } }
+  })
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state[EXT_NAME], {
+    ["ChordTrackName"] = "Chords",
+    ["MidiTrackName"] = "ChordMidi",
+    ["AlwaysPromptToOverwrite"] = "##true##",
+    ["PinTracks"] = "##true##"
+  })
+end
+
+function TestProject:testAcceptSavedPropsUnchanged()
+  local state = makeReaper({
+    { clicks = { "OK" } }
+  }, savedProps())
+
+  require(MODULE)
+  reaper._runDeferred(10)
+
+  lu.assertEquals(state.projects[1].ext_state, savedProps())
+end
+
 function TestProject:testUncheckPinTracks()
   local state = makeReaper({
     { inputs = { ["##pin-tracks"] = false } },
@@ -109,15 +137,6 @@ function TestProject:testLegacyPropsWithoutPinTracks()
     ["AlwaysPromptToOverwrite"] = "##false##",
     ["PinTracks"] = "##true##"
   })
-end
-
-function TestProject:testAcceptUnchangedDoesNotWrite()
-  local state = makeReaper({ { clicks = { "OK" } } })
-
-  require(MODULE)
-  reaper._runDeferred(10)
-
-  lu.assertNil(state.projects[1].ext_state[EXT_NAME])
 end
 
 function TestProject:testClear()

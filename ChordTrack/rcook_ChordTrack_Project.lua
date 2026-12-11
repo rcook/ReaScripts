@@ -33,6 +33,8 @@ local function projectReaperMain()
           result.midi_track_name,
           result.always_prompt_to_overwrite
         ))
+        -- The dialog may be showing defaults that were never saved, so save them anyway (unchanged values are skipped)
+        ProjectProps.setProps(result)
       elseif result.status == Ui.Status.CLEAR then
         debugLog("projectReaperMain: clear")
         ProjectProps.clearProps()
