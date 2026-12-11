@@ -89,6 +89,12 @@ function Common.abort(obj)
   error(tostring(obj))
 end
 
+-- C_BEATATTACHMODE: -1 = project default, 0 = time, 1 = beats (position, length, rate), 2 = beats (position only)
+function Common.mediaItemTimebaseIsTime(media_item)
+  local mode = reaper.GetMediaItemInfo_Value(media_item, "C_BEATATTACHMODE")
+  return mode == -1 or mode == 0
+end
+
 function Common.checkProjectConfiguredForTempoMapping(project_id)
   assert(isInteger(project_id))
 
@@ -122,11 +128,11 @@ function Common.checkProjectConfiguredForTempoMapping(project_id)
     return found
   end
 
-  local function allMediaItemsIgnoreProjectTempo(proj)
+  local function allMediaItems(proj, pred)
     local media_item_count = reaper.CountMediaItems(proj)
     for i = 0, media_item_count - 1 do
       local media_item = reaper.GetMediaItem(proj, i)
-      if not mediaItemIgnoresProjectTempo(media_item) then
+      if not pred(media_item) then
         return false
       end
     end
@@ -143,7 +149,11 @@ function Common.checkProjectConfiguredForTempoMapping(project_id)
     Common.exit("Timebase for tempo/time signature envelope must be set to \"Time\". " .. INSTRUCTIONS)
   end
 
-  if not allMediaItemsIgnoreProjectTempo(project_id) then
+  if not allMediaItems(project_id, Common.mediaItemTimebaseIsTime) then
+    Common.exit("One or more media items has a timebase other than \"Project default\" or \"Time\". " .. INSTRUCTIONS)
+  end
+
+  if not allMediaItems(project_id, mediaItemIgnoresProjectTempo) then
     Common.exit("One or more MIDI media items does not ignore project tempo. " .. INSTRUCTIONS)
   end
 end

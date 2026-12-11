@@ -163,6 +163,42 @@ function TestCommon:testCheckProjectConfiguredForTempoMapping_igntempo_per_take(
   lu.assertFalse((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 0 90 3 4")))
 end
 
+local function checkItemTimebase(mode, type)
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  local project = state.projects[1]
+  project.sws_config["itemtimelock"] = 0
+  project.sws_config["tempoenvtimelock"] = 0
+  project.tracks = {
+    {
+      items = {
+        {
+          params = { C_BEATATTACHMODE = mode },
+          rppxml_state = "IGNTEMPO 1 120 4 4",
+          takes = { { type = type } }
+        }
+      }
+    }
+  }
+  local ok, e = pcall(Common.checkProjectConfiguredForTempoMapping, 0)
+  return ok, tostring(e), state
+end
+
+-- ISS-025: items with a Beats timebase used to pass the check
+function TestCommon:testCheckProjectConfiguredForTempoMapping_item_timebase()
+  for _, type in ipairs({ "audio", "midi" }) do
+    for _, mode in ipairs({ -1, 0 }) do
+      lu.assertTrue((checkItemTimebase(mode, type)), string.format("%s %d", type, mode))
+    end
+    for _, mode in ipairs({ 1, 2 }) do
+      local ok, e, state = checkItemTimebase(mode, type)
+      lu.assertFalse(ok, string.format("%s %d", type, mode))
+      lu.assertStrContains(e, "One or more media items has a timebase other than")
+      lu.assertEquals(#state.alert_messages, 1)
+    end
+  end
+end
+
 -- Lua 5.5 replaces a nil error object returned by an xpcall message handler with
 -- the string "<no error object>" (Lua 5.4 keeps nil). Emulate that on any version.
 local function withLua55Xpcall(fn)

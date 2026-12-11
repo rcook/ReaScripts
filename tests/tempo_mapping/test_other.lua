@@ -86,6 +86,27 @@ function TestOther:testSetTimebases()
   lu.assertEquals(#state.error_messages, 0)
 end
 
+-- ISS-025: Set timebases used to leave per-item Beats timebases in place
+function TestOther:testSetTimebasesResetsItemTimebases()
+  local state, project = makeReaper(SET_TIMEBASES)
+  local modes = { -1, 0, 1, 2 }
+  local items = {}
+  for _, mode in ipairs(modes) do
+    table.insert(items, { params = { C_BEATATTACHMODE = mode }, takes = { { type = "audio" } } })
+  end
+  table.insert(items, { takes = { { type = "audio" } } })
+  project.tracks = { { items = items } }
+
+  require(SET_TIMEBASES:match("[^/]+$"))
+
+  lu.assertEquals(#state.error_messages, 0)
+  local actual = {}
+  for _, item in ipairs(items) do
+    table.insert(actual, reaper.GetMediaItemInfo_Value(item, "C_BEATATTACHMODE"))
+  end
+  lu.assertEquals(actual, { -1, 0, -1, -1, -1 })
+end
+
 -- ISS-005: a failed SNM_SetIntConfigVarEx used to crash on the undefined global abort
 function TestOther:testSetTimebasesFailure()
   local state = makeReaper(SET_TIMEBASES)

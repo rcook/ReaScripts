@@ -12,6 +12,11 @@ local startsWith = StrUtil.startsWith
 local MB_STATUS_OK = Prelude.MB_STATUS_OK
 local PPQ = 1920
 
+-- Values REAPER reports for media item parameters that a test has not set
+local MEDIA_ITEM_DEFAULTS = {
+  C_BEATATTACHMODE = -1
+}
+
 function FakeReaper.make(opts)
   opts = opts or {}
 
@@ -284,7 +289,10 @@ function FakeReaper.make(opts)
     end,
     GetMediaItemInfo_Value = function(item, parmname, ...)
       assert(select("#", ...) == 0)
-      local value = assert(item.params[parmname])
+      local value = (item.params or {})[parmname]
+      if value == nil then
+        value = assert(MEDIA_ITEM_DEFAULTS[parmname], string.format("no value for %s", parmname))
+      end
       assert(type(value) == "number")
       return value
     end,
@@ -412,6 +420,7 @@ function FakeReaper.make(opts)
     end,
     SetMediaItemInfo_Value = function(item, parmname, newvalue, ...)
       assert(select("#", ...) == 0)
+      item.params = item.params or {}
       item.params[parmname] = newvalue
       return true
     end,

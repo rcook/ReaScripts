@@ -62,7 +62,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-022](#iss-022-silent-exit-breaks-on-lua-55)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:30-64`~~ | ~~Silent exit relies on a `nil` error object; breaks on Lua 5.5~~ | Fixed |
 | ~~[ISS-023](#iss-023-min-and-maj-aliases-only-work-for-triads)~~ | ~~Medium~~ | ~~`ChordTrack/lib/music.lua:12-44`~~ | ~~`min`/`maj` aliases only work for triads~~ | Fixed |
 | ~~[ISS-024](#iss-024-render-deletes-the-chords-when-the-chord-and-midi-track-names-match)~~ | ~~Medium~~ | ~~`ChordTrack/rcook_ChordTrack_Render.lua:127-140, 183`~~ | ~~Render deletes the chords when the chord and MIDI track names match~~ | Fixed |
-| [ISS-025](#iss-025-per-item-timebase-is-not-checked) | Medium | `Tempo Mapping/lib/common.lua:107-123` | Per-item timebase is not checked | Open |
+| ~~[ISS-025](#iss-025-per-item-timebase-is-not-checked)~~ | ~~Medium~~ | ~~`Tempo Mapping/lib/common.lua:107-123`~~ | ~~Per-item timebase is not checked~~ | Fixed |
 | [ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing) | Low | `ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72` | OK on the default settings saves nothing | Open |
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
 | [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
@@ -289,9 +289,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** The chord track loses all its chord items. Undo restores them. When *Always prompt to overwrite* is off, there is no prompt first.
 - **Fix:** Reject equal names in *Render*, in the Project settings dialog, and in Render's prompt.
 
-### ISS-025: Per-item timebase is not checked
+### ~~ISS-025: Per-item timebase is not checked~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). The check now fails on any item (audio or MIDI) whose `C_BEATATTACHMODE` is not -1 or 0, and *Set timebases* resets such items to -1 (project default). The fake `GetMediaItemInfo_Value` now returns REAPER's default -1 for an unset `C_BEATATTACHMODE`. Regression tests are in `tests/tempo_mapping/test_lib_common.lua` (`testCheckProjectConfiguredForTempoMapping_item_timebase`) and `tests/tempo_mapping/test_other.lua` (`testSetTimebasesResetsItemTimebases`).
 - **Location:** `Tempo Mapping/lib/common.lua:107-123` (`mediaItemIgnoresProjectTempo`), and `rcook_Tempo_Mapping_Set_Timebases.lua`.
 - **Problem:** Any item that is not MIDI passes the check, on the assumption that the project timebase (`itemtimelock`) controls it. But an item can override the project timebase (`C_BEATATTACHMODE` 1 or 2 means Beats). *Set timebases* does not reset it either.
 - **Impact:** Audio items with a Beats timebase move or stretch when *Mark* adds tempo markers. That is the outcome the check exists to prevent.
