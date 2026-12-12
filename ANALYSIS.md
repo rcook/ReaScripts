@@ -65,7 +65,7 @@ The design notes below matter for the findings that follow:
 | ~~[ISS-025](#iss-025-per-item-timebase-is-not-checked)~~ | ~~Medium~~ | ~~`Tempo Mapping/lib/common.lua:107-123`~~ | ~~Per-item timebase is not checked~~ | Fixed |
 | ~~[ISS-026](#iss-026-ok-on-the-default-settings-saves-nothing)~~ | ~~Low~~ | ~~`ChordTrack/rcook_ChordTrack_Project.lua:29`, `ChordTrack/lib/ui.lua:72`~~ | ~~OK on the default settings saves nothing~~ | Fixed |
 | ~~[ISS-027](#iss-027-an-empty-track-name-resets-all-settings)~~ | ~~Low~~ | ~~`ChordTrack/lib/project_props.lua:33-55, 105-126`~~ | ~~An empty track name resets all settings~~ | Fixed |
-| [ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode) | Low | `ChordTrack/rcook_ChordTrack_Render.lua:105` | Invalid chord names are reported only in debug mode | Open |
+| ~~[ISS-028](#iss-028-invalid-chord-names-are-reported-only-in-debug-mode)~~ | ~~Low~~ | ~~`ChordTrack/rcook_ChordTrack_Render.lua:105`~~ | ~~Invalid chord names are reported only in debug mode~~ | Fixed |
 | ~~[ISS-029](#iss-029-debuginfo-never-lists-loaded-packages)~~ | ~~Low~~ | ~~`Experimental/rcook_Experimental_DebugInfo.lua:62-65`~~ | ~~DebugInfo never lists loaded packages~~ | Fixed |
 | ~~[ISS-030](#iss-030-js_reascriptapi-required-but-never-used)~~ | ~~Low~~ | ~~`Tempo Mapping/lib/common.lua:44`~~ | ~~js_ReaScriptAPI required but never used~~ | Fixed |
 | ~~[ISS-031](#iss-031-delete-markers-does-not-confirm)~~ | ~~Low~~ | ~~`Tempo Mapping/rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua:11`~~ | ~~*Delete markers* does not confirm~~ | Fixed |
@@ -313,9 +313,9 @@ The design notes below matter for the findings that follow:
 - **Impact:** Clearing one name throws away all three settings without telling the user. The actions then fall back to the defaults.
 - **Fix:** Reject empty names (after trimming) before saving.
 
-### ISS-028: Invalid chord names are reported only in debug mode
+### ~~ISS-028: Invalid chord names are reported only in debug mode~~
 
-- **Status:** Open.
+- **Status:** Fixed (2026-12-11). *Render* now lists the chord items with invalid names, with their positions (up to 10, then "... and N more"), and asks whether to render anyway. It asks before the overwrite prompt and before changing anything, and Cancel leaves the project unchanged. Regression tests are in `tests/chordtrack/test_render.lua` (`testInvalidChordsConfirmed`, `testInvalidChordsCancelled`, `testManyInvalidChordsAreTruncated`).
 - **Location:** `ChordTrack/rcook_ChordTrack_Render.lua:105` (`readChords`).
 - **Problem:** A chord item whose name doesn't parse is skipped, with only a `debugLog`.
 - **Impact:** A typo leaves a silent gap in the rendered MIDI.

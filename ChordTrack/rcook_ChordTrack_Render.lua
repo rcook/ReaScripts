@@ -89,9 +89,11 @@ local function insertNote(take, start_pos, end_pos, midi_note)
   end
 end
 
--- Reads and parses every chord item up front, so that nothing can fail on bad input once the project is being changed
+-- Reads and parses every chord item up front, so that nothing can fail on bad input once the project is being changed.
+-- Also returns the chord items whose names don't parse.
 local function readChords(chord_track)
   local chords = {}
+  local invalid_chords = {}
   local chord_item_count = reaper.CountTrackMediaItems(chord_track)
   for i = 0, chord_item_count - 1 do
     local chord_item = assert(reaper.GetTrackMediaItem(chord_track, i))
@@ -104,9 +106,35 @@ local function readChords(chord_track)
       table.insert(chords, { start_pos = start_pos, end_pos = start_pos + item_len, midi_notes = midi_notes })
     else
       debugLog(string.format("invalid chord name %s", notes))
+      table.insert(invalid_chords, { start_pos = start_pos, name = notes })
     end
   end
-  return chords
+  return chords, invalid_chords
+end
+
+local MAX_INVALID_CHORDS_LISTED = 10
+
+local function confirmInvalidChords(invalid_chords)
+  if #invalid_chords == 0 then
+    return true
+  end
+
+  local lines = {}
+  for i = 1, math.min(#invalid_chords, MAX_INVALID_CHORDS_LISTED) do
+    local chord = invalid_chords[i]
+    table.insert(lines, string.format("\"%s\" at %s", chord.name, reaper.format_timestr_pos(chord.start_pos, "", -1)))
+  end
+  if #invalid_chords > MAX_INVALID_CHORDS_LISTED then
+    table.insert(lines, string.format("... and %d more", #invalid_chords - MAX_INVALID_CHORDS_LISTED))
+  end
+
+  return reaper.ShowMessageBox(
+    string.format(
+      "%d chord item(s) have invalid chord names and will be skipped:\n\n%s\n\nRender anyway?",
+      #invalid_chords,
+      table.concat(lines, "\n")),
+    TITLE,
+    1) == 1
 end
 
 -- Inserts the MIDI track directly below the chord track
@@ -187,7 +215,10 @@ local function renderReaperMain()
     return
   end
 
-  local chords = readChords(chord_track)
+  local chords, invalid_chords = readChords(chord_track)
+  if not confirmInvalidChords(invalid_chords) then
+    return
+  end
 
   local midi_track = getTrackByName(props.midi_track_name)
   local midi_item_count = midi_track and reaper.CountTrackMediaItems(midi_track) or 0

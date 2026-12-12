@@ -222,6 +222,74 @@ local function namedTrack(name, items)
   return { flags = 1, items = items or {}, params = { ["P_NAME"] = name } }
 end
 
+local function chordItem(pos, name)
+  return { params = { ["D_LENGTH"] = 2.0, ["D_POSITION"] = pos, ["P_NOTES"] = name } }
+end
+
+local function renderWithInvalidChords(responses, existing_midi_items)
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local tracks = {
+    namedTrack("Chords", { chordItem(0, "C"), chordItem(2.0, "Cx"), chordItem(4.0, "G"), chordItem(6.0, "H7") })
+  }
+  if existing_midi_items then
+    table.insert(tracks, namedTrack("ChordMidi", existing_midi_items))
+  end
+  state.projects = { { ext_state = savedProps(true), tracks = tracks } }
+  state.message_box_responses = responses
+
+  require(MODULE)
+
+  return state
+end
+
+local INVALID_CHORDS_PROMPT =
+  "2 chord item(s) have invalid chord names and will be skipped:\n\n\"Cx\" at 2.000\n\"H7\" at 6.000\n\nRender anyway?|"
+  .. "Render Chords to MIDI Track|1"
+
+-- ISS-028: invalid chord names used to be skipped silently
+function TestRender:testInvalidChordsConfirmed()
+  local state = renderWithInvalidChords({})
+
+  lu.assertEquals(state.alert_messages, { INVALID_CHORDS_PROMPT })
+  local tracks = state.projects[1].tracks
+  lu.assertEquals(#tracks, 2)
+  lu.assertEquals(#tracks[2].items[1].active_take.notes, 6)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+-- ISS-028: Cancel must leave the project unchanged, and come before the overwrite prompt
+function TestRender:testInvalidChordsCancelled()
+  local old_items = { { type = "midi", params = {}, takes = {} } }
+  local state = renderWithInvalidChords({ MB_CANCEL }, old_items)
+
+  lu.assertEquals(state.alert_messages, { INVALID_CHORDS_PROMPT })
+  local tracks = state.projects[1].tracks
+  lu.assertEquals(#tracks, 2)
+  lu.assertEquals(tracks[2].items, old_items)
+  lu.assertEquals(#state.undo_blocks, 0)
+end
+
+function TestRender:testManyInvalidChordsAreTruncated()
+  reaper = FakeReaper.make()
+  local state = reaper._getState()
+  local items = {}
+  for i = 0, 11 do
+    table.insert(items, chordItem(i * 2.0, "X" .. i))
+  end
+  state.projects = { { ext_state = savedProps(false), tracks = { namedTrack("Chords", items) } } }
+  state.message_box_responses = { MB_CANCEL }
+
+  require(MODULE)
+
+  lu.assertEquals(#state.alert_messages, 1)
+  local message = state.alert_messages[1]
+  lu.assertStrContains(message, "12 chord item(s) have invalid chord names")
+  lu.assertStrContains(message, "\"X9\" at 18.000\n... and 2 more\n")
+  lu.assertNotStrContains(message, "X10")
+  lu.assertEquals(#state.projects[1].tracks, 1)
+end
+
 -- ISS-016: a new MIDI track used to be inserted at index 1, wherever the chord track was
 function TestRender:testMidiTrackInsertedAfterChordTrack()
   reaper = FakeReaper.make()
