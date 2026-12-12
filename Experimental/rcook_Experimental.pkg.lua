@@ -1,7 +1,7 @@
 -- @metapackage
 -- @description Experimental
 -- @author Richard Cook
--- @version 0.04
+-- @version 0.05
 -- @about
 --  Experimental stuff
 -- @links
