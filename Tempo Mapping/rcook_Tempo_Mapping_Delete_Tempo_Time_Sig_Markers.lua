@@ -17,13 +17,11 @@ local function main(ctx)
     Common.exit()
   end
 
-  -- Always close the undo block, even on failure, so that the user can undo any partial changes
-  reaper.Undo_BeginBlock()
-  local is_ok, e = pcall(Common.deleteTempoTimeSigMarkers, ctx.project_id)
-  reaper.Undo_EndBlock("Delete all tempo and time signature markers", -1)
-  if not is_ok then
-    error(e, 0)
-  end
+  Common.withUndoBlock("Delete all tempo and time signature markers", function()
+    Common.withTimeTimebases(ctx.project_id, 0.0, function()
+      Common.deleteTempoTimeSigMarkers(ctx.project_id)
+    end)
+  end)
 
   reaper.UpdateTimeline()
   Common.message("All project tempo and time signature markers successfully deleted")

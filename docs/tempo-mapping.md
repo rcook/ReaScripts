@@ -40,10 +40,13 @@ _Default_ shortcuts are factory-default REAPER keyboard bindings. You'll have to
 * Enable _Editing Behavior_ \| _Transient detection_ \| _Tab through MIDI notes_
   * This is particularly useful if you have MIDI drums
   * _Tab_ and _Shift+Tab_ can then be used to easily move the edit cursor through the song's downbeats
-* Run `rcook_Set_Project_Media_Item_Timebases.lua` to change project and MIDI item timebases to fix the position and duration of all media items in the project prior to marking up tempo and time signatures
 * Navigate through song's measures, beats and transients using keyboard shortcuts
 * Set the start of a measure using _{_ and the end using _}_
 * Use `rcook_Mark_Measure.lua` et al to create tempo/time signature markers to turn this into a measure in the song's timeline
+
+The mark and delete actions don't require any project setup. While they change the tempo map, they temporarily switch the project, media items and tempo envelope to the _Time_ timebase and make MIDI items ignore project tempo, so nothing in the project moves. Afterwards they restore your timebases, MIDI settings and item selection, so items in a _Beats_ timebase follow the new tempo map from then on.
+
+That protection only applies while one of these actions is running. If you also plan to edit the tempo map by hand, for example by dragging tempo markers, first run `rcook_Tempo_Mapping_Set_Timebases.lua`. It permanently switches the project and its media items to _Time_ and makes MIDI items ignore project tempo, so hand edits don't move anything either.
 
 [reapack]: https://reapack.com/
 [sws-snm]: https://www.sws-extension.org

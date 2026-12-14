@@ -13,7 +13,9 @@ local PPQ = 1920
 
 -- Values REAPER reports for media item parameters that a test has not set
 local MEDIA_ITEM_DEFAULTS = {
-  C_BEATATTACHMODE = -1
+  C_BEATATTACHMODE = -1,
+  D_LENGTH = 0.0,
+  D_POSITION = 0.0
 }
 
 function FakeReaper.make(opts)
@@ -25,13 +27,18 @@ function FakeReaper.make(opts)
       -- isMinor argument of each TrackList_AdjustWindows call
       adjust_windows_calls = {},
       alert_messages = {},
+      -- Main_OnCommandEx calls: { name = command name, items = items selected at the time }
+      commands = {},
+      -- Command IDs handed out by NamedCommandLookup, mapped to their names
+      command_names = {},
       console_messages = {},
       error_messages = {},
       projects = {
         {
             -- Project 0
             ext_state = {},
-            sws_config = {},
+            -- Time timebase for items/envelopes/markers and for the tempo envelope
+            sws_config = { itemtimelock = 0, tempoenvtimelock = 0 },
             tracks = {},
         }
       },
@@ -39,6 +46,7 @@ function FakeReaper.make(opts)
       script_path = opts["script_path"] or "/path/to/script",
       undo_blocks = {},
       undo_depth = 0,
+      ui_refresh_depth = 0,
       user_inputs = {},
       -- Queue of return values for ShowMessageBox (default MB_STATUS_OK)
       message_box_responses = {},
@@ -353,7 +361,15 @@ function FakeReaper.make(opts)
     end,
     Main_OnCommandEx = function(command, flag, proj, ...)
       assert(select("#", ...) == 0)
-      -- TBD
+      local selected = {}
+      for _, track in ipairs(getProject(proj).tracks) do
+        for _, item in ipairs(track.items) do
+          if item.selected then
+            table.insert(selected, item)
+          end
+        end
+      end
+      table.insert(me.state.commands, { name = me.state.command_names[command] or command, items = selected })
     end,
     MIDI_GetPPQPosFromProjTime = function(take, projtime, ...)
       assert(select("#", ...) == 0)
@@ -388,8 +404,28 @@ function FakeReaper.make(opts)
     -- https://www.reaper.fm/sdk/reascript/reascripthelp.html#NamedCommandLookup
     NamedCommandLookup = function(command_name, tbd0, tbd1, ...)
       assert(select("#", ...) == 0)
-      -- TBD
-      return 12345678
+      if failing("NamedCommandLookup") then return 0 end
+      local names = me.state.command_names
+      for id, name in pairs(names) do
+        if name == command_name then return id end
+      end
+      local id = 12345678
+      while names[id] ~= nil do id = id + 1 end
+      names[id] = command_name
+      return id
+    end,
+    PreventUIRefresh = function(prevent_count, ...)
+      assert(select("#", ...) == 0)
+      me.state.ui_refresh_depth = me.state.ui_refresh_depth + prevent_count
+      assert(me.state.ui_refresh_depth >= 0, "PreventUIRefresh count went negative")
+    end,
+    IsMediaItemSelected = function(item, ...)
+      assert(select("#", ...) == 0)
+      return item.selected == true
+    end,
+    SetMediaItemSelected = function(item, selected, ...)
+      assert(select("#", ...) == 0)
+      item.selected = selected
     end,
     ReaScriptError = function(errmsg, ...)
       assert(select("#", ...) == 0)
@@ -400,7 +436,11 @@ function FakeReaper.make(opts)
     end,
     SelectAllMediaItems = function(proj, selected, ...)
       assert(select("#", ...) == 0)
-      -- TBD
+      for _, track in ipairs(getProject(proj).tracks) do
+        for _, item in ipairs(track.items) do
+          item.selected = selected
+        end
+      end
     end,
     -- An empty value deletes the key; an empty key deletes all keys for extname
     SetProjExtState = function(proj, extname, key, value, ...)
@@ -431,6 +471,7 @@ function FakeReaper.make(opts)
     end,
     SetTempoTimeSigMarker = function(proj, ptidx, timepos, measurepos, beatpos, bpm, timesig_num, timesig_denom, lineartempo, ...)
       assert(select("#", ...) == 0)
+      if failing("SetTempoTimeSigMarker") then return false end
       local markers = getProject(proj).tempo_markers
       local marker = {
         timepos = timepos,
@@ -608,6 +649,7 @@ end
 
 function FakeReaper.assertUndoBalanced(state)
   assert((state.undo_depth or 0) == 0, string.format("%d undo block(s) left open", state.undo_depth or 0))
+  assert((state.ui_refresh_depth or 0) == 0, string.format("PreventUIRefresh count left at %d", state.ui_refresh_depth or 0))
 end
 
 return FakeReaper

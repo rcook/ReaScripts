@@ -8,195 +8,187 @@ local lu = require("luaunit")
 
 TestCommon = ReaperTest.class()
 
-function TestCommon:testCheckProjectConfiguredForTempoMapping_no_tracks()
-  reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-
-  Common.checkProjectConfiguredForTempoMapping(0)
-
-  lu.assertEquals(#state.alert_messages, 0)
-  lu.assertEquals(#state.console_messages, 0)
+local function midiItem(chunk, params)
+  return { params = params or {}, rppxml_state = chunk, takes = { { type = "midi" } } }
 end
 
-function TestCommon:testCheckProjectConfiguredForTempoMapping_no_items()
-  reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-  project.tracks = {
-    { items = {} }
-  }
-
-  Common.checkProjectConfiguredForTempoMapping(0)
-
-  lu.assertEquals(#state.alert_messages, 0)
-  lu.assertEquals(#state.console_messages, 0)
+local function audioItem(params)
+  return { params = params or {}, takes = { { type = "audio" } } }
 end
 
-function TestCommon:testCheckProjectConfiguredForTempoMapping_valid_items()
+local function followsTempo(chunk)
   reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-  project.tracks = {
-    {
-      items = {
-        { takes = { { type = "audio" } } },
-        { takes = { { type = "audio" }, { type = "audio" } } }
-      }
-    },
-    {
-      items = {
-        { takes = {} },
-        { takes = { { type = "audio" }, { type = "audio" }, { type = "audio" } } },
-        { takes = { { type = "audio" } } },
-        {
-          rppxml_state = "IGNTEMPO 1",
-          takes = { { type = "midi" }, { type = "midi" } }
-        },
-        {
-          rppxml_state = "<SOURCE MIDI\nHASDATA 1 960 QN\nIGNTEMPO 1 120 4 4\n>",
-          takes = { { type = "midi" } }
-        }
-      }
-    }
-  }
-
-  Common.checkProjectConfiguredForTempoMapping(0)
-
-  lu.assertEquals(#state.alert_messages, 0)
-  lu.assertEquals(#state.console_messages, 0)
+  return Common.midiItemFollowsProjectTempo({ rppxml_state = chunk, takes = { { type = "midi" }, { type = "midi" } } })
 end
 
-function TestCommon:testCheckProjectConfiguredForTempoMapping_fails_1()
-  reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local ok, e = pcall(function()
-    Common.checkProjectConfiguredForTempoMapping(0)
-  end)
-
-  lu.assertFalse(ok, string.format("Failed: %s", e))
-  lu.assertStrContains(e, "Timebase for items/envelopes/markers must be set to \"Time\"")
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertStrContains(state.alert_messages[1], "Timebase for items/envelopes/markers must be set to \"Time\"")
-  lu.assertEquals(#state.console_messages, 0)
+function TestCommon:testMidiItemFollowsProjectTempo()
+  lu.assertFalse(followsTempo("IGNTEMPO 1"))
+  lu.assertFalse(followsTempo("<SOURCE MIDI\nHASDATA 1 960 QN\nIGNTEMPO 1 120 4 4\n>"))
+  lu.assertTrue(followsTempo("IGNTEMPO 0 120 4 4"))
 end
 
--- ISS-019: the instructions used to name a script that no longer exists
-function TestCommon:testCheckProjectConfiguredForTempoMapping_names_set_timebases_action()
-  local f = assert(io.open(ROOT .. "Tempo Mapping/rcook_Tempo_Mapping_Set_Timebases.lua"))
-  local description = f:read("a"):match("%-%- @description ([^\r\n]+)")
-  f:close()
-  lu.assertNotIsNil(description)
-
+function TestCommon:testMidiItemFollowsProjectTempo_non_midi()
   reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  pcall(Common.checkProjectConfiguredForTempoMapping, 0)
-
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertStrContains(state.alert_messages[1], "\"" .. description .. "\"")
-end
-
-function TestCommon:testCheckProjectConfiguredForTempoMapping_fails_2()
-  reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-  project.tracks = {
-    {
-      items = {
-   {
-          rppxml_state = "IGNTEMPO 0",
-          takes = { { type = "midi" } }
-        }
-      }
-    }
-  }
-
-  local ok, e = pcall(function()
-    Common.checkProjectConfiguredForTempoMapping(0)
-  end)
-
-  lu.assertFalse(ok, string.format("Failed: %s", e))
-  lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
-  lu.assertEquals(#state.alert_messages, 1)
-  lu.assertStrContains(state.alert_messages[1], "One or more MIDI media items does not ignore project tempo.")
-  lu.assertEquals(#state.console_messages, 0)
-end
-
-local function checkMidiItemChunk(chunk)
-  reaper = FakeReaper.make({ sws_installed = true })
-  local state = reaper._getState()
-  local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-  project.tracks = {
-    { items = { { rppxml_state = chunk, takes = { { type = "midi" }, { type = "midi" } } } } }
-  }
-  local ok, e = pcall(Common.checkProjectConfiguredForTempoMapping, 0)
-  return ok, tostring(e), state
+  lu.assertFalse(Common.midiItemFollowsProjectTempo(audioItem()))
+  lu.assertFalse(Common.midiItemFollowsProjectTempo({ takes = {} }))
 end
 
 -- ISS-014: a MIDI item without an IGNTEMPO line used to count as ignoring project tempo
-function TestCommon:testCheckProjectConfiguredForTempoMapping_missing_igntempo()
-  local ok, e, state = checkMidiItemChunk("<SOURCE MIDI\nHASDATA 1 960 QN\n>")
-  lu.assertFalse(ok)
-  lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
-  lu.assertEquals(#state.alert_messages, 1)
+function TestCommon:testMidiItemFollowsProjectTempo_missing_igntempo()
+  lu.assertTrue(followsTempo("<SOURCE MIDI\nHASDATA 1 960 QN\n>"))
 end
 
 -- ISS-014: "[0|1]" also matched "|", which then failed an assert instead of reporting the problem
-function TestCommon:testCheckProjectConfiguredForTempoMapping_odd_igntempo()
-  local ok, e = checkMidiItemChunk("IGNTEMPO |")
-  lu.assertFalse(ok)
-  lu.assertStrContains(e, "One or more MIDI media items does not ignore project tempo.")
+function TestCommon:testMidiItemFollowsProjectTempo_odd_igntempo()
+  lu.assertTrue(followsTempo("IGNTEMPO |"))
 end
 
-function TestCommon:testCheckProjectConfiguredForTempoMapping_igntempo_per_take()
-  lu.assertTrue((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 1 90 3 4")))
-  lu.assertFalse((checkMidiItemChunk("IGNTEMPO 1 120 4 4\nIGNTEMPO 0 90 3 4")))
+function TestCommon:testMidiItemFollowsProjectTempo_igntempo_per_take()
+  lu.assertFalse(followsTempo("IGNTEMPO 1 120 4 4\nIGNTEMPO 1 90 3 4"))
+  lu.assertTrue(followsTempo("IGNTEMPO 1 120 4 4\nIGNTEMPO 0 90 3 4"))
 end
 
-local function checkItemTimebase(mode, type)
+local function makeTimebaseReaper(items)
   reaper = FakeReaper.make({ sws_installed = true })
   local state = reaper._getState()
   local project = state.projects[1]
-  project.sws_config["itemtimelock"] = 0
-  project.sws_config["tempoenvtimelock"] = 0
-  project.tracks = {
-    {
-      items = {
-        {
-          params = { C_BEATATTACHMODE = mode },
-          rppxml_state = "IGNTEMPO 1 120 4 4",
-          takes = { { type = type } }
-        }
-      }
-    }
-  }
-  local ok, e = pcall(Common.checkProjectConfiguredForTempoMapping, 0)
-  return ok, tostring(e), state
+  project.sws_config["itemtimelock"] = 1
+  project.sws_config["tempoenvtimelock"] = 2
+  project.tracks = { { items = items } }
+  return state, project
 end
 
--- ISS-025: items with a Beats timebase used to pass the check
-function TestCommon:testCheckProjectConfiguredForTempoMapping_item_timebase()
-  for _, type in ipairs({ "audio", "midi" }) do
-    for _, mode in ipairs({ -1, 0 }) do
-      lu.assertTrue((checkItemTimebase(mode, type)), string.format("%s %d", type, mode))
-    end
-    for _, mode in ipairs({ 1, 2 }) do
-      local ok, e, state = checkItemTimebase(mode, type)
-      lu.assertFalse(ok, string.format("%s %d", type, mode))
-      lu.assertStrContains(e, "One or more media items has a timebase other than")
-      lu.assertEquals(#state.alert_messages, 1)
-    end
+local function itemModes(items)
+  local modes = {}
+  for _, item in ipairs(items) do
+    table.insert(modes, reaper.GetMediaItemInfo_Value(item, "C_BEATATTACHMODE"))
   end
+  return modes
+end
+
+local function itemSelection(items)
+  local selection = {}
+  for _, item in ipairs(items) do
+    table.insert(selection, reaper.IsMediaItemSelected(item))
+  end
+  return selection
+end
+
+function TestCommon:testWithTimeTimebases_sets_and_restores()
+  local midi = midiItem("IGNTEMPO 0 120 4 4", { C_BEATATTACHMODE = 1, D_POSITION = 5.0, D_LENGTH = 10.0 })
+  local items = {
+    audioItem({ C_BEATATTACHMODE = 1 }),
+    audioItem({ C_BEATATTACHMODE = 2 }),
+    audioItem({ C_BEATATTACHMODE = -1 }),
+    audioItem({ C_BEATATTACHMODE = 0 }),
+    midi
+  }
+  items[1].selected = true
+  local state, project = makeTimebaseReaper(items)
+
+  local inside = nil
+  local result = Common.withTimeTimebases(0, 10.0, function()
+    inside = {
+      itemtimelock = project.sws_config["itemtimelock"],
+      tempoenvtimelock = project.sws_config["tempoenvtimelock"],
+      modes = itemModes(items),
+      commands = #state.commands
+    }
+    return 42
+  end)
+
+  lu.assertEquals(result, 42)
+  lu.assertEquals(inside, {
+    itemtimelock = 0,
+    tempoenvtimelock = 0,
+    modes = { 0, 0, -1, 0, 0 },
+    commands = 1
+  })
+  lu.assertEquals(project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(project.sws_config["tempoenvtimelock"], 2)
+  lu.assertEquals(itemModes(items), { 1, 2, -1, 0, 1 })
+  lu.assertEquals(itemSelection(items), { true, false, false, false, false })
+  lu.assertEquals(#state.commands, 2)
+  lu.assertEquals(state.commands[1].name, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  lu.assertEquals(state.commands[1].items, { midi })
+  lu.assertEquals(state.commands[2].name, "_BR_MIDI_PROJ_TEMPO_DIS")
+  lu.assertEquals(state.commands[2].items, { midi })
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestCommon:testWithTimeTimebases_skips_unaffected_midi()
+  local items = {
+    -- Ends exactly where the tempo change starts
+    midiItem("IGNTEMPO 0 120 4 4", { D_POSITION = 0.0, D_LENGTH = 10.0 }),
+    -- Already ignores project tempo
+    midiItem("IGNTEMPO 1 120 4 4", { D_POSITION = 5.0, D_LENGTH = 10.0 }),
+    audioItem({ D_POSITION = 5.0, D_LENGTH = 10.0 })
+  }
+  local state = makeTimebaseReaper(items)
+
+  Common.withTimeTimebases(0, 10.0, function() end)
+
+  lu.assertEquals(#state.commands, 0)
+end
+
+function TestCommon:testWithTimeTimebases_restores_on_failure()
+  local midi = midiItem("IGNTEMPO 0 120 4 4", { C_BEATATTACHMODE = 2, D_LENGTH = 10.0 })
+  local items = { audioItem({ C_BEATATTACHMODE = 1 }), midi }
+  local state, project = makeTimebaseReaper(items)
+
+  local ok, e = pcall(Common.withTimeTimebases, 0, 0.0, function() error("boom") end)
+
+  lu.assertFalse(ok)
+  lu.assertStrContains(tostring(e), "boom")
+  lu.assertEquals(project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(project.sws_config["tempoenvtimelock"], 2)
+  lu.assertEquals(itemModes(items), { 1, 2 })
+  lu.assertEquals(#state.commands, 2)
+  lu.assertEquals(state.commands[2].name, "_BR_MIDI_PROJ_TEMPO_DIS")
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestCommon:testWithTimeTimebases_restores_when_sws_action_missing()
+  local items = { audioItem({ C_BEATATTACHMODE = 1 }), midiItem("IGNTEMPO 0 120 4 4", { D_LENGTH = 10.0 }) }
+  local state, project = makeTimebaseReaper(items)
+  state.failures["NamedCommandLookup"] = true
+  local called = false
+
+  local ok, e = pcall(Common.withTimeTimebases, 0, 0.0, function() called = true end)
+
+  lu.assertFalse(ok)
+  lu.assertStrContains(tostring(e), "NamedCommandLookup failed for command _BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  lu.assertFalse(called)
+  lu.assertEquals(project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(itemModes(items), { 1, -1 })
+  lu.assertEquals(#state.commands, 0)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestCommon:testWithTimeTimebases_unreadable_config()
+  local state, project = makeTimebaseReaper({ audioItem({ C_BEATATTACHMODE = 1 }) })
+  project.sws_config["tempoenvtimelock"] = nil
+  local called = false
+
+  local ok, e = pcall(Common.withTimeTimebases, 0, 0.0, function() called = true end)
+
+  lu.assertFalse(ok)
+  lu.assertStrContains(tostring(e), "SNM_GetIntConfigVarEx failed for tempoenvtimelock")
+  lu.assertFalse(called)
+  lu.assertEquals(project.sws_config["itemtimelock"], 1)
+  FakeReaper.assertUndoBalanced(state)
+end
+
+function TestCommon:testWithUndoBlock_closes_on_failure()
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+
+  local ok, e = pcall(Common.withUndoBlock, "Thing", function() error("boom") end)
+
+  lu.assertFalse(ok)
+  lu.assertStrContains(tostring(e), "boom")
+  lu.assertEquals(state.undo_blocks, { { descchange = "Thing", extraflags = -1 } })
+  FakeReaper.assertUndoBalanced(state)
 end
 
 -- Lua 5.5 replaces a nil error object returned by an xpcall message handler with

@@ -171,4 +171,59 @@ function TestMark:testCancelInput()
   lu.assertEquals(#self.project.tempo_markers, 0)
 end
 
+function TestMark:testMarksMeasureInBeatsProject()
+  self.project.sws_config["itemtimelock"] = 1
+  self.project.sws_config["tempoenvtimelock"] = 1
+  local audio = { params = { C_BEATATTACHMODE = 1 }, takes = { { type = "audio" } }, selected = true }
+  local midi = {
+    params = { C_BEATATTACHMODE = 2, D_POSITION = 90.0, D_LENGTH = 20.0 },
+    rppxml_state = "IGNTEMPO 0 120 4 4",
+    takes = { { type = "midi" } }
+  }
+  self.project.tracks = { { items = { audio, midi } } }
+  self:respond("4,4")
+  self:run()
+  lu.assertEquals(#self.state.alert_messages, 0)
+  lu.assertEquals(summary(self.project.tempo_markers[1]), { 100.0, 120.0, 4, 4 })
+  lu.assertEquals(self.project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(self.project.sws_config["tempoenvtimelock"], 1)
+  lu.assertEquals(audio.params["C_BEATATTACHMODE"], 1)
+  lu.assertEquals(midi.params["C_BEATATTACHMODE"], 2)
+  lu.assertTrue(audio.selected)
+  lu.assertFalse(midi.selected)
+  lu.assertEquals(#self.state.commands, 2)
+  lu.assertEquals(self.state.commands[1].name, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  lu.assertEquals(self.state.commands[1].items, { midi })
+  lu.assertEquals(self.state.commands[2].name, "_BR_MIDI_PROJ_TEMPO_DIS")
+  lu.assertEquals(self.state.undo_blocks, { { descchange = "Mark measure 4/4", extraflags = -1 } })
+end
+
+function TestMark:testNearbyMarkerCancelledChangesNothing()
+  self.project.sws_config["itemtimelock"] = 1
+  local midi = { params = { D_LENGTH = 200.0 }, rppxml_state = "IGNTEMPO 0 120 4 4", takes = { { type = "midi" } } }
+  self.project.tracks = { { items = { midi } } }
+  self.project.tempo_markers = { marker(100.0001, 90, 3, 4) }
+  self.state.message_box_responses = { MB_CANCEL }
+  self:respond("4,4")
+  self:run()
+  lu.assertEquals(self.project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(#self.state.commands, 0)
+  lu.assertEquals(#self.state.undo_blocks, 0)
+end
+
+function TestMark:testFailureRestoresTimebases()
+  self.project.sws_config["itemtimelock"] = 1
+  local audio = { params = { C_BEATATTACHMODE = 1 }, takes = { { type = "audio" } } }
+  self.project.tracks = { { items = { audio } } }
+  self.state.failures["SetTempoTimeSigMarker"] = true
+  self:respond("4,4")
+  local ok = pcall(require, MODULE)
+  lu.assertFalse(ok)
+  lu.assertEquals(#self.state.error_messages, 1)
+  lu.assertEquals(self.project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(audio.params["C_BEATATTACHMODE"], 1)
+  lu.assertEquals(#self.state.undo_blocks, 1)
+  FakeReaper.assertUndoBalanced(self.state)
+end
+
 os.exit(lu.LuaUnit.run())
