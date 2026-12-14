@@ -114,4 +114,24 @@ function TestDeleteTempoTimeSigMarkers:testRunsWithoutJsReaScriptApi()
   FakeReaper.assertUndoBalanced(state)
 end
 
+function TestDeleteTempoTimeSigMarkers:testRestoresTimebases()
+  reaper = FakeReaper.make({ sws_installed = true })
+  local state = reaper._getState()
+  local project = state.projects[1]
+  project.sws_config["itemtimelock"] = 1
+  local midi = { params = { C_BEATATTACHMODE = 2, D_LENGTH = 10.0 }, rppxml_state = "IGNTEMPO 0 120 4 4", takes = { { type = "midi" } } }
+  project.tracks = { { items = { midi } } }
+  assert(reaper.SetTempoTimeSigMarker(0, -1, 4.0, -1, -1, 120, 4, 4, false))
+
+  require(MODULE)
+
+  lu.assertEquals(reaper.CountTempoTimeSigMarkers(0), 0)
+  lu.assertEquals(project.sws_config["itemtimelock"], 1)
+  lu.assertEquals(midi.params["C_BEATATTACHMODE"], 2)
+  lu.assertEquals(#state.commands, 2)
+  lu.assertEquals(state.commands[1].name, "_BR_MIDI_PROJ_TEMPO_ENB_TIME")
+  lu.assertEquals(state.commands[2].name, "_BR_MIDI_PROJ_TEMPO_DIS")
+  FakeReaper.assertUndoBalanced(state)
+end
+
 os.exit(lu.LuaUnit.run())
