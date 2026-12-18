@@ -1,13 +1,13 @@
 -- @metapackage
 -- @description Tempo Mapping
 -- @author Richard Cook
--- @version 0.13
+-- @version 0.14
 -- @about
 --  Actions for mapping tempo and time signatures for songs recorded without click track etc.
 -- @links
 --  Guide https://rcook.github.io/ReaScripts/tempo-mapping.html
 -- @changelog
---  Miscellaneous bug fixes
+--  Switch timebases temporarily while editing the tempo map
 -- @provides
 --  [main] rcook_Tempo_Mapping_Delete_Tempo_Time_Sig_Markers.lua
 --  [main] rcook_Tempo_Mapping_Mark_1_4.lua
